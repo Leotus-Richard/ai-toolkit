@@ -1183,15 +1183,17 @@
     },
     {
       "name": "enterprise-agent-architecture",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices.",
       "category": "workflow",
       "license": "Apache-2.0",
       "requires": [],
-      "related": [],
+      "related": [
+        "rag-pipeline-review"
+      ],
       "provenance": {
         "kind": "user-supplied",
-        "notes": "User-supplied Enterprise Agent Architecture guide contributed under Apache-2.0; unavailable long-form reference pointers removed for a self-contained import. Framework-specific claims require current primary-source verification.",
+        "notes": "User-supplied Enterprise Agent Architecture guide contributed under Apache-2.0; unavailable long-form reference pointers removed for a self-contained import. Framework-specific claims require current primary-source verification. The 1.3.0 additions (verification status, question-shape routing, index records, stop controls, audit identifiers and two references) are original wording for this repository, informed by works that SOURCE.md names as attribution; no text, table or figure from them is bundled. The OpenTelemetry GenAI attribute names in the reference were checked upstream on 15 December 2026. Not run against a model.",
         "urls": []
       },
       "testedWith": null,
@@ -1220,12 +1222,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.2.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reports how each claim was checked (executed, span-matched, reviewed or model-inferred) apart from its T0 to T5 tier, and never calls model-inferred material verified. Routes retrieval by question shape and logs the route. Records, per indexed source, index refresh, the embedding-model change plan and inherited sensitivity. Requires a stop-and-revoke procedure with a stated time to stop, and model ID, agent version and skills revision in the audit record. Names rag-pipeline-review for pipeline reviews. Planes, pillars, tiers, risk tiers and the 30 questions are unchanged.",
+          "version": "1.3.0"
         }
       ],
       "path": "skills/enterprise-agent-architecture",
-      "fileCount": 4,
-      "uncompressedBytes": 33537,
-      "contentSha256": "dece150b188678400a7cbb2a212d97d2561b5e5dc34b40237b486b05daf6a86b"
+      "fileCount": 6,
+      "uncompressedBytes": 58190,
+      "contentSha256": "2635a16d61d7824cead813b77a3f347af787d81afd789c06c959de76b2dd94b0"
     },
     {
       "name": "evaluate-skill",

@@ -91,7 +91,7 @@ This repository contains **95 skills**. Each Perplexity upload archive contains 
 | [design-docs](../skills/design-docs/SKILL.md) | 2.3.0 | Apache-2.0 | Templates for architecture design reviews (design docs, RFCs, tech specs) and product design reviews (PDRs, product specs). Use when writing, structuring, or reviewing a design document, architecture proposal, RFC, tech spec, or product spec, or when preparing for a design review meeting. Not for the short architecture decision record written after a decision is made. |
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | 2.3.0 | MIT | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. To stress-test a plan through an interview, use grill-with-docs. |
 | [email-templates](../skills/email-templates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates for high-stakes work emails: delivering bad news early, proactive status pings, making an ask, escalations, and meeting follow-ups. Use when drafting, structuring, or rewriting a work email or message to a manager, stakeholder, or partner team. Drafts in the user's voice via the voice-profile skill. |
-| [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | 1.2.0 | Apache-2.0 | Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices. |
+| [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | 1.3.0 | Apache-2.0 | Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices. |
 | [evaluate-skill](../skills/evaluate-skill/SKILL.md) | 1.2.0 | Apache-2.0 | Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs. |
 | [event-prep](../skills/event-prep/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a webinar, meetup, or customer event with an event brief, registration page or RSVP specification, and invitation and reminder drafts. Use for event launch prep and optionally carry out expressly requested calendar or page publishing actions when supported. |
 | [evidence-grounded-investigation](../skills/evidence-grounded-investigation/SKILL.md) | 1.1.0 | Apache-2.0 | Use to test draft claims against primary evidence across systems, reconcile conflicting sources and size new work against verified prior art. |
@@ -175,6 +175,7 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **deslop** optionally works with `commit-workflow`.
 - **domain-modeling** optionally works with `grill-with-docs`.
 - **email-templates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill email-templates --skill voice-profile`
+- **enterprise-agent-architecture** optionally works with `rag-pipeline-review`.
 - **git-commit-discipline** optionally works with `pull-request`.
 - **gpui-desktop-ui** optionally works with `web-design-playbooks`.
 - **grill-with-docs** optionally works with `dealing-with-ambiguity`, `domain-modeling`, `recon`.
@@ -259,7 +260,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **deslop** 2.4.0: not yet tested with a model
 - **domain-modeling** 2.3.0: not yet tested with a model
 - **email-templates** 2.0.0: not yet tested with a model
-- **enterprise-agent-architecture** 1.2.0: not yet tested with a model
+- **enterprise-agent-architecture** 1.3.0: not yet tested with a model
 - **evaluate-skill** 1.2.0: not yet tested with a model
 - **event-prep** 1.0.0: not yet tested with a model
 - **evidence-grounded-investigation** 1.1.0: not yet tested with a model
@@ -502,6 +503,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### enterprise-agent-architecture
 
+- **1.3.0** (2026-12-15, minor): Reports how each claim was checked (executed, span-matched, reviewed or model-inferred) apart from its T0 to T5 tier, and never calls model-inferred material verified. Routes retrieval by question shape and logs the route. Records, per indexed source, index refresh, the embedding-model change plan and inherited sensitivity. Requires a stop-and-revoke procedure with a stated time to stop, and model ID, agent version and skills revision in the audit record. Names rag-pipeline-review for pipeline reviews. Planes, pillars, tiers, risk tiers and the 30 questions are unchanged.
 - **1.2.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.1.0** (2026-12-05, minor): Can apply the two-plane blueprint to specialist role contracts, preserving their output schemas and distinguishing observed state, normative policy and authorization. Includes a framework comparison and regression cases for evidence, approval and audit.
 - **1.0.1** (2026-12-04, patch): The 'How to work' section is now headed Instructions, and 'Example use and acceptance' is now 'Examples and acceptance'. The content of both is unchanged.
