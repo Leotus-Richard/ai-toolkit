@@ -27,7 +27,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
-| [adversarial-review](../skills/adversarial-review/SKILL.md) | 3.1.0 | MIT | Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real. |
+| [adversarial-review](../skills/adversarial-review/SKILL.md) | 3.2.0 | MIT | Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real. |
 | [bug-report](../skills/bug-report/SKILL.md) | 1.1.0 | Apache-2.0 | Use when filing, drafting or tidying a bug report or issue for a defect: write a summary of the bug, steps to reproduce it, the expected behavior, the environment, screenshots and additional notes, from what was actually observed. |
 | [commit-workflow](../skills/commit-workflow/SKILL.md) | 1.5.0 | Apache-2.0 | Prepare small, tested Git commits with structured messages, confirmed requester identity and no agent credit or co-author trailers. Use for implementation checkpoints or commit policy; not permission to push, rewrite history or commit someone else's work. |
 | [create-verification-skill](../skills/create-verification-skill/SKILL.md) | 3.3.0 | MIT | Generate and execute a project-local verification skill for a local app; not remote deployment or installation. |
@@ -237,7 +237,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **a2ui-catalog-builder** 2.3.0: not yet tested with a model
 - **account-outreach** 1.0.0: not yet tested with a model
 - **account-profiles** 1.0.0: not yet tested with a model
-- **adversarial-review** 3.1.0: not yet tested with a model
+- **adversarial-review** 3.2.0: not yet tested with a model
 - **agent-workflow-graphs** 2.1.0: not yet tested with a model
 - **agile-work-hierarchy** 2.0.0: not yet tested with a model
 - **bicep-changes** 1.1.0: not yet tested with a model
@@ -351,6 +351,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### adversarial-review
 
+- **3.2.0** (2026-12-15, minor): For a diff that comes with an explanation, the review records a first verdict from the diff and the code before it reads the pull request description or a fixer's rationale, then marks each premise of that explanation confirmed, contradicted or unverified in the code. It reports as findings the checks the change itself weakens: added skips and expected-failure marks, silenced type errors, loosened tolerances, assertions that cannot fail and edits to the tests that grade the change. It still only reads and reports. The four steps, scope, grill-with-docs rule and output are unchanged.
 - **3.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **3.0.0** (2026-12-04, major): Renamed from interrogate to adversarial-review. Existing users install adversarial-review and remove the interrogate folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **2.4.0** (2026-12-04, minor): Names personas as an optional companion for a design document: its reviewer personas run as a separate pass, with findings kept apart from this skill's rubric findings, and they do not replace the correctness, design and maintainability passes. Installed alone, nothing changes.

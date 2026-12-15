@@ -123,7 +123,7 @@
       "aliases": [
         "interrogate"
       ],
-      "version": "3.1.0",
+      "version": "3.2.0",
       "description": "Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real.",
       "category": "engineering-practice",
       "license": "MIT",
@@ -190,12 +190,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "3.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "For a diff that comes with an explanation, the review records a first verdict from the diff and the code before it reads the pull request description or a fixer's rationale, then marks each premise of that explanation confirmed, contradicted or unverified in the code. It reports as findings the checks the change itself weakens: added skips and expected-failure marks, silenced type errors, loosened tolerances, assertions that cannot fail and edits to the tests that grade the change. It still only reads and reports. The four steps, scope, grill-with-docs rule and output are unchanged.",
+          "version": "3.2.0"
         }
       ],
       "path": "skills/adversarial-review",
-      "fileCount": 8,
-      "uncompressedBytes": 31401,
-      "contentSha256": "0ddc535ea000cd69e16d929e2c48d0c29a843136c8dbeb3e6ad2eafe151d4a60"
+      "fileCount": 9,
+      "uncompressedBytes": 46062,
+      "contentSha256": "281816165e5d0d90acf4446eb785e106d719c3d773a130154058c069eae29e2b"
     },
     {
       "name": "agent-workflow-graphs",
