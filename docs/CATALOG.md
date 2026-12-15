@@ -78,7 +78,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | --- | --- | --- | --- |
 | [account-outreach](../skills/account-outreach/SKILL.md) | 1.0.0 | Apache-2.0 | Draft a personalized prospecting sequence for a named account or buyer. Use for cold outbound, a sales follow-up sequence, or coordinated email, social, and call drafts grounded in account evidence. |
 | [account-profiles](../skills/account-profiles/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a sourced briefing on one company before an account review, discovery call, sales meeting, or partnership discussion. Resolve which organization the user means, summarize its business and recent changes, and add internal relationship context when the user supplies it or permits access. |
-| [agent-workflow-graphs](../skills/agent-workflow-graphs/SKILL.md) | 2.1.0 | Apache-2.0 | Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work. |
+| [agent-workflow-graphs](../skills/agent-workflow-graphs/SKILL.md) | 2.2.0 | Apache-2.0 | Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work. |
 | [agile-work-hierarchy](../skills/agile-work-hierarchy/SKILL.md) | 2.0.0 | Apache-2.0 | Use when planning, creating, reviewing, or reconciling Agile work as an Epic or Milestone → Feature → User Story → Task hierarchy, with independent Bugs and separate dependencies, in Linear, GitHub Issues, Azure DevOps, or Jira. |
 | [bicep-changes](../skills/bicep-changes/SKILL.md) | 1.1.0 | Apache-2.0 | Prepare or review Azure Bicep changes, build and lint modules, and interpret a what-if result at the intended deployment scope. |
 | [brand-reputation](../skills/brand-reputation/SKILL.md) | 1.0.0 | Apache-2.0 | Assess how a named brand is perceived in reviews, social discussion, and press over a defined period. Use for reputation monitoring, recurring complaint themes, sentiment comparisons, or an evidence-based assessment of emerging issues. |
@@ -99,7 +99,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.2.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
 | [keyword-generator](../skills/keyword-generator/SKILL.md) | 1.0.0 | Apache-2.0 | Build a paid-search keyword plan with intent-based ad groups, exclusions, and suitable landing pages. Use for search campaign keyword research, competitor ad observations, or prioritizing queries from a supplied keyword dataset. |
 | [market-map](../skills/market-map/SKILL.md) | 1.0.0 | Apache-2.0 | Map a market landscape by identifying companies, grouping them by how they serve buyers, and producing a sourced comparison table. Use for an industry scan, vendor landscape, ecosystem overview, or a market segmentation brief. |
-| [orchestrate](../skills/orchestrate/SKILL.md) | 2.4.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
+| [orchestrate](../skills/orchestrate/SKILL.md) | 2.5.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
 | [personas](../skills/personas/SKILL.md) | 1.2.0 | Apache-2.0 | Create and apply personas for design reviews. Two kinds: user or customer personas that ground a product design review's target-user and evidence sections, and reviewer personas (security, operator, cost, exec) used to pre-review a design doc before real reviewers see it. Use when asked to create personas, define target users, identify stakeholders for a design, or run a doc past a simulated review panel. |
 | [pretty-but-wrong-detector](../skills/pretty-but-wrong-detector/SKILL.md) | 1.1.0 | Apache-2.0 | Use before sending a deck, report or spreadsheet to check its numbers and factual claims against source data and rank consequential discrepancies. |
 | [project-learning](../skills/project-learning/SKILL.md) | 1.1.0 | Apache-2.0 | Learn how a project works, connect its goals to delivery and code, and document existing standards, evidence and exceptions. |
@@ -238,7 +238,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **account-outreach** 1.0.0: not yet tested with a model
 - **account-profiles** 1.0.0: not yet tested with a model
 - **adversarial-review** 3.2.0: not yet tested with a model
-- **agent-workflow-graphs** 2.1.0: not yet tested with a model
+- **agent-workflow-graphs** 2.2.0: not yet tested with a model
 - **agile-work-hierarchy** 2.0.0: not yet tested with a model
 - **bicep-changes** 1.1.0: not yet tested with a model
 - **brand-reputation** 1.0.0: not yet tested with a model
@@ -271,7 +271,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **market-map** 1.0.0: not yet tested with a model
 - **math-in-markdown** 3.1.0: not yet tested with a model
 - **negative-space-programming** 1.2.0: not yet tested with a model
-- **orchestrate** 2.4.0: not yet tested with a model
+- **orchestrate** 2.5.0: not yet tested with a model
 - **performance-review** 1.0.0: not yet tested with a model
 - **personas** 1.2.0: not yet tested with a model
 - **pretty-but-wrong-detector** 1.1.0: not yet tested with a model
@@ -363,6 +363,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### agent-workflow-graphs
 
+- **2.2.0** (2026-12-15, minor): A design now states, on every agent-to-agent edge, whether control transfers or the caller resumes with the result, and what that mode must specify. A review also reports an edge that leaves the mode open, and a node that passes its own completion check while its successor fails on what it handed over; that mismatch is fixed at the edge and confirmed on the same inputs. The ten earlier rules, the description and the design deliverable are unchanged.
 - **2.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.0.0** (2026-12-04, major): Renamed from graph-engineering to agent-workflow-graphs. Existing users install agent-workflow-graphs and remove the graph-engineering folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **1.0.1** (2026-12-04, patch): The 'Choose the scope' section is now headed 'Usage: choose the scope'. Its content and everything else are unchanged.
@@ -593,6 +594,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### orchestrate
 
+- **2.5.0** (2026-12-15, minor): A handoff names one routed skill from the skills the delegate has, or none. A delegate's report opens with found, not found or uncertain and is checked before it is joined or passed on; not found is never reported as proof of absence. On uncertain the coordinator re-delegates once with what was missing, then stops that workstream and reports it as unresolved. Work is split by piece of work, not by role, and the heaviest piece starts first when delegates run together. Scope, authorization limits and the description are unchanged.
 - **2.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.3.1** (2026-12-04, patch): Names agent-workflow-graphs (formerly graph-engineering), decision-trail (formerly show-me-your-work) by their new names. Behavior is unchanged.
 - **2.3.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.

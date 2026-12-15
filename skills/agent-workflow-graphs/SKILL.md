@@ -2,7 +2,7 @@
 name: agent-workflow-graphs
 description: "Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work."
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   author: Leotus-Richard
   tags: [ai-agents, workflows, orchestration, execution-graphs, design-review]
 ---
@@ -47,6 +47,7 @@ Stay framework-neutral unless the user or repository has selected a framework. T
 8. Prepare a concrete, reviewable proposal before an approval interrupt. Checkpoint before and after the decision; invalidate stale decisions when the approved action changes.
 9. Verify consequential proposals independently of the drafting context, using deterministic checks or a separate reviewer as appropriate. Do not add a second agent for trivial transformations.
 10. Record node and queue duration, tool failures, router decisions, retries, budget consumption, and outcome quality without logging sensitive payloads.
+11. On every agent-to-agent edge, state the delegation mode: **transfer**, where the receiver owns what follows and the sender does not wait for a result, or **call and resume**, where the caller gets a result back, checks it and continues. An edge that leaves the mode open lets the steps after it run twice or not at all.
 
 ## Deliver the appropriate artifact
 
@@ -73,6 +74,20 @@ Graph after the fix:
                 ↑ no, attempts < 3 ┘          └ attempts exhausted → escalate
 ```
 
+Example request: "`extract` passes its schema check on almost every run, but `load` fails on about a third of them, always on records where `account_ref` is empty. We plan to rewrite the `load` prompt. Review that plan."
+
+Expected result, leading with the finding:
+
+```text
+1. Contract mismatch at the extract → load edge: extract's check accepts an
+   empty `account_ref`, and load cannot work without it. The failures follow
+   extract runs that passed, which points at the edge, not at the load prompt.
+   Fix: make a non-empty `account_ref` part of extract's completion check and
+   of the edge contract; route a record without one to repair or reject.
+   Verify: rerun the same inputs before and after. Leave the load prompt as it
+   is until that rerun shows what still fails.
+```
+
 For a worked operational case, see [references/incident-example.md](references/incident-example.md).
 
 ## Prerequisites
@@ -93,6 +108,8 @@ For a worked operational case, see [references/incident-example.md](references/i
 | A loop never converges or exhausts its budget | Missing exit criteria | Add a convergence test, attempt cap, deadline, and exhaustion route |
 | A retried step duplicated a side effect | No operation key or reconciliation | Use stable operation keys and reconcile an unknown outcome before retrying |
 | Routing changes unpredictably | Router relies on unvalidated model output | Validate the classification before code uses it to choose a path |
+| After one agent passes work to another, both act or neither does | The edge does not state the delegation mode | State transfer or call and resume on the edge, and which agent takes the next input |
+| A node passes its own check while the next node keeps failing | The producer's check does not cover what the consumer needs | Fix the edge first: tighten the producer's completion check or the edge contract, then rerun the same inputs |
 
 ## Provenance
 

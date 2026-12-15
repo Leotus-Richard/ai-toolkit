@@ -208,7 +208,7 @@
       "aliases": [
         "graph-engineering"
       ],
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -245,12 +245,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "A design now states, on every agent-to-agent edge, whether control transfers or the caller resumes with the result, and what that mode must specify. A review also reports an edge that leaves the mode open, and a node that passes its own completion check while its successor fails on what it handed over; that mismatch is fixed at the edge and confirmed on the same inputs. The ten earlier rules, the description and the design deliverable are unchanged.",
+          "version": "2.2.0"
         }
       ],
       "path": "skills/agent-workflow-graphs",
       "fileCount": 6,
-      "uncompressedBytes": 37493,
-      "contentSha256": "3c6c8189130965839ea539e1546f1721db7a6e3e67938a9acfa99d468991f116"
+      "uncompressedBytes": 46564,
+      "contentSha256": "c85a150e695f44c82a5bab346006dfbeb9e65ea7e47ec8f6d7838fff8f3c069f"
     },
     {
       "name": "agile-work-hierarchy",
@@ -1850,7 +1856,7 @@
     },
     {
       "name": "orchestrate",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "description": "Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1910,12 +1916,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.4.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "A handoff names one routed skill from the skills the delegate has, or none. A delegate's report opens with found, not found or uncertain and is checked before it is joined or passed on; not found is never reported as proof of absence. On uncertain the coordinator re-delegates once with what was missing, then stops that workstream and reports it as unresolved. Work is split by piece of work, not by role, and the heaviest piece starts first when delegates run together. Scope, authorization limits and the description are unchanged.",
+          "version": "2.5.0"
         }
       ],
       "path": "skills/orchestrate",
-      "fileCount": 5,
-      "uncompressedBytes": 27530,
-      "contentSha256": "05f4e4ada74e1ed304074a3f1d87864e5cd291acca06e8dbf01e39d0ce9bc55f"
+      "fileCount": 6,
+      "uncompressedBytes": 39757,
+      "contentSha256": "55b6b0b3154ac9a51ba0ec6da460c4a1c2bfd43677936cab92ba8177166930ce"
     },
     {
       "name": "performance-review",

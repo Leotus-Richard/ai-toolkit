@@ -35,3 +35,34 @@ Skills this one names were renamed: `graph-engineering` is now `agent-workflow-g
 ## Changes in 2.4.0 (6 December 2026)
 
 Added the `## Left to a person` section that every skill in this library carries. It refuses a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and leaves a work item's size and impact for a person to set. Wiki documentation and comments in code stay allowed. Nothing else in the skill changed.
+
+## Changes in 2.5.0 (15 December 2026)
+
+Four delegation rules are added. They are this library's own text, written for this change. Nothing was taken from the Copilot original described above, which was not consulted.
+
+- A handoff names one routed skill for the delegate's job, chosen from the skills that delegate has, or `none` when no skill fits. `assets/handoff.md` gains a `Routed skill` field.
+- A delegate's report opens with `found`, `not found` or `uncertain` and is checked before anything in it is joined or passed on. `not found` holds only for the scope that was searched. `assets/handoff.md` gains three fields in its result record.
+- On `uncertain` the coordinator re-delegates once, naming what was missing. If the second report is still `uncertain`, it stops that workstream and reports it as unresolved.
+- Work is split by piece of work, not by role, and when delegates run at the same time the piece expected to take longest starts first.
+
+The rules are stated in steps 2, 4, 5 and 7 of `SKILL.md`, where sentences were added at the end of each step and the existing wording was kept. The detail is in the new `references/delegation.md`, which the resources paragraph now points to. `SKILL.md` also gains a second example and four Troubleshooting rows. The description, the Scope limits and the authorization rules are unchanged, and the skill names no skill it did not name before.
+
+Works that informed the change:
+
+- *Skill-Routed Agentic Delegation for Tool-Integrated Visual Reasoning*, <https://arxiv.org/abs/2612.11154> (one routed skill per delegated subtask, and a three-status report that the orchestrator treats as a candidate)
+- *A Large-Scale Characterization of Human-Driven Agentic Workloads*, <https://arxiv.org/abs/2612.11778> (fan-outs divided by role ran less evenly than fan-outs divided by work, and the suggestion to start heavy subagents first)
+- *Building Agents with OpenAI Agents SDK* by Henry Habib (the difference between passing control to another agent and calling one and continuing)
+- *30 Agents Every AI Engineer Must Build* by Imran Ahmad (a step that succeeds while its result is not what was asked for)
+- *AI Driven Swift Architecture* by Walid SASSI, Dave Poirier (a fix reported as done from a written description while the external check still failed)
+
+These works come from the repository owner's reading library and are named as attribution. The added text is original wording for this repository. No sentence, table, figure or example from them is reproduced, none is bundled, and they are not presented as endorsing this skill. The books describe particular frameworks and tools; the rules here are stated without a product name.
+
+Limits of the evidence:
+
+- The first paper measured what a routed skill did to subagent reports: complete reports rose from 50.2% to 83.6% and tool-call terminations fell from 29.8% to 2.9%, for about 16% more tokens. The tasks were visual-reasoning benchmarks and the models came from one family, so the size of the effect may not carry over to coding or coordination work.
+- The limit of one re-delegation, and stopping with an unresolved report afterwards, are this library's choices and follow the skill's existing limits. They do not come from a measurement.
+- The second paper is an observational study of recorded coding-agent sessions. It reports the uneven run times and suggests the starting order. It did not test either rule as a change.
+- No upstream product documentation was checked, because the added rules state no product behavior.
+- The skill was not run against a model, and no delegate was started to try these rules. `evals/orchestrate/evals.json` is new and holds 13 cases with invented fixtures, two of them negatives. It has not been run.
+
+Bundled files are now `LICENSE.txt`, `SKILL.md`, `SOURCE.md`, `assets/handoff.md`, `references/coordination.md` and `references/delegation.md`.

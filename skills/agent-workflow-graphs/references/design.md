@@ -41,6 +41,23 @@ Compose shapes only when their dependencies justify them. For fan-out, define co
 9. Add human interrupts only at actual authority or judgment boundaries. Preserve already granted authorization when its scope remains valid.
 10. Define observable outcomes and recovery tests before expanding the implementation.
 
+## Agent-to-agent edges
+
+When both ends of an edge are agents, the edge contract also states the delegation mode. Choose one. An edge that leaves it open is a defect, because the steps after it can run twice or not at all.
+
+| Mode | What happens | The edge must state |
+| --- | --- | --- |
+| Transfer | The receiver owns what follows. The sender does not wait for a result and acts again only if control is passed back. | What crosses, data and any authority; which agent receives the next user or upstream input; whether and how control can come back; the state field that records the transfer. |
+| Call and resume | The caller invokes the other agent as one bounded step, gets a result back and continues. The caller still owns the outcome. | The request and result contracts; the caller's check on the result; the timeout; the route when the callee fails or does not return. |
+
+Use a transfer when the receiver should own the rest of the interaction and nothing upstream consumes its result. Use call and resume when one owner must join several results, hold a gate or a budget, or answer for the outcome.
+
+- Choose the payload of a transfer. Find out what the framework in use passes by default; if that is the whole conversation, scope it to what the receiver needs (essential rule 2).
+- Limits survive the edge. Keep attempt counts, deadlines and budgets in durable state, not in the sender's context. Transfers that can return to the sender form a cycle, which needs a bound and an exhaustion route (essential rule 4).
+- A returned result is input to validate, like any other model output (essential rules 1 and 3). The caller checks it against the request before a router or a later node uses it.
+
+In the deliverable below, show the mode on the diagram edge and what crosses in the node table.
+
 ## Default design deliverable
 
 For a complete design, provide these eight artifacts; combine sections when the graph is small.

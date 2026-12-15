@@ -2,7 +2,7 @@
 name: orchestrate
 description: "Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion."
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
   author: "Leotus-Richard"
   tags: [workflow]
 ---
@@ -29,12 +29,12 @@ Read `references/coordination.md` for the relevant pattern. Preserve the one coh
 ## Instructions
 
 1. Read the requested scope, provided local repos and work in flight. Keep single-repo research/small changes inline. Use a local orchestration plan when the request benefits from multiple repos, real independent slices, a compatible stack or an isolated alternative.
-2. Resolve materially missing repository/task boundaries before creating anything. Announce the proposed workstreams, exact ownership, inputs/outputs, verification and dependency shape. Do not discover remote projects under local-only scope.
+2. Resolve materially missing repository/task boundaries before creating anything. Announce the proposed workstreams, exact ownership, inputs/outputs, verification and dependency shape. Do not discover remote projects under local-only scope. Split by piece of work, so each workstream owns a slice with its own paths and acceptance check, not by role. This does not remove a separate checker kept for independent verification.
 3. Use a work-tracking skill, if installed, for canonical IDs/contracts/frontier (in this library, `agile-work-hierarchy`), and the `agent-workflow-graphs` skill, if installed, for nontrivial fan-out/router/gate design. Cut false edges: repository boundaries, visual session grouping and list order are not execution dependencies.
-4. Copy `assets/handoff.md` for each workstream. Quote the relevant user request, distinguish confirmed decisions from suggestions, list allowed/forbidden paths and actions, input/output tokens, acceptance checks, requester identity policy, budget, local failure handling and escalation.
-5. Reuse actual existing work rather than duplicating it. Execute delegates only when the user and host actually authorize them and the necessary local capabilities are available. Otherwise return the local coordination briefs or execute explicitly requested work sequentially, labeling the missing independence. Never imitate session APIs or infer permission to spawn from a source example.
+4. Copy `assets/handoff.md` for each workstream. Quote the relevant user request, distinguish confirmed decisions from suggestions, list allowed/forbidden paths and actions, input/output tokens, acceptance checks, requester identity policy, budget, local failure handling and escalation. Name one routed skill for the job, chosen from the skills that delegate actually has, or `none` when no skill fits; see `references/delegation.md`.
+5. Reuse actual existing work rather than duplicating it. Execute delegates only when the user and host actually authorize them and the necessary local capabilities are available. Otherwise return the local coordination briefs or execute explicitly requested work sequentially, labeling the missing independence. Never imitate session APIs or infer permission to spawn from a source example. When delegates run at the same time, start the piece expected to take longest first; a real dependency still decides order before weight does.
 6. Map coordination labels to the existing canonical work states as defined in coordination.md; do not create another backlog/state database. Track actual artifacts and freshness. Idle/end-of-turn is not completion. Pending decisions remain blocked; never fabricate user approval or approve a consequential child plan by switching to autopilot.
-7. Join only the outputs the next step consumes. Verify each actual result against the handoff and shared contracts; use a `commit-workflow` skill, if installed, for authorized small green commits and evidence identity checks. Coordinate overlapping writes through owned worktrees or explicit serialization.
+7. Join only the outputs the next step consumes. Verify each actual result against the handoff and shared contracts; use a `commit-workflow` skill, if installed, for authorized small green commits and evidence identity checks. Coordinate overlapping writes through owned worktrees or explicit serialization. A delegate's report opens with `found`, `not found` or `uncertain`. Treat it as a candidate to check, not an answer to pass on, and never read `not found` as proof that something does not exist. On `uncertain`, re-delegate once with what was missing; if the second report is still `uncertain`, stop that workstream and report it as unresolved.
 8. Report completed artifacts, actual SHA/check evidence where available, current frontier and unresolved blockers. Leave sessions/worktrees/branches intact; cleanup, archival, pushes, PRs, merges and notifications require separate specific authority.
 
 ## Default output and failure boundary
@@ -47,6 +47,10 @@ Request: "Rename the `customer_id` field to `account_id` across the API repo and
 
 Expected result: a plan with three workstreams, one per repository. Each has its owned paths, the shared contract (the new field name and the API version that carries it) and its acceptance check. The real dependency is stated: both clients depend on the API change, and neither client depends on the other. There is one handoff brief per workstream, copied from `assets/handoff.md`. Delegates run only if the user and the host authorized them. Otherwise the briefs are returned, or the work is done in sequence and the reply says it was not independent. Each result is verified against its brief. Nothing is pushed and no pull request is opened.
 
+Request: "Find out which of the three services in this workspace still read the `legacy_region` setting." The user and the host allow delegates, and each delegate has one code-search skill.
+
+Expected result: one workstream per service repository, because each repository is a separate piece of work, and the repository with the most files to search starts first. Each brief names that one skill and the status its report must open with. Two delegates report `found` with a file and line, and each location is opened and confirmed before it is listed. The third reports `uncertain`: it searched the source tree and could not read the generated configuration. It is re-delegated once with that path named. Its second report is still `uncertain`, so that workstream stops. The reply lists the two confirmed services and reports the third as unresolved, with what was searched and what could not be read. It does not say the third service is clear.
+
 ## Troubleshooting
 
 | Symptom | Cause | Solution |
@@ -56,10 +60,14 @@ Expected result: a plan with three workstreams, one per repository. Each has its
 | A workstream waits on another for no reason | A false dependency, such as list order or a repository boundary | Cut the edge. Keep a dependency only where one step consumes another's output |
 | A result does not match its brief | The brief was vague, or the delegate went outside it | Verify against the handoff, repair only the failed work, and tighten the brief |
 | A child plan needs a decision | The user has not approved it | Leave it blocked and ask. Do not approve it on the user's behalf |
+| A delegate reports `uncertain`, or gives no status | Its evidence does not settle the question, or the report does not say | Re-delegate once, naming what was missing. If the second report is still `uncertain`, stop and report the workstream as unresolved |
+| A `not found` report was passed on as "it does not exist" | A search result was read as proof of absence | Report it as not found within the scope searched, and name that scope |
+| The delegate does not have the skill its brief names | The skill was chosen from the coordinator's own list | Choose from the delegate's skills, or write `none` and put the procedure in the brief |
+| One delegate is still running long after the others finished | The heaviest piece started last, or the work was split by role | Let it finish. In the next fan-out, split by piece of work and start the heaviest piece first |
 
 ## Resources, dependencies and provenance
 
-Read `references/coordination.md` for topology, preservation and overlap rules. Use `assets/handoff.md` for each bounded assignment. Optional companions, used only when installed, are a work-tracking skill such as `agile-work-hierarchy`, `agent-workflow-graphs`, `commit-workflow` and `decision-trail`; read only the selected discipline, not all orchestration principles.
+Read `references/coordination.md` for topology, preservation and overlap rules. Read [references/delegation.md](references/delegation.md) for the routed skill, the report statuses, the one re-delegation and the order in which delegates start. Use `assets/handoff.md` for each bounded assignment. Optional companions, used only when installed, are a work-tracking skill such as `agile-work-hierarchy`, `agent-workflow-graphs`, `commit-workflow` and `decision-trail`; read only the selected discipline, not all orchestration principles.
 
 This hub was written for Engineering Toolkit v1.3 as a portable adaptation of an orchestration skill bundled with the GitHub Copilot app. That original is not redistributed here, and no native session adapter is asserted. The hub adds portable local scope, explicit contracts, approval boundaries and evidence-based joins. The repository owner contributed it under Apache-2.0; see `LICENSE.txt`.
 

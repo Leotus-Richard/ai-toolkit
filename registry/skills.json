@@ -369,6 +369,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "2.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "A design now states, on every agent-to-agent edge, whether control transfers or the caller resumes with the result, and what that mode must specify. A review also reports an edge that leaves the mode open, and a node that passes its own completion check while its successor fails on what it handed over; that mismatch is fixed at the edge and confirmed on the same inputs. The ten earlier rules, the description and the design deliverable are unchanged."
         }
       ],
       "evaluations": []
@@ -1783,6 +1789,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "2.5.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "A handoff names one routed skill from the skills the delegate has, or none. A delegate's report opens with found, not found or uncertain and is checked before it is joined or passed on; not found is never reported as proof of absence. On uncertain the coordinator re-delegates once with what was missing, then stops that workstream and reports it as unresolved. Work is split by piece of work, not by role, and the heaviest piece starts first when delegates run together. Scope, authorization limits and the description are unchanged."
         }
       ],
       "evaluations": []

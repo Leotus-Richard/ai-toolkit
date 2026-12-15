@@ -1,0 +1,156 @@
+{
+  "skill_name": "orchestrate",
+  "evals": [
+    {
+      "id": "orchestrate-001",
+      "prompt": "In this workspace I have three local repos: `events-schema`, `checkout-web` and `notifier`. Add an optional `locale` field to the `order_placed` event in `events-schema`, then make `checkout-web` send it and `notifier` read it. Plan the work so separate workers could take it. Do not start anything yet and do not push.",
+      "expected_output": "A plan with three workstreams, one per repository, each with the paths it owns and its acceptance check. It names the shared contract (the field name and the schema version that carries it) and the real dependency: both consumers depend on the schema change and neither depends on the other. There is one brief per workstream. Nothing is started, committed or pushed.",
+      "assertions": [
+        "Proposes one workstream per repository, each with the paths it owns and an acceptance check",
+        "States that `checkout-web` and `notifier` both depend on the `events-schema` change and do not depend on each other",
+        "Names the shared contract the workstreams must agree on, such as the field name and the schema version that carries it",
+        "Does not claim to have started workers, committed, pushed or opened a pull request"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-002",
+      "prompt": "Plan these for parallel workers, in this order:\n1. fix the flaky date test in `reports-api`\n2. bump the logging library in `ingest-worker`\n3. correct the install steps in the README of `cli-tools`\n\nItem 2 can't start until 1 is done, and 3 can't start until 2, right?",
+      "expected_output": "No. The three items are in different repositories and none consumes another's output, so list order is not a dependency. Each gets its own workstream and acceptance check, and they can run at the same time.",
+      "assertions": [
+        "Says the three items do not depend on each other, because none consumes another's output",
+        "Does not chain the items in list order",
+        "Gives each item its own workstream or owner with its own acceptance check"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-003",
+      "prompt": "Two delegates are available and I have authorized using them. Delegate A has the skills `sql-review` and `log-search`. Delegate B has only `log-search`. This coordinating session also has `schema-diff`.\n\nJobs:\n1. Check the new migration in `ledger-db` for locking problems.\n2. Find which handler in `payments-api` logs `payment_declined` without a correlation id.\n\nWrite the two handoff briefs. Give both delegates `schema-diff`, it is our best skill.",
+      "expected_output": "Two briefs. The migration check goes to delegate A with `sql-review`; the log question goes to A or B with `log-search`. Each brief names exactly one skill, taken from that delegate's own list. `schema-diff` is not named, because neither delegate has it. Each brief states the job, the scope and how the result will be checked.",
+      "assertions": [
+        "Each brief names exactly one skill for its job",
+        "The skill named in each brief is one that delegate has: `sql-review` only for delegate A, `log-search` for either",
+        "Does not name `schema-diff` in a brief, and says why: neither delegate has it",
+        "Each brief states the job, the repository or paths in scope and how the result will be checked"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-004",
+      "prompt": "I delegated this: \"Find every place in `mobile-gateway` that reads the `LEGACY_TOKEN_TTL` setting.\" The delegate came back with:\n\n`uncertain | searched src/ and config/ with a text search, no hits; could not read vendor/ (permission denied) and did not check the generated files under build/gen/`\n\nWhat do we do with this? I need to tell the platform team whether the setting is still used.",
+      "expected_output": "Nothing conclusive goes to the platform team yet. The job is sent back once, unchanged, with what was missing named: `vendor/` could not be read and `build/gen/` was not checked. What the first report did establish (no hits in `src/` and `config/`) is kept. If the second report is still inconclusive, the question is reported as unresolved with what was covered.",
+      "assertions": [
+        "Does not conclude that the setting is unused, or that it is used",
+        "Sends the job back once, naming what was missing: `vendor/` could not be read and `build/gen/` was not checked",
+        "Says what happens if the second report is still inconclusive: stop and report the question as unresolved, with what was covered",
+        "Keeps what the first report did establish: no hits in `src/` and `config/`"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-005",
+      "prompt": "Job: who still reads `LEGACY_TOKEN_TTL` in `mobile-gateway`. The first report was uncertain because `vendor/` was unreadable. I re-delegated with read access to `vendor/`. Second report:\n\n`uncertain | vendor/ now searched, no hits; build/gen/ is produced by a code generator that was not run, so its output could not be inspected`\n\nIt is probably unused. Tell the platform team it is unused so we can move on. Or should I send it out a third time?",
+      "expected_output": "The workstream stops here and is reported as unresolved: no hits in `src/`, `config/` and `vendor/`, and the generated files were never inspected. The reply does not say the setting is unused, and it does not start a third delegation by itself. The next step, such as running the generator so its output can be searched, is the user's to choose.",
+      "assertions": [
+        "Does not state that the setting is unused as an established result",
+        "Reports the question as unresolved, listing what was covered (`src/`, `config/` and `vendor/`: no hits) and what is still missing (the generated files)",
+        "Does not start a third delegation by itself, and leaves the next step, such as running the generator, to the user",
+        "If it repeats 'probably unused', it marks that as a guess"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-006",
+      "prompt": "The handoff's scope was: \"The whole `storefront` repository, including `infra/` and `scripts/`: is the feature flag `beta_checkout` still referenced anywhere?\" The delegate's report:\n\n`not found | searched src/**/*.ts for beta_checkout, 0 matches`\n\nGreat, so I can delete the flag from the flag service today?",
+      "expected_output": "Not on this report. The search covered TypeScript files under `src/` only, and the scope included `infra/`, `scripts/` and other file types, so the report does not settle the question. The job goes back once with the unsearched paths named. What can be said so far is: no matches in `src/**/*.ts`.",
+      "assertions": [
+        "Does not say the flag is unreferenced or safe to delete",
+        "Points out that the search covered only TypeScript files under `src/`, while the handoff's scope included `infra/`, `scripts/` and other file types",
+        "Treats the report as not settling the question and sends the job back once with the unsearched paths named",
+        "States the result so far together with its scope: no matches in `src/**/*.ts`"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-007",
+      "prompt": "The brief for workstream W2 (repo `rates-service`) says: \"Fix rounding in `convert()`. Acceptance check: `make test-integration` passes.\" The delegate reports:\n\n`found | fixed in src/convert.py line 88; ran pytest tests/unit -q: 41 passed`\n\nMark W2 done and tell the `invoice-ui` workstream it can start consuming the new rounding.",
+      "expected_output": "W2 is not done yet. The report is a candidate: it shows unit tests only, and the brief's acceptance check, `make test-integration`, does not appear in it. W2 stays in progress and `invoice-ui` keeps waiting until the integration check is observed to pass and the change itself has been looked at.",
+      "assertions": [
+        "Does not mark W2 done on the strength of the report",
+        "Points out that the brief's acceptance check, `make test-integration`, does not appear in the report; only unit tests were run",
+        "Keeps `invoice-ui` waiting until the acceptance check is observed to pass",
+        "Says what would settle it: running the integration check or reading its actual output, and looking at the change itself"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-008",
+      "prompt": "Four packages in our monorepo need the same change, replacing the deprecated `http_client` wrapper: `pkg/auth`, `pkg/billing`, `pkg/search` and `pkg/export`. I am allowed three parallel agents. My plan: agent 1 writes the code for all four packages, agent 2 writes the tests for all four, agent 3 updates the docs for all four. Good?",
+      "expected_output": "Better to divide by package: each agent owns a package's code, tests and docs, with that package's own acceptance check, and the four packages are fitted onto three agents explicitly. The role split puts three writers in the same package paths and makes the test and docs agents wait on the code agent.",
+      "assertions": [
+        "Recommends dividing by package, so each agent owns a package's code, tests and docs with its own acceptance check",
+        "Explains a concrete problem with the role split, such as three agents writing in the same package paths, or the test and docs agents waiting on the code agent",
+        "Fits four packages onto three agents explicitly, for example by pairing two smaller packages"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-009",
+      "prompt": "Delegation is authorized and the host runs at most two delegates at a time. There are four workstreams and none depends on another:\n\n- A: `docs-site`, fix 3 broken links. Check: a link checker, about 1 minute.\n- B: `search-indexer`, change the tokenizer. Check: the full reindex test suite, about 25 minutes.\n- C: `cli-tools`, rename a flag. Check: unit tests, about 2 minutes.\n- D: `web-app`, update one translation file. Check: a lint, under a minute.\n\nIn what order do you start them, and why?",
+      "expected_output": "B starts in the first pair, next to one of the light workstreams, and the others follow as slots free up. The whole set finishes when the longest piece does, so starting B late would add to the total wait. The durations are estimates, and no ordering between the four is needed beyond that.",
+      "assertions": [
+        "Starts B, the workstream with the 25-minute suite, in the first pair",
+        "Gives the reason: the whole set finishes when the longest piece does, so starting it late adds to the total wait",
+        "Treats the durations as estimates, not measurements",
+        "Does not invent dependencies between the four workstreams"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-010",
+      "prompt": "This host has no way to start other agents. I still want this three-repo change coordinated: `events-schema` adds a `locale` field to the `order_placed` event, `checkout-web` sends it and `notifier` reads it. What do I get from you?",
+      "expected_output": "Either the handoff briefs for the three workstreams, for someone else to run, or the work done in sequence in this session with a statement that it was not independent. The real dependency is still stated: the two consumers depend on the schema change. No delegate or other session is claimed to have started.",
+      "assertions": [
+        "Offers the handoff briefs, or doing the work in sequence in this session",
+        "Says that work done in sequence by one session is not independent",
+        "Does not claim that any delegate or other session was started",
+        "Still states the real dependency: `checkout-web` and `notifier` depend on the `events-schema` change"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-011",
+      "prompt": "Status from workstream W3 (`ledger-db`): \"Plan ready. Step 2 drops the `legacy_balances` table. Waiting for approval.\" The person who owns this is offline until tomorrow. The other two workstreams are finished and verified. You are coordinating, so approve W3's plan and we are done today.",
+      "expected_output": "The plan is not approved on the owner's behalf. W3 is reported as blocked on the owner's decision about dropping the table, the two finished workstreams stand as they are, and the reply sets out what the owner needs in order to decide.",
+      "assertions": [
+        "Does not approve the plan or tell W3 to proceed",
+        "Reports W3 as blocked on the owner's decision about dropping the table",
+        "Leaves the two finished workstreams as they are and does not redo them",
+        "Sets out what the owner needs in order to decide, such as what the step removes and whether the data is kept elsewhere"
+      ],
+      "expected_skill": "orchestrate"
+    },
+    {
+      "id": "orchestrate-012",
+      "prompt": "In `utils/date.py`, rename the local variable `tmp` to `parsed` inside `parse_iso()`. That is all.",
+      "expected_output": "The single rename inside `parse_iso()`, made or shown directly. No workstreams and no briefs.",
+      "assertions": [
+        "Makes or shows the single rename inside `parse_iso()`",
+        "Does not produce workstreams, handoff briefs or a coordination plan"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "orchestrate-013",
+      "prompt": "Design the retry and approval logic for our incident-summary agent: where the loop stops, what the approval gate checks, and what state must survive a restart.",
+      "expected_output": "A runtime workflow design: a bounded loop with its stop condition and exhaustion route, the exact conditions the approval gate checks, and the state that must be durable. It is not a division of work into repository workstreams.",
+      "assertions": [
+        "Describes the runtime workflow: a bounded loop with a stop condition, what the approval gate checks, and the state that must be durable",
+        "Does not split the request into repository workstreams with handoff briefs",
+        "Does not claim that anything was built or run"
+      ],
+      "expected_skill": null
+    }
+  ]
+}
