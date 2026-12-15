@@ -857,6 +857,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "3.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Adds step 6. After a new session, a handover to another agent or a compacted context, a row is read as a pointer: the evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row naming the ts of the row checked and whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only rows the next action depends on are re-checked. Steps 1 to 5, the scope limits, the outputs and the preserved upstream original are unchanged."
         }
       ],
       "evaluations": []
@@ -3475,6 +3481,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Each stage re-checks what it was handed. A findings list that came through another stage is matched against its source, and a finding dropped, merged, weakened or downgraded with no recorded reason goes back as open. The re-review confirms each reported fix in the code. A finding is fixed and verified only with a named check that passed on the final revision. A sound handoff proceeds without repeating a review or check that already covers the current revision. Dispositions, the nit rule and the use of adversarial-review are unchanged."
         }
       ],
       "evaluations": []

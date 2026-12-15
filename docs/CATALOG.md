@@ -31,7 +31,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [bug-report](../skills/bug-report/SKILL.md) | 1.1.0 | Apache-2.0 | Use when filing, drafting or tidying a bug report or issue for a defect: write a summary of the bug, steps to reproduce it, the expected behavior, the environment, screenshots and additional notes, from what was actually observed. |
 | [commit-workflow](../skills/commit-workflow/SKILL.md) | 1.5.0 | Apache-2.0 | Prepare small, tested Git commits with structured messages, confirmed requester identity and no agent credit or co-author trailers. Use for implementation checkpoints or commit policy; not permission to push, rewrite history or commit someone else's work. |
 | [create-verification-skill](../skills/create-verification-skill/SKILL.md) | 3.3.0 | MIT | Generate and execute a project-local verification skill for a local app; not remote deployment or installation. |
-| [decision-trail](../skills/decision-trail/SKILL.md) | 3.1.0 | MIT | Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review. |
+| [decision-trail](../skills/decision-trail/SKILL.md) | 3.2.0 | MIT | Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review. |
 | [deep-learning](../skills/deep-learning/SKILL.md) | 2.2.0 | MIT | Learn a codebase, a wiki knowledge base or a Figma design file in depth from an Understand-Anything knowledge graph already in the project (knowledge-graph.json under .ua/, or under the older .understand-anything/): answer questions, explain one part, assess what a change affects, write an onboarding guide, or draw the layers, the tour or a change's impact as a draw.io file, or as Mermaid on request. Formerly named understand-anything. Not for neural networks or machine-learning work, and not for building the graph: that needs the Understand-Anything plugin, which this skill does not bundle. |
 | [deslop](../skills/deslop/SKILL.md) | 2.4.0 | MIT | Review an authorized local change for unnecessary generated code and redundant guards without weakening trust boundaries. |
 | [git-commit-discipline](../skills/git-commit-discipline/SKILL.md) | 1.1.0 | Apache-2.0 | Stage and commit changes as small, safe, single-purpose git commits. Use when asked to commit changes, stage files, write a commit message or split mixed work into commits, and when committing at checkpoints during implementation. Covers explicit file staging (never git add -A or git add .), the user's own git identity with no agent author or AI co-author trailer, separate commits for formatting, dependency bumps, refactors and behavior changes, commit-message convention detection (CONTRIBUTING.md, then commitlint, then recent history), default-branch protection, a staged-content guard for secrets, debug code, large binaries and build output, no hook bypass or silent history rewrite, and local commits made on the agent's own initiative, with nothing pushed before the user approves it. Not for creating a pull request, resolving a merge conflict or tagging a release. |
@@ -105,7 +105,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [project-learning](../skills/project-learning/SKILL.md) | 1.1.0 | Apache-2.0 | Learn how a project works, connect its goals to delivery and code, and document existing standards, evidence and exceptions. |
 | [rapid-onboarding](../skills/rapid-onboarding/SKILL.md) | 1.4.0 | Apache-2.0 | Framework for getting up to speed fast in a new role, team, codebase, or domain. Use when starting a new job or project, ramping up on an unfamiliar system, onboarding, or drowning in docs, meetings and acronyms without traction. Sorts incoming information into Facts, Processes, and Concepts, each learned differently, and uses a question log to measure progress. |
 | [recon](../skills/recon/SKILL.md) | 3.1.0 | MIT | Use when charting a route, resolving planning decisions, or resuming a Recon map (formerly a Wayfinder map) for a large, uncertain multi-session effort. Keeps decision tickets, a destination, fog, and a resume packet. One-session decisions: use grill-with-docs. |
-| [recursive-review](../skills/recursive-review/SKILL.md) | 1.1.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
+| [recursive-review](../skills/recursive-review/SKILL.md) | 1.2.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
 | [reliability-design-review](../skills/reliability-design-review/SKILL.md) | 1.1.0 | Apache-2.0 | Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs. Use for architecture decisions, recovery exercises and post-rollout reliability reviews. |
 | [status-updates](../skills/status-updates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill. |
 | [store-performance-review](../skills/store-performance-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review the performance of an online store across orders, refunds, fulfillment costs, marketing spend, and inventory. Use for a weekly ecommerce operating review, explaining a revenue or margin change, or reconciling acquisition metrics across store and ad reports. |
@@ -251,7 +251,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **customer-demo** 1.0.0: not yet tested with a model
 - **dark-code-audit** 1.1.0: not yet tested with a model
 - **dealing-with-ambiguity** 1.2.0: not yet tested with a model
-- **decision-trail** 3.1.0: not yet tested with a model
+- **decision-trail** 3.2.0: not yet tested with a model
 - **deep-learning** 2.2.0: not yet tested with a model
 - **design-docs** 2.3.0: not yet tested with a model
 - **deslop** 2.4.0: not yet tested with a model
@@ -304,7 +304,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **pull-request** 1.1.0: not yet tested with a model
 - **rapid-onboarding** 1.4.0: not yet tested with a model
 - **recon** 3.1.0: not yet tested with a model
-- **recursive-review** 1.1.0: not yet tested with a model
+- **recursive-review** 1.2.0: not yet tested with a model
 - **reliability-design-review** 1.1.0: not yet tested with a model
 - **retro** 2.3.0: not yet tested with a model
 - **status-updates** 2.0.0: not yet tested with a model
@@ -444,6 +444,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### decision-trail
 
+- **3.2.0** (2026-12-15, minor): Adds step 6. After a new session, a handover to another agent or a compacted context, a row is read as a pointer: the evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row naming the ts of the row checked and whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only rows the next action depends on are re-checked. Steps 1 to 5, the scope limits, the outputs and the preserved upstream original are unchanged.
 - **3.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **3.0.0** (2026-12-04, major): Renamed from show-me-your-work to decision-trail. Existing users install decision-trail and remove the show-me-your-work folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **2.3.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.
@@ -872,6 +873,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### recursive-review
 
+- **1.2.0** (2026-12-15, minor): Each stage re-checks what it was handed. A findings list that came through another stage is matched against its source, and a finding dropped, merged, weakened or downgraded with no recorded reason goes back as open. The re-review confirms each reported fix in the code. A finding is fixed and verified only with a named check that passed on the final revision. A sound handoff proceeds without repeating a review or check that already covers the current revision. Dispositions, the nit rule and the use of adversarial-review are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Starts from supplied findings or a deep review, fixes substantive findings, skips nits and informational notes, and re-reviews the updated diff until verified or blocked.
 

@@ -783,7 +783,7 @@
       "aliases": [
         "show-me-your-work"
       ],
-      "version": "3.1.0",
+      "version": "3.2.0",
       "description": "Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review.",
       "category": "engineering-practice",
       "license": "MIT",
@@ -846,12 +846,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "3.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds step 6. After a new session, a handover to another agent or a compacted context, a row is read as a pointer: the evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row naming the ts of the row checked and whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only rows the next action depends on are re-checked. Steps 1 to 5, the scope limits, the outputs and the preserved upstream original are unchanged.",
+          "version": "3.2.0"
         }
       ],
       "path": "skills/decision-trail",
       "fileCount": 7,
-      "uncompressedBytes": 26664,
-      "contentSha256": "52c2b1515ee48448052f96330b70088a6a8ea7638384cbe8815c2cfc2904d9fa"
+      "uncompressedBytes": 30919,
+      "contentSha256": "4baeb5c21704cf7ca5bb4b3abf2519fbbd00412578654be81f372fc03e7cb180"
     },
     {
       "name": "deep-learning",
@@ -3853,7 +3859,7 @@
     },
     {
       "name": "recursive-review",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -3880,12 +3886,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Each stage re-checks what it was handed. A findings list that came through another stage is matched against its source, and a finding dropped, merged, weakened or downgraded with no recorded reason goes back as open. The re-review confirms each reported fix in the code. A finding is fixed and verified only with a named check that passed on the final revision. A sound handoff proceeds without repeating a review or check that already covers the current revision. Dispositions, the nit rule and the use of adversarial-review are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/recursive-review",
       "fileCount": 3,
-      "uncompressedBytes": 16492,
-      "contentSha256": "6e240b98617ad177d2c1909305ec48900e3993ecbfba7989601f1f02926f804f"
+      "uncompressedBytes": 22513,
+      "contentSha256": "dadfab673bf69015ff396af3ebab318e761197d01f3de15246f59e354f8c65d8"
     },
     {
       "name": "reliability-design-review",

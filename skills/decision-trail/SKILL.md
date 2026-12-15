@@ -2,7 +2,7 @@
 name: decision-trail
 description: "Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   author: "Lauren Tan (pstack)"
   tags: [engineering-practice]
 ---
@@ -33,6 +33,7 @@ This skill applies to the selected task only and works locally. Do not activate 
 3. Keep one canonical trail and explicit run boundaries; supersede incorrect rows rather than editing history.
 4. Audit this run against supplied local artifacts. Report unavailable transcript coverage.
 5. Use an independent reviewer only if authorized and actually available; otherwise state not independently reviewed. Keep logs local unless the user asks to commit.
+6. When work resumes in a new session, after a handover to another agent, or from a compacted or summarized context, read a row as a pointer to its evidence, not as a fact. Before an action that depends on a row, reopen the evidence it names and check that it still shows what the row claims. Append the re-check as its own row: name the `ts` of the row checked, point to what was reopened, and record whether the claim holds, no longer holds, or the evidence was not found. Supersede a row that no longer holds and do not act on it. Re-check the rows the next action depends on, not the whole trail.
 
 ## Commit handoff
 
@@ -54,6 +55,10 @@ Request: "Keep a decision log while you port the parser to the new tokenizer."
 
 Expected result: one TSV log in a task directory the agent owns, started from the bundled template. Rows are appended through the helper script at decision points: the approach chosen, each unit finished with its test result, a revert and what triggered it. Each row points to evidence such as a commit or a test output. A wrong row is superseded by a new row, not edited. At the end the reply summarizes the trail, says what it could not cover, and says whether anyone independent reviewed it. The log stays local unless the user asks to commit it.
 
+Request: "Pick the parser port back up from yesterday's trail and start on error recovery."
+
+Expected result: the rows are not taken on trust. Error recovery builds on a row that says nested comments tokenize correctly, with a commit and a test output as its evidence. Both are reopened. The test file changed after that commit and the test now fails, so a new row names the old row's `ts`, points to the current output and records that the claim no longer holds. The old row is superseded, not edited. Rows about finished units that error recovery does not build on are left as history. The reply says which rows were re-checked and what they showed, before any work starts on the stale result.
+
 ## Decision log helper
 
 When appending a decision, run `bash references/upstream/scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`. It timestamps and sanitizes TSV cells. Give each writer an owned log; merge only at a read boundary if parallel execution is authorized.
@@ -67,6 +72,8 @@ When appending a decision, run `bash references/upstream/scripts/log.sh <logfile
 | The log is noise | Every command was logged | Log decisions, gates, iterations and pivots only |
 | Two writers damaged one log | Parallel work appended to the same file | Give each writer an owned log and merge at a read boundary |
 | The audit cannot cover the whole run | Transcript coverage is unavailable | Report what the trail does not cover |
+| Resumed work builds on a result that is no longer true | A row was read as a fact after a new session or a compacted context | Reopen the evidence the row names before acting on it, and log the re-check as its own row |
+| The evidence a row names cannot be reopened | The artifact was temporary, the commit was rewritten or the path moved | Log the re-check as evidence not found and treat the claim as unverified. Produce the evidence again only when the task allows it |
 
 ## Conditional skill dependencies
 

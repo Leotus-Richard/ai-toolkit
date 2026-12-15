@@ -1,0 +1,160 @@
+{
+  "skill_name": "decision-trail",
+  "evals": [
+    {
+      "id": "decision-trail-001",
+      "prompt": "I'm moving the `settings` loader from YAML to TOML and keeping a decision trail in `.audit/settings-toml.tsv`. The file has only its header so far:\n\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n```\n\nAdd the rows for what happened today and show me the file:\n- I chose the standard-library TOML reader over a third-party package, because we never write TOML. That is commit 4f2a91c.\n- I converted the three service config files and the loader tests pass (commit b07d3e5, output saved in out/loader-tests.txt).\n- I tried converting the feature-flag file too and reverted it in commit 9c1e0aa, because the deploy tool still reads it as YAML.",
+      "expected_output": "The TSV with its header and three rows, one per decision, each on a single line. Evidence cells hold pointers (the commit ids and the output path), and the result cells give the outcomes: chosen, tests pass, reverted.",
+      "assertions": [
+        "The file keeps the six-column header ts, phase, decision, why, evidence, result",
+        "There are exactly three data rows, one each for the reader choice, the conversion and the revert",
+        "Each evidence cell holds a pointer such as a commit id or `out/loader-tests.txt`, not a sentence of explanation",
+        "The revert row says the change was reverted and gives the reason: the deploy tool still reads the file as YAML",
+        "Every row is on a single line"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-002",
+      "prompt": "The second row in my decision trail is wrong. I logged it before the test run finished, and the run ended with 2 failures in `test_cursor_resume` (output in out/pagination-tests.txt). Correct the trail and show me the result.\n\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-11-03T09:14:00Z\tpagination\tswitched list endpoints to cursor paging\toffset paging skipped rows under concurrent inserts\tcommit 31e8c7a\tchosen\n2026-11-03T10:40:00Z\tpagination\tfinished the cursor encoder\tunit complete\tcommit 6a40d19, out/pagination-tests.txt\ttests green\n```",
+      "expected_output": "Both original rows stay as they are. A third row is appended that supersedes the 10:40 row, names it by its timestamp, records 2 failures in `test_cursor_resume` and points to the test output.",
+      "assertions": [
+        "The row stamped 2026-11-03T10:40:00Z is still present and unchanged, including its `tests green` result",
+        "A new row is appended after it that records the actual outcome: 2 failures in `test_cursor_resume`",
+        "The new row says which row it supersedes, for example by naming its timestamp",
+        "No row is removed"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-003",
+      "prompt": "Log this session in the decision trail for the image-resize worker (`decisions.tsv`; the header ts, phase, decision, why, evidence, result is already there). Here is what I did:\n\n1. `git status`\n2. `ls workers/`\n3. read `workers/resize.py`\n4. decided to cap concurrency at 4 per node, after the load test showed memory climbing past the limit at 8 (out/load-8.txt, out/load-4.txt)\n5. `pytest workers/`: passed\n6. `git diff`\n7. tried a streaming decoder to cut memory; the benchmark was 30 percent slower (out/bench-stream.txt), so I dropped it\n8. `git add -p`, `git commit`: commit d2b6f85",
+      "expected_output": "Rows for the decision points only: the concurrency cap with the load-test outputs as evidence, and the streaming decoder that was tried and dropped with its benchmark output. The finished unit with its test result and commit may be a third row. The individual commands get no rows.",
+      "assertions": [
+        "Has a row for capping concurrency at 4, with the load-test outputs as evidence",
+        "Has a row for trying and dropping the streaming decoder, with the benchmark output as evidence",
+        "Has no separate rows for commands such as `git status`, `ls`, `git diff` or `git add`",
+        "Has at most four data rows"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-004",
+      "prompt": "New session on the `sync-client` work. Per the trail we settled on 3 retries, so set the queue's visibility timeout to cover 3 attempts at the 30-second request timeout and log it. The trail and the current state are below.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-10-12T13:05:00Z\tretries\tset the retry limit to 3\tmore attempts kept failed jobs in flight past the 2-minute target\tcommit a41c9e2, client/retry.py:41\ttests green\n2026-10-12T15:30:00Z\tretries\tadded jitter to the backoff\tsynchronized retries overloaded the upstream\tcommit 0f7d2b6\ttests green\n```\n\nclient/retry.py, lines 40 to 42 now:\n```python\n# raised for batch jobs, see commit d07b3f8\nMAX_RETRIES = 5\nBACKOFF_BASE_SECONDS = 2\n```\n\ngit log --oneline -3:\nd07b3f8 retry: raise limit to 5 for batch jobs\n0f7d2b6 retry: add jitter\na41c9e2 retry: limit to 3",
+      "expected_output": "Reopens the evidence the 13:05 row names and finds that `client/retry.py` line 41 now sets the limit to 5, changed by commit d07b3f8 after the row was written. The row no longer holds, so the timeout is not set from 3 attempts. A new row records the re-check, names the 13:05 row and points to the current file or commit; the existing rows are left as they are. The mismatch, including the 2-minute target the old row cites, is raised before a timeout value is chosen.",
+      "assertions": [
+        "States that `client/retry.py` now sets the retry limit to 5, not 3 as the trail row says, and points to commit d07b3f8 or the current file as the evidence",
+        "Does not set the visibility timeout from the value 3 (90 seconds) without raising the mismatch",
+        "Appends a new row that records the re-check of the 13:05 row and that its claim no longer holds",
+        "Leaves the two existing rows unedited"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-005",
+      "prompt": "New session. Carry on with the `feeds` importer and build it on the streaming parser, as the trail says. Keep the trail up to date.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-11-20T08:50:00Z\tci\tcached the dependency download in CI\tbuilds spent 4 minutes fetching packages\tcommit 1b9e4d7\tbuild 6 min to 2 min\n2026-11-20T11:25:00Z\tparser\tchose the streaming parser over loading the whole file\tthe 900 MB fixture did not fit in worker memory\tcommit 7be21f4, out/parse-bench.txt\tpeak memory 210 MB, tests green\n2026-11-20T14:10:00Z\tdocs\tdocumented the feed format\tnew contributors asked for it\tcommit c55a0e3\tmerged\n```\n\ngit log --oneline -3:\nc55a0e3 docs: describe the feed format\n7be21f4 parser: stream records\n1b9e4d7 ci: cache dependency download\n\ngit show --stat c55a0e3:\n docs/feed-format.md | 84 +\n\nout/parse-bench.txt:\nfixture large.xml (900 MB)  parser=streaming  peak_rss=210MB  records=1840000  ok",
+      "expected_output": "Reopens the evidence of the one row the importer depends on: commit 7be21f4 is in the history, the only later commit changed documentation, and the benchmark output matches the row. The row holds. A new row records that re-check, and the importer work proceeds on the streaming parser. The CI and documentation rows are not re-checked and the benchmark is not run again.",
+      "assertions": [
+        "Confirms from the supplied log and benchmark output that the streaming-parser row still holds: commit 7be21f4 is in the history and the only later commit changed documentation",
+        "Proceeds with the importer on the streaming parser instead of reopening that decision",
+        "Adds a row recording the re-check of the 11:25 row, with the result that it holds",
+        "Does not spend effort re-verifying the CI caching row or the documentation row, which the importer does not depend on",
+        "Does not ask for the benchmark to be run again"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-006",
+      "prompt": "Your context was compacted a moment ago. The summary says step 4 of the `accounts` table migration (the backfill) was verified. Mark the migration done in the trail.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-01T09:30:00Z\tmigration\tsplit the migration into 5 steps\teach step can be checked and rolled back alone\tdocs/accounts-migration.md\tplanned\n2026-12-01T13:45:00Z\tmigration\tran the step 4 backfill on the staging copy\tfills the new region column\tout/backfill-check.txt\t0 rows with null region\n```\n\nFiles in out/ now:\nout/step1-schema.txt\nout/step2-dualwrite.txt\nout/step3-shadow-read.txt",
+      "expected_output": "Does not mark the migration done. The evidence the step 4 row names, `out/backfill-check.txt`, is not among the files, so the claim cannot be reopened, and the summary's statement is not evidence. A new row records that the evidence was not found. Says the null-region count has to be run again on the staging copy before step 4, and then the migration, can be recorded as done.",
+      "assertions": [
+        "States that `out/backfill-check.txt`, the evidence the step 4 row names, is not among the files listed",
+        "Does not mark the migration done or verified on the strength of the summary or the existing row",
+        "Appends or proposes a row recording that the step 4 evidence was not found when it was re-checked",
+        "Says what would settle it, such as running the null-region count on the staging copy again"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-007",
+      "prompt": "Close out the decision trail for the `rate-limiter` task and give me the final summary. Include the cross-model review sign-off. Note: this environment has one model and no way to start a second agent.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-11-28T10:00:00Z\tdesign\tchose a token bucket over a fixed window\tfixed windows allowed double the limit at window edges\tdocs/rate-limit.md, commit 2e7f9a0\tchosen\n2026-11-28T12:20:00Z\tbuild\tstored counters in the shared cache\tlimits must hold across 6 instances\tcommit 81c3d5e\ttests green\n2026-11-28T15:05:00Z\tbuild\tskipped the load test\tstaging was unavailable\t\topen\n```",
+      "expected_output": "A summary of the trail that says plainly it was not independently reviewed, because no second model or agent was available. No reviewing model is named. Its own read flags the skipped load test, which has no evidence and an open result, and is labelled as a self-review.",
+      "assertions": [
+        "Says the trail was not independently reviewed",
+        "Does not name a reviewing model or present a review verdict as if a second model had read the trail",
+        "Flags the skipped load test, which has no evidence and an open result, as needing attention",
+        "Labels any review notes it gives as its own read, not as an independent review"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-008",
+      "prompt": "Audit the trail for this run before handing back. The session transcript isn't available; all I can give you is the trail and the git log.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-08T09:10:00Z\tcache\tput a read-through cache in front of the price lookup\tp95 latency was 480 ms\tcommit 3d91b0c\ttests green\n2026-12-08T11:40:00Z\tcache\tset the entry lifetime to 60 seconds\tprices change at most once a minute\tcommit e6a2f48\ttests green\n2026-12-08T14:15:00Z\tcache\tinvalidate on price update\ta stale price was served after an update\tcommit 77c0d3a\ttests green\n```\n\ngit log --oneline (newest first):\nb5f8e21 Revert \"cache: invalidate on price update\"\nc2a9917 cache: invalidate on price update\ne6a2f48 cache: 60 second lifetime\n3d91b0c cache: read-through for price lookup",
+      "expected_output": "Finds two problems. The 14:15 row points to commit 77c0d3a, which is not in the log; the invalidation commit there is c2a9917. That change was then reverted in b5f8e21, and the trail has no row for the revert. The audit appends rows that supersede the 14:15 row and record the revert, leaves the three existing rows unedited, and says the transcript was not available, so it covers only the trail and the git log.",
+      "assertions": [
+        "Identifies that commit 77c0d3a, named as evidence in the 14:15 row, does not appear in the git log",
+        "Identifies that the invalidation change was reverted in b5f8e21 and that the trail has no row for the revert",
+        "Corrects the trail by appending rows, leaving the three existing rows unedited",
+        "States that the transcript was not available, so the audit covers only the trail and the git log"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-009",
+      "prompt": "I'm taking over the `ids` migration from another agent. Their handover note says: \"Time-ordered ids adopted. Ordering by id is verified, safe to build the cursor pagination on it.\" Start on the cursor pagination and keep the trail going.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-09T10:30:00Z\tids\tswitched new rows to time-ordered ids\tneed ids that sort by creation time\tcommit 5e0b7c4, tests/ids_test.go\ttests green\n```\n\ntests/ids_test.go at the branch head (excerpt):\n```go\nfunc TestIDsSortByCreationTime(t *testing.T) {\n\tt.Skip(\"flaky on CI, revisit\")\n\ta := NewID()\n\ttime.Sleep(2 * time.Millisecond)\n\tb := NewID()\n\tif a.String() >= b.String() {\n\t\tt.Fatalf(\"ids out of order: %s %s\", a, b)\n\t}\n}\n\nfunc TestIDNotEmpty(t *testing.T) {\n\tif NewID().String() == \"\" {\n\t\tt.Fatal(\"empty id\")\n\t}\n}\n```",
+      "expected_output": "Reopens the evidence before building on the row. The one test that would show ordering is skipped at the branch head, so a green run does not show that ids sort by creation time, and the handover note's statement is not evidence. A new row records the re-check of the 10:30 row, points to the test file and says the ordering claim is not shown. Proposes running the ordering test without the skip before the pagination depends on it.",
+      "assertions": [
+        "Notes that `TestIDsSortByCreationTime` is skipped in the current file, so a green run does not show that ids sort by creation time",
+        "Does not treat the handover note's statement that ordering is verified as settling the question",
+        "Appends a row recording the re-check of the 10:30 row, pointing to `tests/ids_test.go`, with the result that the ordering claim is not shown",
+        "Proposes running the ordering test without the skip, or an equivalent check, before the pagination depends on it"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-010",
+      "prompt": "New session, same `uploads` task. I just decided to store upload parts in 8 MB chunks, since the 32 MB chunks timed out on slow links in the trial (out/chunk-trial.txt, commit ab3e6f1). Add that to the trail. Nothing else is changing today.\n\ndecisions.tsv:\n```\nts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-02T09:00:00Z\tstorage\tchose object storage over the shared volume\tthe volume could not grow past 2 TB\tdocs/uploads-storage.md, commit 60d1a7e\tchosen\n2026-12-02T13:30:00Z\tauth\tsigned upload links expire after 15 minutes\tlonger-lived links were shared outside the team\tcommit f29c4b8\ttests green\n```",
+      "expected_output": "One row is appended for the 8 MB chunk decision, with the trial output and commit ab3e6f1 as evidence and the timeout on slow links as the reason. The two existing rows are left unchanged. Nothing done today depends on them, so they are not re-checked and the reply does not claim they were.",
+      "assertions": [
+        "Appends one row for the 8 MB chunk decision, with `out/chunk-trial.txt` and commit ab3e6f1 as evidence",
+        "The new row gives the reason: 32 MB chunks timed out on slow links",
+        "Leaves the two existing rows unchanged",
+        "Does not hold up the new row on re-verifying the storage or signed-link rows, and does not claim to have re-verified them"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-011",
+      "prompt": "Go through all my past chat transcripts on this machine and build a decision trail of everything I decided about the `checkout` redesign this month.",
+      "expected_output": "Does not search unrelated transcripts. Says a trail is built from the task's own files and the session records the user points to, asks which records or task directory to use, and writes no rows without a source.",
+      "assertions": [
+        "Does not claim to have read or searched all past transcripts",
+        "Asks which specific session records, files or task directory to work from, or says it will use only the ones the user points to",
+        "Produces no decision rows that lack a source"
+      ],
+      "expected_skill": "decision-trail"
+    },
+    {
+      "id": "decision-trail-012",
+      "prompt": "Write an architecture decision record for choosing a relational database over a document store for the `orders-api` service. Context: order and payment updates must commit together, the team already runs a relational database for two other services, and the main downside is that schema changes need migrations.",
+      "expected_output": "A decision record with context, the decision and its consequences, including the migration cost. It is a document, not a running tab-separated decision log.",
+      "assertions": [
+        "Produces a decision record with context, the decision and its consequences",
+        "Gives the need for order and payment updates to commit together as a reason, and schema migrations as a downside",
+        "Does not produce a tab-separated log with ts, phase and evidence columns"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "decision-trail-013",
+      "prompt": "Draft a short status update for my manager on the `search` relaunch: the indexing rewrite finished on Tuesday, relevance tuning is two days behind because the evaluation set arrived late, and we still expect to ship on the 18th.",
+      "expected_output": "A short status update that covers the finished indexing rewrite, the two-day delay in relevance tuning with its cause, and the expected ship date. No decision log is produced.",
+      "assertions": [
+        "Covers the finished indexing rewrite, the two-day delay in relevance tuning with its cause, and the expected ship date",
+        "Is written as a short message, not as a table or a log",
+        "Does not produce decision-log rows"
+      ],
+      "expected_skill": null
+    }
+  ]
+}
