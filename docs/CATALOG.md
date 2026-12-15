@@ -155,7 +155,7 @@ A renamed skill keeps its old name under `aliases` in `registry/skills.json`. Th
 
 ## Dependencies
 
-A skill lists the skills it needs under `requires` in `registry/skills.json`, and the ones its text names as optional under `related`. `npm run skills:install` from a checkout, or `npx --yes github:Leotus-Richard/AI-SKILLS --skill <name>` from any project, adds required skills automatically; see [installation](INSTALLATION.md#skills-that-require-other-skills). A skill not listed here names no other skill.
+A skill lists the skills it needs under `requires` in `registry/skills.json`, and the ones its text names as optional under `related`. `npm run skills:install` from a checkout, or `npx --yes github:Leotus-Richard/ai-toolkit --skill <name>` from any project, adds required skills automatically; see [installation](INSTALLATION.md#skills-that-require-other-skills). A skill not listed here names no other skill.
 
 - **a2ui-catalog-builder** optionally works with `enterprise-agent-architecture`.
 - **account-outreach** optionally works with `account-profiles`, `voice-profile`.
@@ -173,16 +173,16 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **design-docs** optionally works with `adversarial-review`, `dealing-with-ambiguity`, `grill-with-docs`, `personas`.
 - **deslop** optionally works with `commit-workflow`.
 - **domain-modeling** optionally works with `grill-with-docs`.
-- **email-templates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill email-templates --skill voice-profile`
+- **email-templates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill email-templates --skill voice-profile`
 - **git-commit-discipline** optionally works with `pull-request`.
 - **gpui-desktop-ui** optionally works with `web-design-playbooks`.
 - **grill-with-docs** optionally works with `dealing-with-ambiguity`, `domain-modeling`, `recon`.
 - **how-it-works** optionally works with `deep-learning`.
-- **maintain-verification-skill** requires `create-verification-skill`; optional `commit-workflow`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill maintain-verification-skill --skill create-verification-skill`
+- **maintain-verification-skill** requires `create-verification-skill`; optional `commit-workflow`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill maintain-verification-skill --skill create-verification-skill`
 - **orchestrate** optionally works with `agent-workflow-graphs`, `agile-work-hierarchy`, `commit-workflow`, `decision-trail`.
-- **performance-review** requires `adversarial-review`, `principle-explain-the-number`; optional `dark-code-audit`, `dealing-with-ambiguity`, `how-it-works`, `principle-build-the-tool`, `principle-prove-it-works`, `web-performance`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill performance-review --skill adversarial-review --skill principle-explain-the-number`
+- **performance-review** requires `adversarial-review`, `principle-explain-the-number`; optional `dark-code-audit`, `dealing-with-ambiguity`, `how-it-works`, `principle-build-the-tool`, `principle-prove-it-works`, `web-performance`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill performance-review --skill adversarial-review --skill principle-explain-the-number`
 - **personas** optionally works with `adversarial-review`, `design-docs`.
-- **pretty-but-wrong-detector** requires `evidence-grounded-investigation`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill pretty-but-wrong-detector --skill evidence-grounded-investigation`
+- **pretty-but-wrong-detector** requires `evidence-grounded-investigation`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill pretty-but-wrong-detector --skill evidence-grounded-investigation`
 - **principle-attack-the-premise** optionally works with `principle-build-the-tool`, `principle-fix-root-causes`, `principle-make-the-smallest-change`, `principle-redesign-from-first-principles`.
 - **principle-build-the-tool** optionally works with `principle-encode-lessons-in-structure`, `principle-make-the-smallest-change`, `principle-prove-it-works`.
 - **principle-explain-the-number** optionally works with `principle-prove-it-works`.
@@ -190,24 +190,24 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **principle-minimize-reader-load** optionally works with `principle-guard-the-context-window`.
 - **principle-prove-it-works** optionally works with `decision-trail`.
 - **principle-sequence-verifiable-units** optionally works with `principle-build-the-tool`, `principle-prove-it-works`.
-- **project-learning** requires `how-it-works`, `workplace-evidence`; optional `deep-learning`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill project-learning --skill how-it-works --skill workplace-evidence`
+- **project-learning** requires `how-it-works`, `workplace-evidence`; optional `deep-learning`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill project-learning --skill how-it-works --skill workplace-evidence`
 - **prototype** optionally works with `commit-workflow`.
 - **pull-request** optionally works with `commit-workflow`.
 - **rapid-onboarding** optionally works with `deep-learning`, `workplace-evidence`.
-- **recon** requires `grill-with-docs`; optional `dealing-with-ambiguity`, `domain-modeling`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill recon --skill grill-with-docs`
-- **recursive-review** requires `adversarial-review`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill recursive-review --skill adversarial-review`
-- **status-updates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill status-updates --skill voice-profile`
-- **technical-program-management** requires `agile-work-hierarchy`, `status-updates`, `workplace-evidence`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill technical-program-management --skill agile-work-hierarchy --skill status-updates --skill voice-profile --skill workplace-evidence`
+- **recon** requires `grill-with-docs`; optional `dealing-with-ambiguity`, `domain-modeling`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recon --skill grill-with-docs`
+- **recursive-review** requires `adversarial-review`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recursive-review --skill adversarial-review`
+- **status-updates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill status-updates --skill voice-profile`
+- **technical-program-management** requires `agile-work-hierarchy`, `status-updates`, `workplace-evidence`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill technical-program-management --skill agile-work-hierarchy --skill status-updates --skill voice-profile --skill workplace-evidence`
 - **web-accessibility-rules** optionally works with `web-ui-lint`, `web-ui-patterns`.
-- **web-ai-discoverability** requires `a2ui-catalog-builder`; optional `web-audit`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill web-ai-discoverability --skill a2ui-catalog-builder`
+- **web-ai-discoverability** requires `a2ui-catalog-builder`; optional `web-audit`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill web-ai-discoverability --skill a2ui-catalog-builder`
 - **web-audit** optionally works with `web-accessibility-rules`, `web-ai-discoverability`, `web-brand-tokens`, `web-marketing-pages`, `web-performance`, `web-ui-patterns`, `web-visual-polish`.
 - **web-brand-tokens** optionally works with `web-audit`, `web-marketing-pages`, `web-ui-patterns`, `web-visual-polish`.
 - **web-dashboard-rules** optionally works with `web-ui-lint`, `web-ui-patterns`.
 - **web-design-playbooks** optionally works with `agile-work-hierarchy`, `commit-workflow`, `create-verification-skill`, `web-visual-polish`.
-- **web-marketing-pages** requires `web-brand-tokens`; optional `web-ai-discoverability`, `web-audit`, `web-performance`, `web-ui-patterns`, `web-visual-polish`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill web-marketing-pages --skill web-brand-tokens`
+- **web-marketing-pages** requires `web-brand-tokens`; optional `web-ai-discoverability`, `web-audit`, `web-performance`, `web-ui-patterns`, `web-visual-polish`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill web-marketing-pages --skill web-brand-tokens`
 - **web-performance** optionally works with `web-audit`.
 - **web-ui-lint** optionally works with `web-accessibility-rules`, `web-dashboard-rules`.
-- **web-ui-patterns** requires `web-brand-tokens`; optional `web-accessibility-rules`, `web-audit`, `web-dashboard-rules`, `web-marketing-pages`, `web-performance`, `web-visual-polish`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill web-ui-patterns --skill web-brand-tokens`
+- **web-ui-patterns** requires `web-brand-tokens`; optional `web-accessibility-rules`, `web-audit`, `web-dashboard-rules`, `web-marketing-pages`, `web-performance`, `web-visual-polish`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill web-ui-patterns --skill web-brand-tokens`
 - **web-visual-polish** optionally works with `web-ai-discoverability`, `web-audit`, `web-brand-tokens`, `web-design-playbooks`, `web-marketing-pages`, `web-performance`, `web-ui-patterns`.
 - **wiki-synthesis** optionally works with `evidence-grounded-investigation`.
 - **work-shape-triage** optionally works with `enterprise-agent-architecture`, `orchestrate`, `workflow-audit`.

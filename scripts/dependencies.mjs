@@ -5,7 +5,7 @@
 // Contradictions between skills are declared once for the library; see further down.
 // See docs/INSTALLATION.md and docs/VERSIONING.md.
 
-export const INSTALL_SOURCE = 'Leotus-Richard/AI-SKILLS';
+export const INSTALL_SOURCE = 'Leotus-Richard/ai-toolkit';
 export const SKILLS_CLI_VERSION = '1.7.4';
 // Folder inside an upload ZIP that holds the skills it requires.
 export const BUNDLE_DIRECTORY = 'required-skills';

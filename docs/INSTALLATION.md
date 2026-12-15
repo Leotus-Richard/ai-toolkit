@@ -17,7 +17,7 @@ Installing a skill makes its instructions and supporting files available. It doe
 Run this in the project where you want to use the skills:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --list
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --list
 ```
 
 `--list` discovers available source skills without installing them. The `--yes` before the package name only suppresses npm's package-download prompt; skill selection remains interactive unless you also supply the CLI's own confirmation options.
@@ -29,7 +29,7 @@ The [catalog](CATALOG.md) is the repository's browsing view. Do not confuse sour
 Choose a named skill and target agent explicitly:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill agent-workflow-graphs --agent codex
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill agent-workflow-graphs --agent codex
 ```
 
 For another supported agent, substitute `--agent claude-code` or `--agent cursor`. The CLI also accepts more than one target, for example `--agent codex claude-code`. These names select the CLI's supported agent layouts; they do not install those agents or enable an account feature.
@@ -37,13 +37,13 @@ For another supported agent, substitute `--agent claude-code` or `--agent cursor
 Installation is **project-scoped by default**. Add `--global` only when you want the selected skill available across projects in your user installation:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill grill-with-docs --agent claude-code --global
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill grill-with-docs --agent claude-code --global
 ```
 
 The CLI normally offers linked installation. Use `--copy` when independent files are preferred or symlink support is unavailable, including some Windows configurations:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill adversarial-review --agent cursor --copy
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill adversarial-review --agent cursor --copy
 ```
 
 Copies do not change when you edit the repository checkout; update installed skills deliberately. Avoid `--all` unless you intend to select every skill and every available agent. The external [CLI command reference](https://github.com/vercel-labs/skills/blob/v1.7.4/docs/commands.md#skills-add) defines source formats, flags, authentication, and installation methods.
@@ -67,7 +67,7 @@ You can install any one skill by itself, and most need nothing else. A few send 
 The Skills CLI installs exactly the skills you name and does not follow requirements, so name them too:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill recon --skill grill-with-docs --agent codex
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recon --skill grill-with-docs --agent codex
 ```
 
 From a checkout, `npm run skills:install` works that out for you. It adds whatever the named skills require, at any depth, says what it added, and passes every other option to the CLI unchanged:
@@ -102,7 +102,7 @@ An upload ZIP cannot install anything, so each ZIP carries the skills it require
 The same command runs straight from GitHub, so a project that uses these skills, such as an agent, needs no copy of this repository. Run it in that project:
 
 ```sh
-npx --yes github:Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --agent claude-code --copy
+npx --yes github:Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --agent claude-code --copy
 ```
 
 `npx` fetches this repository's install command at that tag or commit. The command works out the required skills from the registry at that revision, then has the Skills CLI install them from GitHub at the same commit. One revision decides both, so the requirements and the skill text cannot drift apart. Leave out `#<tag or commit>` to use the default branch as it is at that moment.
@@ -120,7 +120,7 @@ This needs Git and Node.js 22.20.0 or newer on the machine, as the Skills CLI do
 npm 12 refuses to fetch a package from Git unless you allow it, so the `npx --yes github:...` command above stops with `EALLOWGIT`. Add `--allow-git=root` before the package:
 
 ```sh
-npx --yes --allow-git=root github:Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --agent claude-code --copy
+npx --yes --allow-git=root github:Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --agent claude-code --copy
 ```
 
 `root` allows Git for the package you name on that command and for nothing it depends on. It applies to that one command and changes no setting.
@@ -130,7 +130,7 @@ There are two ways to install without the flag. The Skills CLI is not affected b
 Name the required skills yourself, pinned to a tag or commit. The [catalog](CATALOG.md#dependencies) lists what each skill requires:
 
 ```sh
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --skill grill-with-docs --agent claude-code --copy
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --skill grill-with-docs --agent claude-code --copy
 ```
 
 Or have a checkout of this repository work out that command for you, then run the line it prints in your project:
@@ -138,7 +138,7 @@ Or have a checkout of this repository work out that command for you, then run th
 ```sh
 npm run skills:install -- --skill recon --agent claude-code --copy --ref <tag or commit> --print
 # Also installing grill-with-docs (required by recon).
-# npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --skill grill-with-docs --agent claude-code --copy
+# npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --skill grill-with-docs --agent claude-code --copy
 ```
 
 The Skills CLI run directly prints no contradiction notice, so check the [catalog](CATALOG.md#contradictions) when you install skills from both sides of one.
@@ -161,8 +161,8 @@ The notice does not stop the install. It covers the skills named in that command
 Clone the repository and install its locked development dependencies:
 
 ```sh
-git clone https://github.com/Leotus-Richard/AI-SKILLS.git
-cd AI-SKILLS
+git clone https://github.com/Leotus-Richard/ai-toolkit.git
+cd ai-toolkit
 npm ci
 npm run skills:list
 ```
@@ -178,7 +178,7 @@ npm run skills:update -- agent-workflow-graphs --project
 `skills:install` also adds the skills the named ones require. These commands operate in the checkout's current project scope unless a scope option says otherwise. To install the checkout's skills into a different project, run the CLI from that target project and give the skill directory as a source:
 
 ```sh
-npx --yes skills@1.7.4 add ../AI-SKILLS/skills --skill agent-workflow-graphs --agent codex --copy
+npx --yes skills@1.7.4 add ../ai-toolkit/skills --skill agent-workflow-graphs --agent codex --copy
 ```
 
 Adjust the source path to the actual checkout location. Keep canonical source changes under `skills/`; local agent installation directories and this repository's installation lock are ignored.
@@ -248,4 +248,4 @@ To cut a release:
 1. Set `version` in `package.json` and `package-lock.json` to the new version in a pull request, and merge it.
 2. Tag that commit `v<version>` and push the tag. The workflow stops if the tag and the version in `package.json` differ.
 
-Consumers install by tag, for example `npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS#v0.8.0 --skill <name>`, naming any skills it requires as well. This automation does not install skills for consumers or certify host-specific behavior.
+Consumers install by tag, for example `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit#<commit> --skill <name>`, naming any skills it requires as well. This automation does not install skills for consumers or certify host-specific behavior.

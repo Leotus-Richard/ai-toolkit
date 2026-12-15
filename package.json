@@ -2,11 +2,11 @@
   "name": "@leotus-richard/ai-skills",
   "version": "0.10.0",
   "private": true,
-  "description": "Portable skills with a pinned multi-harness installer and reproducible upload packages.",
+  "description": "Portable skills, default profiles and project agent installers",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Leotus-Richard/AI-SKILLS.git"
+    "url": "https://github.com/Leotus-Richard/ai-toolkit.git"
   },
   "engines": {
     "node": ">=22.20.0"
@@ -17,7 +17,13 @@
   "files": [
     "scripts/install.mjs",
     "scripts/dependencies.mjs",
-    "registry/skills.json"
+    "registry/skills.json",
+    "agent-kit/agents/",
+    "agent-kit/registry/agents.json",
+    "agent-kit/scripts/install.mjs",
+    "agent-kit/scripts/definitions.mjs",
+    "agent-kit/scripts/writer.mjs",
+    "agent-kit/targets/"
   ],
   "scripts": {
     "agents:run": "node scripts/run-agent.mjs",
@@ -25,17 +31,19 @@
     "skills:install": "node scripts/install.mjs",
     "skills:check": "skills check",
     "skills:update": "skills update",
-    "catalog": "node scripts/catalog.mjs",
-    "catalog:check": "node scripts/catalog.mjs --check",
-    "validate": "node scripts/validate.mjs",
+    "catalog": "node scripts/catalog.mjs && npm --prefix agent-kit run catalog",
+    "catalog:check": "node scripts/catalog.mjs --check && npm --prefix agent-kit run catalog:check",
+    "validate": "node scripts/validate.mjs && npm --prefix agent-kit run validate",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs && npm --prefix agent-kit run test",
+    "agents:install": "node scripts/install.mjs agents",
+    "check:skills": "npm --prefix agent-kit run check:skills"
   },
   "dependencies": {
-    "skills": "1.7.4"
+    "skills": "1.7.4",
+    "yaml": "2.8.1"
   },
   "devDependencies": {
-    "fflate": "0.8.2",
-    "yaml": "2.8.1"
+    "fflate": "0.8.2"
   }
 }

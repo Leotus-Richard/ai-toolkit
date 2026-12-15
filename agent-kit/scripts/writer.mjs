@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
-export const MARKER_PREFIX = 'installed from Leotus-Richard/agents:';
+export const MARKER_PREFIX = 'installed from Leotus-Richard/ai-toolkit:';
 
 // `style` is how the target's file format writes a comment.
 export function markerLine(agent, style = 'html') {
@@ -58,7 +58,8 @@ export function planWrites(projectDir, agent, files, { force = false } = {}) {
     if (existing === null) return { path: file.path, target, content: file.content, action: 'create' };
     if (existing === file.content) return { path: file.path, target, content: file.content, action: 'unchanged' };
     // A file with our marker for this agent is one we installed earlier.
-    const ours = existing.includes(`${MARKER_PREFIX} ${agent.name} `);
+    const ours = existing.includes(`${MARKER_PREFIX} ${agent.name} `) ||
+      existing.includes(`installed from Leotus-Richard/agents: ${agent.name} `);
     return { path: file.path, target, content: file.content, action: ours || force ? 'update' : 'conflict' };
   });
 }

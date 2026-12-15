@@ -2,7 +2,7 @@
 // Install skills with the pinned Skills CLI, adding the skills they require.
 //
 // From a checkout:      npm run skills:install -- --skill <name...> [options]
-// From any project:     npx --yes github:Leotus-Richard/AI-SKILLS#<tag|commit> --skill <name...> [options]
+// From any project:     npx --yes github:Leotus-Richard/ai-toolkit#<tag|commit> --skill <name...> [options]
 //
 //   --with-related  also install the skills the requested ones name as optional
 // When the selection holds both sides of a recorded contradiction, it says which guidance applies when.
@@ -71,7 +71,15 @@ function isMainModule() {
   catch { return false; }
 }
 
-if (isMainModule()) {
+if (isMainModule() && process.argv[2] === 'agents') {
+  try {
+    const installer = await import('../agent-kit/scripts/install.mjs');
+    installer.main(process.argv.slice(3));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+} else if (isMainModule()) {
   try {
     const registry = JSON.parse(readFileSync(join(root, 'registry', 'skills.json'), 'utf8'));
     const { options, skills, added, renamed, contradictions } = planInstall(process.argv.slice(2), registry);

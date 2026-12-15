@@ -1,6 +1,22 @@
-# AI-SKILLS
+# AI Toolkit
 
-A personal library of portable agent skills for Agile work planning, workflow design, enterprise agent architecture, and decision documentation.
+Build a workflow from portable skills, use a default role, or install a specialized agent into a project.
+
+| Goal | Start here |
+| --- | --- |
+| Install a skill and its dependencies | [Skill catalog](docs/CATALOG.md) · [Installation](docs/INSTALLATION.md) |
+| Use a role such as SRE, architect or reviewer | [Default profiles](docs/DEFAULT-AGENTS.md) |
+| Install a bug fixer, performance reviewer or optimizer | [Agent catalog](agent-kit/docs/CATALOG.md) · [Agent installer](agent-kit/README.md) |
+
+Preview a project installation from a checkout with Node.js 22.20.0 or newer.
+
+```sh
+npm ci
+npm run agents:install -- --agent bug-fixer --target openai --print
+npm run skills:install -- --skill recon --agent codex --print
+```
+
+This repository continues [AI-SKILLS](https://github.com/Leotus-Richard/AI-SKILLS) and [agents](https://github.com/Leotus-Richard/agents). See [migration and compatibility](docs/MIGRATION.md) for the old and new commands.
 
 [Choose an engineering workflow](docs/WORKFLOWS.md) for examples of building an API, reviewing changes, investigating incidents and evaluating skills.
 
@@ -16,16 +32,16 @@ Use the external [Vercel Skills CLI](https://github.com/vercel-labs/skills/tree/
 
 ```sh
 # List available skills without installing
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --list
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --list
 
 # Install one skill into the current project for Codex
-npx --yes skills@1.7.4 add Leotus-Richard/AI-SKILLS --skill agent-workflow-graphs --agent codex
+npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill agent-workflow-graphs --agent codex
 ```
 
 Each skill installs on its own. A few require another skill, and this command adds whatever the named skills require. Run it in the project that will use them, pinned to a tag or commit:
 
 ```sh
-npx --yes github:Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --agent claude-code
+npx --yes github:Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --agent claude-code
 ```
 
 The [catalog](docs/CATALOG.md#dependencies) lists each skill's requirements, and `npm run skills:install` does the same from a checkout.
@@ -33,7 +49,7 @@ The [catalog](docs/CATALOG.md#dependencies) lists each skill's requirements, and
 npm 12 and newer refuse to fetch a package from Git by default, so that command stops with `EALLOWGIT` there. Add `--allow-git=root` before the package:
 
 ```sh
-npx --yes --allow-git=root github:Leotus-Richard/AI-SKILLS#<tag or commit> --skill recon --agent claude-code
+npx --yes --allow-git=root github:Leotus-Richard/ai-toolkit#<tag or commit> --skill recon --agent claude-code
 ```
 
 [Installation](docs/INSTALLATION.md#with-npm-12-or-newer) says what the flag does and how to install without it.

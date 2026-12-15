@@ -58,7 +58,7 @@ test('each tool gets the agent in its own format and location', () => {
   });
   for (const [id, out] of Object.entries(rendered)) {
     const { content } = out[0];
-    assert.ok(content.includes('installed from Leotus-Richard/agents: sample-agent 1.2.0'), `${id} carries the marker`);
+    assert.ok(content.includes('installed from Leotus-Richard/ai-toolkit: sample-agent 1.2.0'), `${id} carries the marker`);
     assert.ok(content.includes('alpha-skill'), `${id} tells the agent which skill it uses`);
     assert.ok(content.includes('then report.'), `${id} carries the instructions`);
   }
@@ -77,7 +77,7 @@ test('the Codex file is valid TOML that keeps the instructions exactly', () => {
   // Undo the two escapes the writer applies and compare with the source text.
   const body = /developer_instructions = """\n([\s\S]*?)\n"""\n/.exec(content)[1].replaceAll('""\\"', '"""').replaceAll('\\\\', '\\');
   assert.ok(body.startsWith(agent.body));
-  assert.ok(content.trimEnd().endsWith('# installed from Leotus-Richard/agents: sample-agent 1.2.0'));
+  assert.ok(content.trimEnd().endsWith('# installed from Leotus-Richard/ai-toolkit: sample-agent 1.2.0'));
 });
 
 test('an install never replaces a file it did not write, and updates its own', t => {

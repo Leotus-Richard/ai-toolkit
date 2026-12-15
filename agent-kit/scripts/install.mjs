@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Install agents into a project, for the tools you choose.
 //
-//   npx --yes github:Leotus-Richard/agents#<tag or commit> --agent <name...> --target <tool...>
+//   npx --yes github:Leotus-Richard/ai-toolkit#<tag or commit> agents --agent <name...> --target <tool...>
 //   npm run agents:install -- --agent <name...> --target <tool...>     (from a checkout)
 //
 //   --agent <name...>   agents to install (required)
@@ -13,7 +13,7 @@
 //   --force             replace files this tool did not write
 //
 // For each chosen tool this writes the agent in that tool's own format, then installs
-// the skills the agent imports, at the AI-SKILLS revision its skills.json pins.
+// the skills the agent imports, at the AI Toolkit revision its skills.json pins.
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -66,7 +66,7 @@ export function planInstall(options, { packageRoot = root, targets = TARGETS } =
   });
 }
 
-// The AI-SKILLS command installs each skill with the skills it requires, at one revision.
+// The AI Toolkit command installs each skill with the skills it requires, at one revision.
 export function skillsCommand(agent, skillsAgents) {
   const { source, ref, skills } = agent.skills;
   if (!SOURCE.test(source) || !REF.test(ref) || skills.some(skill => !NAME.test(skill)) || skillsAgents.some(id => !NAME.test(id))) {

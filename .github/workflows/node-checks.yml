@@ -45,6 +45,8 @@ jobs:
         run: npm run validate
       - name: Check generated catalog
         run: npm run catalog:check
+      - name: Verify agent skill pins
+        run: npm run check:skills
       - name: Run tests
         run: npm test
       - name: Build upload packages

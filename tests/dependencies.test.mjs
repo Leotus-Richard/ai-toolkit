@@ -282,12 +282,12 @@ test('the fetched commit is read from npm\'s record only when it names this repo
   const sha = 'ABCDEF0123456789abcdef0123456789abcdef01';
   const key = 'node_modules/@leotus-richard/ai-skills';
   const lock = resolved => JSON.stringify({ packages: { [key]: { resolved } } });
-  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/AI-SKILLS.git#${sha}`), key), sha.toLowerCase());
-  assert.equal(revisionFromLockfile(lock(`git+https://github.com/leotus-richard/ai-skills#${sha}`), key), sha.toLowerCase());
+  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/ai-toolkit.git#${sha}`), key), sha.toLowerCase());
+  assert.equal(revisionFromLockfile(lock(`git+https://github.com/leotus-richard/ai-toolkit#${sha}`), key), sha.toLowerCase());
   assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/someone/AI-SKILLS.git#${sha}`), key), null, 'a fork is not this repository');
-  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/AI-SKILLS-extra.git#${sha}`), key), null);
+  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/ai-toolkit-extra.git#${sha}`), key), null);
   assert.equal(revisionFromLockfile(lock('https://registry.npmjs.org/x/-/x-1.0.0.tgz'), key), null);
-  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/AI-SKILLS.git#${sha}`), 'node_modules/other'), null);
+  assert.equal(revisionFromLockfile(lock(`git+ssh://git@github.com/Leotus-Richard/ai-toolkit.git#${sha}`), 'node_modules/other'), null);
   assert.equal(revisionFromLockfile('not json', key), null);
 });
 
@@ -302,7 +302,7 @@ function fetchedCopy(t, resolved) {
   const packageRoot = join(cache, 'node_modules', '@leotus-richard', 'ai-skills');
   for (const file of [...manifest.files, 'package.json']) {
     mkdirSync(dirname(join(packageRoot, file)), { recursive: true });
-    cpSync(join(repoRoot, file), join(packageRoot, file));
+    cpSync(join(repoRoot, file), join(packageRoot, file), { recursive: true });
   }
   if (resolved) {
     writeFileSync(join(cache, 'node_modules', '.package-lock.json'),
