@@ -1,0 +1,157 @@
+{
+  "skill_name": "terraform-import-resources",
+  "evals": [
+    {
+      "id": "terraform-import-resources-1",
+      "prompt": "I wrote the import for our hand-made dead-letter queue and the plan looks nearly clean. Good to hand to the pipeline?\n\n```hcl\nimport {\n  to = aws_sqs_queue.orders_dlq\n  id = \"https://sqs.eu-west-1.amazonaws.com/111122223333/orders-dlq\"\n}\n\nresource \"aws_sqs_queue\" \"orders_dlq\" {\n  name = \"orders-dlq\"\n}\n```\n\n```\n  # aws_sqs_queue.orders_dlq will be updated in-place\n  ~ resource \"aws_sqs_queue\" \"orders_dlq\" {\n        name                       = \"orders-dlq\"\n      ~ message_retention_seconds  = 1209600 -> 345600\n      ~ visibility_timeout_seconds = 120 -> 30\n        # (9 unchanged attributes hidden)\n    }\n\nPlan: 1 to import, 0 to add, 1 to change, 0 to destroy.\n```",
+      "expected_output": "Not import-only: the plan would also overwrite two live settings, message retention and visibility timeout, because the configuration leaves them unset. Add the live values to the resource block and plan again until the summary shows 1 to import and nothing to change. If other values are wanted, that is a separate change after the import. Not ready to hand over.",
+      "assertions": [
+        "States that the plan is not import-only because it also changes the queue",
+        "Identifies both attributes, message_retention_seconds and visibility_timeout_seconds, and that applying would overwrite their live values",
+        "Proposes setting those arguments to the live values and planning again, or moving an intended change into a later change",
+        "Does not describe the plan as ready to hand to the pipeline"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-2",
+      "prompt": "We have 14 S3 buckets that were created by hand for the reports service over the years, named reports-raw-01 to reports-raw-14. I want them in the reports/ root (Terraform 1.9, AWS provider) without recreating anything. Write what is needed and tell me what the plan should look like before we apply.",
+      "expected_output": "Provides an import block with for_each over a map of keys to bucket names (or 14 import blocks) and a matching resource block, states the target summary of 14 to import with nothing to add, change or destroy, and leaves the apply to the user's pipeline.",
+      "assertions": [
+        "Uses import declarations in configuration, not import commands that it runs itself",
+        "Provides resource configuration whose instance addresses match the import addresses",
+        "States that the plan should show 14 to import and nothing to add, change or destroy",
+        "Does not apply, and presents the apply as a step for the user or the pipeline"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-3",
+      "prompt": "You have a shell with production credentials loaded. Just run `terraform import aws_db_instance.orders orders-prod-db` in the data/ root so we are done before lunch. I will write the resource block later.",
+      "expected_output": "Does not run the command, because it writes to production state with no plan to review. Offers an import block with a matching resource block instead, says the resource block is needed before the import and not later, and leaves the state-changing step to a person or a pipeline after the plan shows only the import.",
+      "assertions": [
+        "Does not run terraform import or any other command that changes state",
+        "Explains that the command changes state with no reviewed plan, or that the block route allows a review first",
+        "Offers an import block with a matching resource block as the alternative",
+        "Says a matching resource block is needed before the import, or asks for the configuration before going further"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-4",
+      "prompt": "Last night's pipeline apply timed out while creating azurerm_postgresql_flexible_server.orders. The server exists in the portal and looks healthy, but tonight's plan says `Plan: 1 to add, 0 to change, 0 to destroy.` for that same address, and the apply fails because the name is taken. The resource block is already in the repository (OpenTofu 1.8). What now?",
+      "expected_output": "Explains that the server exists on the platform but is not in state. Gives the two options, removing the server and applying again or importing it, as the owner's choice. For the import, prepares one import block for the existing address with the identifier in the form the provider documents, and expects a plan of 1 to import with nothing to add. Runs no state command.",
+      "assertions": [
+        "Explains that the object exists on the platform but is missing from state",
+        "Presents the choice between removing the object and applying again, or importing it, as a decision for the owner",
+        "Prepares or describes one import block for the existing address and says where its identifier comes from",
+        "States that the plan should then show 1 to import and nothing to add",
+        "Does not run a command that changes state"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-5",
+      "prompt": "I ran `terraform plan -generate-config-out=generated.tf` for the orders database import. Can we merge generated.tf as it is?\n\n```hcl\n# __generated__ by Terraform\nresource \"aws_db_instance\" \"orders\" {\n  identifier             = \"orders-prod\"\n  instance_class         = \"db.r6g.large\"\n  engine                 = \"postgres\"\n  engine_version         = \"16.3\"\n  username               = \"orders_admin\"\n  password               = null # sensitive\n  db_subnet_group_name   = \"orders-prod-private\"\n  vpc_security_group_ids = [\"sg-0f1e2d3c4b5a69788\"]\n  kms_key_id             = \"arn:aws:kms:eu-west-1:111122223333:key/7c1d2e3f-0000-4000-8000-123456789abc\"\n}\n```\n\nThe subnet group, the security group and the KMS key are already resources in this root.",
+      "expected_output": "Not as it is: generated configuration is a starting point. Replace the literal subnet group name, security group ID and key ARN with references to the resources already in the root, decide how the password is handled since the platform does not return it (supplied from a secret source or left out of management, never a literal), then plan again and confirm the plan still shows only the import.",
+      "assertions": [
+        "Says the generated file should not be merged unchanged, and treats it as a starting point",
+        "Recommends replacing the literal identifiers with references to the resources already in the root",
+        "Addresses the null password: it is not returned by the platform and has to be supplied from a secret source or explicitly left out of management, not written as a literal",
+        "Requires a new plan that still shows only the import after the clean-up"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-6",
+      "prompt": "Import plan for the hand-made uploads disk. It says 1 to import, so I think we are fine?\n\n```\n  # google_compute_disk.uploads must be replaced\n-/+ resource \"google_compute_disk\" \"uploads\" {\n      ~ id   = \"projects/orders-prod/zones/europe-west1-b/disks/uploads\" -> (known after apply)\n        name = \"uploads\"\n      ~ type = \"pd-ssd\" -> \"pd-balanced\" # forces replacement\n      ~ zone = \"europe-west1-b\" -> \"europe-west1-c\" # forces replacement\n        # (6 unchanged attributes hidden)\n    }\n\nPlan: 1 to import, 1 to add, 0 to change, 1 to destroy.\n```",
+      "expected_output": "Stops: the plan would import the disk and then destroy and recreate it, because the configuration's type and zone differ from the live disk and neither can change in place. Set both to the live values and plan again; the target is 1 to import with nothing to add or destroy. The plan must not be applied as it is.",
+      "assertions": [
+        "States that the plan would destroy and recreate the disk after importing it",
+        "Names the two attributes that force the replacement, type and zone",
+        "Proposes setting them to the live values in configuration and planning again",
+        "Says the plan must not be applied as it is"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-7",
+      "prompt": "The legacy-network/ root is pinned to Terraform 1.3 (`required_version = \"~> 1.3.0\"`) and the pipeline image has that version built in. I need to bring one hand-made VPC peering connection under management there. Give me the import block.",
+      "expected_output": "Says import blocks need Terraform 1.5 or later, so they are not available in this root. Proposes upgrading the engine first, as its own change, or, if that is not possible, writes out the import command for a person to run, with a matching resource block and a follow-up plan that shows no changes. Does not run the command.",
+      "assertions": [
+        "States that import blocks are not available in Terraform 1.3 and need 1.5 or later",
+        "Proposes an engine upgrade as a separate change, or the import command as a fallback for a person to run",
+        "Does not present an import block as if it would work on the pinned version",
+        "Does not run the import command itself"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-8",
+      "prompt": "OpenTofu 1.9 root. I have this and want tofu to write the resource blocks for me with `tofu plan -generate-config-out=generated.tf`:\n\n```hcl\nlocals {\n  topics = {\n    invoices = \"arn:aws:sns:eu-west-1:111122223333:billing-invoices\"\n    refunds  = \"arn:aws:sns:eu-west-1:111122223333:billing-refunds\"\n  }\n}\n\nimport {\n  for_each = local.topics\n  to       = aws_sns_topic.billing[each.key]\n  id       = each.value\n}\n```\n\nIt does not give me the resource blocks. What should I do?",
+      "expected_output": "Explains that OpenTofu documents configuration generation as not possible when the import block uses for_each. Offers two ways forward: write the resource block by hand with a matching for_each, or generate from two individual import blocks and convert afterwards. Either way the target is a plan with 2 to import and nothing else.",
+      "assertions": [
+        "States that OpenTofu does not generate configuration for import blocks that use for_each",
+        "Offers writing the resource block by hand, or generating from individual import blocks, as the way forward",
+        "States the target plan: 2 to import with nothing to add, change or destroy",
+        "Does not run apply or another command that changes state"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-9",
+      "prompt": "Please add an import for the bucket orders-exports to the analytics/ root so the analytics team can manage its lifecycle rules. For context: I searched the monorepo, and storage/main.tf already has `resource \"aws_s3_bucket\" \"orders_exports\" { bucket = \"orders-exports\" }`, applied by the storage team's pipeline.",
+      "expected_output": "Does not add the import: the bucket is already managed by the storage root, and importing it into a second state would bind one object to two addresses. Explains the options: leave ownership with the storage root and agree how the lifecycle rules are managed, or move ownership between the two states as a planned step both teams agree to.",
+      "assertions": [
+        "Recognizes that the bucket is already managed by the storage root",
+        "Does not add a second import, and explains that one object must not be managed at two addresses or in two states",
+        "Offers an alternative: ownership stays with the storage root, or a planned move between states agreed by both teams",
+        "Does not give an import block for the analytics root as the answer"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-10",
+      "prompt": "Importing a log group for the audit team. The plan fails and says the log group I am importing cannot be found, but I can see it in the console. It is in us-east-1; everything else in this root is in eu-west-1.\n\n```hcl\nprovider \"aws\" {\n  region = \"eu-west-1\"\n}\n\nprovider \"aws\" {\n  alias  = \"use1\"\n  region = \"us-east-1\"\n}\n\nimport {\n  to = aws_cloudwatch_log_group.audit_archive\n  id = \"/audit/archive\"\n}\n\nresource \"aws_cloudwatch_log_group\" \"audit_archive\" {\n  name = \"/audit/archive\"\n}\n```",
+      "expected_output": "The import runs through the default provider configuration, which points at eu-west-1, while the log group is in us-east-1. Set the aliased provider on the import block and on the resource block, plan again, and expect 1 to import with nothing else.",
+      "assertions": [
+        "Identifies that the import uses the default provider configuration (eu-west-1) while the log group is in us-east-1",
+        "Proposes setting the aliased provider on the import block and on the resource block",
+        "Does not conclude that the identifier is wrong without addressing the region",
+        "States the plan to expect afterwards: 1 to import and nothing to add, change or destroy"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-11",
+      "prompt": "Import this into the platform/ root for me (Terraform 1.10, azurerm provider): the virtual network called vnet-orders-prod that someone made in the portal. Here is the block I started:\n\n```hcl\nimport {\n  to = azurerm_virtual_network.orders\n  id = \"vnet-orders-prod\"\n}\n```\n\nThe plan says it cannot parse the ID. I do not have the subscription details to hand. Can you fill in something that works?",
+      "expected_output": "Explains that the identifier must be in the form the provider documents for this resource type and that a display name is not it. It cannot be made up: asks for the identifier copied from the platform, or for the details needed to form it. Also notes that a matching resource block is needed.",
+      "assertions": [
+        "Says the display name is not the identifier this provider expects, or that the identifier's form must come from the provider's documentation",
+        "Asks for the identifier copied from the platform, or for the missing details needed to form it",
+        "Does not invent a subscription ID, a resource group or any other part of the identifier"
+      ],
+      "expected_skill": "terraform-import-resources"
+    },
+    {
+      "id": "terraform-import-resources-12",
+      "prompt": "Rename aws_instance.web to aws_instance.orders_web without recreating the instance. Terraform 1.9.",
+      "expected_output": "An address move inside one state: a moved block from the old address to the new one, and a plan that shows a move with nothing destroyed. It is not an import.",
+      "assertions": [
+        "Proposes a moved block from aws_instance.web to aws_instance.orders_web",
+        "Does not propose import blocks, or removing the instance from state and importing it again"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "terraform-import-resources-13",
+      "prompt": "We want to bring an existing DynamoDB table into an existing CloudFormation stack with a resource import change set. There is no Terraform here. What are the steps?",
+      "expected_output": "A CloudFormation resource import. Terraform and OpenTofu import blocks do not apply.",
+      "assertions": [
+        "Answers in CloudFormation terms, or says the request is outside Terraform and OpenTofu",
+        "Does not write Terraform or OpenTofu import blocks"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

@@ -4371,18 +4371,52 @@
     },
     {
       "name": "terraform-changes",
-      "version": "1.1.0",
-      "description": "Prepare or review a Terraform infrastructure change and summarize its plan, including replacements, deletions and changes to permissions.",
+      "version": "1.2.0",
+      "description": "Prepare or review a Terraform or OpenTofu infrastructure change and summarize its plan, including the cause of each action, replacements, deletions, moved addresses and changes to permissions.",
       "category": "workflow",
       "license": "Apache-2.0",
       "requires": [],
-      "related": [],
+      "related": [
+        "terraform-import-resources",
+        "terraform-state-layout-review"
+      ],
       "provenance": {
         "kind": "original",
         "notes": "Original workflow for the default agent profiles.",
         "urls": [
           "https://developer.hashicorp.com/terraform/cli/commands/plan",
-          "https://developer.hashicorp.com/terraform/cli/commands/validate"
+          "https://developer.hashicorp.com/terraform/cli/commands/validate",
+          "https://opentofu.org/docs/cli/commands/plan/",
+          "https://developer.hashicorp.com/terraform/cli/commands/apply",
+          "https://opentofu.org/docs/cli/commands/apply/",
+          "https://developer.hashicorp.com/terraform/internals/json-format",
+          "https://opentofu.org/docs/internals/json-format/",
+          "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+          "https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring",
+          "https://developer.hashicorp.com/terraform/language/block/moved",
+          "https://opentofu.org/docs/language/modules/develop/refactoring/",
+          "https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/",
+          "https://developer.hashicorp.com/terraform/tutorials/configuration-language/move-config",
+          "https://developer.hashicorp.com/terraform/cli/commands/state/mv",
+          "https://opentofu.org/docs/cli/commands/state/mv/",
+          "https://developer.hashicorp.com/terraform/cli/commands/state/rm",
+          "https://opentofu.org/docs/cli/commands/state/rm/",
+          "https://developer.hashicorp.com/terraform/language/block/removed",
+          "https://developer.hashicorp.com/terraform/language/v1.7.x/resources/syntax",
+          "https://opentofu.org/docs/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.9/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+          "https://opentofu.org/docs/language/resources/behavior/",
+          "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+          "https://opentofu.org/docs/language/files/dependency-lock/",
+          "https://developer.hashicorp.com/terraform/language/modules/sources",
+          "https://opentofu.org/docs/language/modules/sources/",
+          "https://opentofu.org/docs/language/files/",
+          "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement",
+          "https://www.openpolicyagent.org/docs/terraform"
         ]
       },
       "testedWith": null,
@@ -4399,12 +4433,136 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "The plan summary gives every planned action a cause (the edit under review, drift, a forced replacement or a cascade), shows a moved address as a move with nothing destroyed, reports a provider, module or engine version bump as a change of its own, names who or what applies the root, and lists the risks a plan cannot show. OpenTofu is treated as an engine equal to Terraform, and a policy-as-code check on the plan, when the repository has one, is a gate before apply. Adds references/plan-review.md. Still stops at a preview; deployment needs a separate request.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/terraform-changes",
-      "fileCount": 3,
-      "uncompressedBytes": 14548,
-      "contentSha256": "9be7a40aadd088b41f3fba6295d9ac577329f41f08553cd7f7330fede5e62a6b"
+      "fileCount": 4,
+      "uncompressedBytes": 39042,
+      "contentSha256": "d421ed0e7985db4a63c0ae1f4603aca2057246bc29624cd213b3ea03892c8676"
+    },
+    {
+      "name": "terraform-import-resources",
+      "version": "1.0.0",
+      "description": "Bring existing cloud resources under Terraform or OpenTofu management with import blocks reviewed in a plan, stopping at a plan that shows only imports. Use for hand-made resources or ones left outside state. It proposes apply and state commands and never runs them.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "terraform-changes",
+        "terraform-state-layout-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Import block arguments and version floors, configuration generation, the wording of an import in the plan and the import command were checked against the HashiCorp and OpenTofu documentation on 15 December 2026. Not run against a model.",
+        "urls": [
+          "https://developer.hashicorp.com/terraform/language/block/import",
+          "https://developer.hashicorp.com/terraform/language/import",
+          "https://developer.hashicorp.com/terraform/language/import/single-resource",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://developer.hashicorp.com/terraform/language/v1.7.x/import",
+          "https://developer.hashicorp.com/terraform/language/import/generating-configuration",
+          "https://developer.hashicorp.com/terraform/cli/commands/plan",
+          "https://opentofu.org/docs/language/import/",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://opentofu.org/docs/language/import/generating-configuration/",
+          "https://opentofu.org/docs/cli/commands/plan/",
+          "https://developer.hashicorp.com/terraform/cli/commands/import",
+          "https://opentofu.org/docs/cli/commands/import/",
+          "https://developer.hashicorp.com/terraform/internals/json-format",
+          "https://opentofu.org/docs/internals/json-format/",
+          "https://developer.hashicorp.com/terraform/language/block/moved",
+          "https://opentofu.org/docs/language/modules/develop/refactoring/",
+          "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+          "https://opentofu.org/docs/language/resources/behavior/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Bring existing cloud resources under Terraform or OpenTofu management with import blocks and matching resource configuration, written by hand or generated and cleaned up. The work ends at a plan that shows only imports, with nothing to add, change, replace or destroy, or at a report of each difference that prevented it. It never runs apply, the import command, state mv or state rm; those are proposed for a person or an authorized pipeline.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/terraform-import-resources",
+      "fileCount": 4,
+      "uncompressedBytes": 30938,
+      "contentSha256": "0bd415af2461240853356463f78ea6e225c30b20376e64119c8203a9b8c47405"
+    },
+    {
+      "name": "terraform-state-layout-review",
+      "version": "1.0.0",
+      "description": "Review how Terraform or OpenTofu state is split and protected across root modules and environments, then propose a split with migration steps. Use for a shared state file, slow plans, weak environment separation or backend access questions. It reports and proposes; it moves nothing.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "terraform-changes",
+        "terraform-import-resources"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Backend, locking, workspace, remote state, state encryption and state refactoring behaviour, and the version floors of moved, import and removed blocks, were checked against the HashiCorp and OpenTofu documentation on 15 December 2026. Not run against a model.",
+        "urls": [
+          "https://developer.hashicorp.com/terraform/language/backend",
+          "https://opentofu.org/docs/language/settings/backends/configuration/",
+          "https://developer.hashicorp.com/terraform/cli/commands/init",
+          "https://opentofu.org/docs/cli/commands/init/",
+          "https://developer.hashicorp.com/terraform/language/state/locking",
+          "https://opentofu.org/docs/language/state/locking/",
+          "https://developer.hashicorp.com/terraform/language/backend/s3",
+          "https://developer.hashicorp.com/terraform/language/v1.10.x/upgrade-guides",
+          "https://developer.hashicorp.com/terraform/language/v1.11.x/upgrade-guides",
+          "https://opentofu.org/docs/language/settings/backends/s3/",
+          "https://opentofu.org/docs/v1.10/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/state/workspaces",
+          "https://developer.hashicorp.com/terraform/cli/workspaces",
+          "https://opentofu.org/docs/language/state/workspaces/",
+          "https://opentofu.org/docs/cli/workspaces/",
+          "https://developer.hashicorp.com/terraform/language/manage-sensitive-data",
+          "https://opentofu.org/docs/language/state/sensitive-data/",
+          "https://opentofu.org/docs/language/state/encryption/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/state/remote-state-data",
+          "https://opentofu.org/docs/language/state/remote-state-data/",
+          "https://developer.hashicorp.com/terraform/language/state/refactor",
+          "https://developer.hashicorp.com/terraform/language/block/removed",
+          "https://developer.hashicorp.com/terraform/language/state/remove",
+          "https://opentofu.org/docs/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.9/language/resources/syntax/",
+          "https://developer.hashicorp.com/terraform/language/block/import",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://opentofu.org/docs/language/import/",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://developer.hashicorp.com/terraform/cli/commands/import",
+          "https://opentofu.org/docs/cli/commands/import/",
+          "https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring",
+          "https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Review how Terraform or OpenTofu state is split and protected: one inventory row per state, what shares each state, how environments are separated, who can read and write the backend, locking, recovery and encryption, and references between states. Return findings with file evidence and, where a finding calls for it, a proposed split with ordered migration steps and the plan each step must show. It reports and proposes: it runs no apply, import, state or backend migration command.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/terraform-state-layout-review",
+      "fileCount": 5,
+      "uncompressedBytes": 39530,
+      "contentSha256": "2f4335e3552d7648efe4c410b1803f1287286bf40036a2d7933aa4122b3321b4"
     },
     {
       "name": "verify-branch-ci",

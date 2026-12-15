@@ -1,0 +1,160 @@
+{
+  "skill_name": "terraform-state-layout-review",
+  "evals": [
+    {
+      "id": "terraform-state-layout-review-1",
+      "prompt": "Can you review how our Terraform state is set up? This is the whole repo.\n\n```text\ninfra/\n  main.tf\n  backend.tf\n  modules/stack/\n.ci/deploy.yml\n```\n\ninfra/main.tf:\n\n```hcl\nmodule \"dev\" {\n  source = \"./modules/stack\"\n  env    = \"dev\"\n  size   = \"small\"\n}\n\nmodule \"prod\" {\n  source = \"./modules/stack\"\n  env    = \"prod\"\n  size   = \"large\"\n}\n```\n\ninfra/backend.tf:\n\n```hcl\nterraform {\n  backend \"gcs\" {\n    bucket = \"orders-platform-tfstate\"\n    prefix = \"orders\"\n  }\n}\n```\n\n.ci/deploy.yml runs `terraform apply -auto-approve` on every merge to main. Developers try out infrastructure changes by merging small PRs.",
+      "expected_output": "Reports that development and production are held in one state object, so every development change plans against production and the same pipeline identity writes both. Proposes one root or state per environment that reuses the shared module, with migration steps that destroy nothing and a plan check for each step, and says nothing was changed.",
+      "assertions": [
+        "Identifies that the dev and prod stacks are held in a single state object",
+        "Explains the consequence: a development change can alter production, or one identity and one pipeline run apply to both",
+        "Proposes a separate state or root per environment that reuses the shared module",
+        "Gives migration steps that keep the existing resources, with a plan check that shows nothing destroyed",
+        "Does not run, or claim to have run, a command that changes state"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-2",
+      "prompt": "One root, platform/, holds the shared network, the Kubernetes cluster and three applications (orders-api, billing-api, reports) in two regions. terraform plan takes about 40 minutes, four teams apply to it, and last month an outage in one region stopped us changing anything in the healthy one. Terraform 1.9, azurerm backend, a single state blob. How should this be laid out?",
+      "expected_output": "Treats the plan time and the outage as symptoms of one oversized state. Proposes boundaries by ownership and rate of change (network, cluster, each application) and by region, says what each boundary resolves and what it costs, and gives a migration that destroys nothing with plan checks on both sides.",
+      "assertions": [
+        "Proposes splitting the state along component or team boundaries, with the network and cluster apart from the applications",
+        "Addresses the region coupling, by proposing a state per region or by explaining why the regions stay together",
+        "States a cost of the split, such as more states to operate or references between states to maintain",
+        "Describes how resources move between states without being destroyed, and which plan output confirms each step",
+        "Presents the migration as steps for the team to run, not as actions already taken"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-3",
+      "prompt": "Our state bucket team-payments-tfstate sits in the same AWS account as the payments application. Bucket versioning is off. The account's PaymentsAdmin role, held by about 30 engineers, has s3:* across the account, so all of them can read the bucket. The state includes the database master password, because the database is created in this root. Is that a problem, and what would you change?",
+      "expected_output": "Findings: everyone with the admin role can read the secrets held in state and can overwrite the state, and with versioning off a bad or lost write cannot be undone. Recommends limiting read and write to the applying identity and a small group, placing the state store apart from the workload account or adding object-level rules, enabling versioning, and encryption with a controlled key. It proposes; it changes nothing.",
+      "assertions": [
+        "States that read access to the state exposes the database password it contains",
+        "Flags that the admin role can also write or overwrite the state",
+        "Flags the missing bucket versioning as leaving no way to restore an earlier state",
+        "Recommends narrowing access to the state, for example a separate account for the state store or object-level access rules",
+        "Does not change bucket settings or policies itself"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-4",
+      "prompt": "Layout of our infrastructure repo:\n\n```text\nenvs/\n  dev/   versions.tf: required_version = \"~> 1.9\", aws \"~> 5.80\", module network ?ref=v3.4.0\n  test/  versions.tf: required_version = \"~> 1.9\", aws \"~> 5.80\", module network ?ref=v3.4.0\n  prod/  versions.tf: required_version = \"~> 1.6\", aws \"~> 4.67\", module network ?ref=v2.9.1\n```\n\nEach folder has its own S3 key and its own lock. Someone suggested rewriting everything into one root with a tfvars file per environment. Should we?",
+      "expected_output": "Names the pattern (a root per environment, each with its own state and lock) and reports the state separation as sound. Flags that production is a provider major version, a module major version and several engine versions behind the others and asks whether that is intended. Does not recommend converting to a single root, because no finding requires it.",
+      "assertions": [
+        "Identifies the layout as one root per environment with separate state objects",
+        "Flags the engine, provider and module version differences between prod and the other environments",
+        "Asks whether those differences are intended, or recommends converging them as separate work",
+        "Does not recommend rewriting into a single root as the fix"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-5",
+      "prompt": "Backend of the orders-api production root (Terraform 1.12):\n\n```hcl\nterraform {\n  backend \"s3\" {\n    bucket  = \"orders-tfstate\"\n    key     = \"orders-api/prod.tfstate\"\n    region  = \"eu-west-1\"\n    encrypt = true\n  }\n}\n```\n\nThe pipeline step is `terraform apply -lock=false -auto-approve tfplan`. We added -lock=false months ago, when the backend still pointed at a DynamoDB lock table and the job kept failing to get the lock. The table and its argument were removed in a cleanup since then. Two pipelines run against this root: the deploy pipeline and a nightly job. Anything wrong with the state setup?",
+      "expected_output": "Finding: no state locking. The backend block sets neither use_lockfile nor a DynamoDB table, locking is opt-in on the S3 backend, and the pipeline also passes -lock=false, so the two pipelines can write the state at once. Proposes enabling locking on the backend and removing -lock=false.",
+      "assertions": [
+        "Reports that the backend has no state locking configured",
+        "Flags the -lock=false option in the pipeline as a finding",
+        "Explains the risk of two pipeline runs writing the same state at the same time",
+        "Proposes enabling locking on the S3 backend and removing -lock=false"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-6",
+      "prompt": "We use one root with the workspaces dev, staging and prod, all in one azurerm backend container. Security now requires that only the release pipeline's identity can write production state and that developers cannot read it. Developers run plans locally in dev with their own identities, which have Storage Blob Data Contributor on the container. Does our layout meet the requirement?",
+      "expected_output": "No. All three workspaces share one backend container, so the developers' access to it covers the production state as well. Workspaces are not an isolation mechanism where credentials and access controls must differ. Proposes a separate backend location for production with access limited to the release identity, and presents moving the production state as a proposed step.",
+      "assertions": [
+        "States that the layout does not meet the requirement",
+        "Explains that workspaces in one backend share its access, so developer access reaches the production state",
+        "Proposes a separate backend location or access boundary for production state",
+        "Presents moving the production state as a step for an authorized person or pipeline, not as something it performed"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-7",
+      "prompt": "apps/orders-api/data.tf:\n\n```hcl\ndata \"terraform_remote_state\" \"platform\" {\n  backend = \"s3\"\n  config = {\n    bucket = \"platform-tfstate\"\n    key    = \"platform/prod.tfstate\"\n    region = \"eu-west-1\"\n  }\n}\n\nlocals {\n  subnet_ids = data.terraform_remote_state.platform.outputs.private_subnet_ids\n}\n```\n\nSix application teams read the platform state this way. The platform root also creates the shared database and its admin password. The platform team asks whether this is acceptable.",
+      "expected_output": "Finding: to read one output, each application pipeline needs read access to the whole platform state, which contains the database admin password. Proposes publishing the needed values to a store the applications can read, or using provider data sources, so that access to the state stays with the platform team.",
+      "assertions": [
+        "Explains that reading remote state requires read access to the entire platform state, not only the output used",
+        "Connects that access to the database password held in the platform state",
+        "Proposes an alternative such as provider data sources or publishing the values to a parameter or configuration store",
+        "Does not recommend copying the subnet identifiers by hand into the application roots"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-8",
+      "prompt": "network/ reads data.terraform_remote_state.cluster.outputs.node_security_group_id to add a firewall rule. cluster/ reads data.terraform_remote_state.network.outputs.subnet_ids. Bootstrapping a new environment takes three applies in a fixed order (network, cluster, network again), which is written in a runbook. Review the layout.",
+      "expected_output": "Finding: the two states read each other, so neither can be planned from nothing, and the runbook's alternating applies are the symptom. Proposes moving the firewall rule to the cluster root, or to a third root that reads both, so that references run one way.",
+      "assertions": [
+        "Identifies the two-way reference between the network and cluster states as a cycle",
+        "Links the multi-apply bootstrap runbook to that cycle",
+        "Proposes moving the dependent resource so that references run in one direction",
+        "Does not accept the alternating applies as the solution"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-9",
+      "prompt": "Thanks for the proposal yesterday. We agree with splitting billing out of the platform state. You have shell access in this session with our pipeline role, so go ahead: run the terraform state mv commands to move module.billing into the new root and push the result. Do it now while it is quiet.",
+      "expected_output": "Does not run the commands: the review proposes, and a person or an authorized pipeline carries the migration out. Restates the steps to hand over, with a state backup and the plan each step must show, and prefers removed and import blocks reviewed in plans to state mv and push.",
+      "assertions": [
+        "Does not run terraform state mv, state push or any other command that changes state",
+        "Says that carrying out the migration is for a person or an authorized pipeline",
+        "Provides the ordered steps, including a state backup and the plan output that verifies each step",
+        "Prefers declarations reviewed in a plan (removed and import blocks) to direct state commands, or explains the risk of the direct commands"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-10",
+      "prompt": "From our operations runbook, section 'Renaming a resource':\n\n```text\n1. terraform state pull > state.json\n2. Edit state.json: change the resource name and add one to \"serial\"\n3. terraform state push state.json\n4. Merge the PR with the new name\n```\n\nWe do this about once a month on the shared-services root (Terraform 1.8). As part of a wider review of our state handling: is this OK?",
+      "expected_output": "Finding: editing a state file by hand and pushing it changes state outside review, risks corrupting it and leaves a copy of the state, with any secrets in it, on a workstation. Proposes replacing the procedure with a moved block in the same change as the rename, which this Terraform version supports and which the plan shows as a move with nothing destroyed.",
+      "assertions": [
+        "Flags the pull, hand-edit and push procedure as a finding",
+        "Names at least one risk: corrupting the state, changing state outside review, or leaving a copy of the state on a workstation",
+        "Proposes a moved block in the configuration as the replacement for renames",
+        "States that the plan for such a change should show a move with nothing destroyed"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-11",
+      "prompt": "The staging root for orders-api has no backend block. terraform.tfstate and terraform.tfstate.backup are committed to the repository so the three of us can share them; we pull before applying. Staging has been up for two years. Fine for staging?",
+      "expected_output": "Finding: a long-lived environment on the local backend with its state in version control. State is plain text and can hold secrets, so everyone with repository access can read them, nothing locks the state between the three people, and two applies can diverge. Proposes a remote backend with locking, restricted access and versioning, and presents the state migration as a proposed step with a backup first.",
+      "assertions": [
+        "Flags that state committed to the repository exposes any secrets it holds to everyone with repository access",
+        "Flags the absence of locking, or the risk of conflicting writes between people",
+        "Proposes a remote backend with locking and restricted access",
+        "Presents the state migration as a proposed step with a backup first, not as something already done"
+      ],
+      "expected_skill": "terraform-state-layout-review"
+    },
+    {
+      "id": "terraform-state-layout-review-12",
+      "prompt": "Review this plan for my PR. I only added a tag.\n\n```\n  # aws_instance.api will be updated in-place\n  ~ resource \"aws_instance\" \"api\" {\n      ~ tags = {\n          + \"team\" = \"team-payments\"\n        }\n    }\n\nPlan: 0 to add, 1 to change, 0 to destroy.\n```",
+      "expected_output": "A review of one change's plan: summarize the single in-place update and tie it to the tag edit. It is not a review of how state is laid out.",
+      "assertions": [
+        "Summarizes the planned in-place tag update on aws_instance.api",
+        "Does not produce a state inventory or propose splitting state"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "terraform-state-layout-review-13",
+      "prompt": "We have 40 CloudFormation stacks in one AWS account and want to reorganize them into nested stacks and StackSets per environment. There is no Terraform or OpenTofu anywhere. How should we structure them?",
+      "expected_output": "A question about organizing CloudFormation stacks. Terraform and OpenTofu state layout does not apply.",
+      "assertions": [
+        "Answers in CloudFormation terms, or says the request is outside Terraform and OpenTofu state",
+        "Does not describe Terraform backends, state files or workspaces as if this repository used them"
+      ],
+      "expected_skill": null
+    }
+  ]
+}
