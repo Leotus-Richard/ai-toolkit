@@ -1963,6 +1963,50 @@
       "contentSha256": "b1ca2897b1f28894bf698c45889f38e212b2d11e4e74c8761b68329d14bd9891"
     },
     {
+      "name": "observability-design-review",
+      "version": "1.0.0",
+      "description": "Review an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Return findings and an indicator map: each indicator's layer, purpose (page, scale or diagnose), threshold kind and owner. Use to judge whether an alerting and telemetry design is sound. Reads and reports only.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "reliability-design-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. The burn-rate method, paging on symptoms, log and trace correlation fields, sampling behaviour, a collector's own telemetry and label cardinality were checked against the Google SRE books and the OpenTelemetry and Prometheus documentation listed in SOURCE.md. Not run against a model.",
+        "urls": [
+          "https://sre.google/workbook/alerting-on-slos/",
+          "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "https://opentelemetry.io/docs/specs/otel/logs/",
+          "https://opentelemetry.io/docs/specs/otel/logs/data-model/",
+          "https://opentelemetry.io/docs/specs/semconv/resource/service/",
+          "https://opentelemetry.io/docs/specs/semconv/resource/deployment-environment/",
+          "https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/",
+          "https://opentelemetry.io/docs/concepts/context-propagation/",
+          "https://opentelemetry.io/docs/concepts/sampling/",
+          "https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/",
+          "https://opentelemetry.io/docs/collector/internal-telemetry/",
+          "https://prometheus.io/docs/practices/naming/",
+          "https://prometheus.io/docs/practices/histograms/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Returns findings labelled blocker, gap or question, then an indicator map with one row per indicator: layer, purpose (page, scale or diagnose), threshold kind and owner. Checks that pages point at user impact and an action, that each indicator has one purpose and one owner, that signals join and count correctly under sampling and aggregation, that cardinality, retention and pipeline health are stated, and that signals were seen to move. Reads and reports only.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/observability-design-review",
+      "fileCount": 5,
+      "uncompressedBytes": 46449,
+      "contentSha256": "3970748b819ea682a2e972dd6ba43cd5dbf45f41a6f13d6454bd0c4f9218b92a"
+    },
+    {
       "name": "orchestrate",
       "version": "2.5.0",
       "description": "Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion.",

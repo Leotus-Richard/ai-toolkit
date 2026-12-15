@@ -2,7 +2,7 @@
 
 Generated from canonical `skills/<name>/SKILL.md` files and `registry/skills.json`. Run `npm run catalog` after source changes.
 
-This repository contains **97 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
+This repository contains **98 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
 
 ## design-and-formatting (14)
 
@@ -72,7 +72,7 @@ This repository contains **97 skills**. Each Perplexity upload archive contains 
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | 2.3.0 | MIT | Apply when you write, change, or keep a test. Call the code as its users do and assert the exact result they see. Rewrite or delete a test that would pass if every imported function returned undefined. |
 | [principle-validate-at-boundaries](../skills/principle-validate-at-boundaries/SKILL.md) | 3.1.0 | MIT | Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
 
-## workflow (44)
+## workflow (45)
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
@@ -101,6 +101,7 @@ This repository contains **97 skills**. Each Perplexity upload archive contains 
 | [kubernetes-access-review](../skills/kubernetes-access-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review Kubernetes RBAC roles, bindings, service accounts and API-server authentication settings for privilege-escalation paths. Returns findings ranked by blast radius, each with the smallest fix and a read-only check. Use before granting access or when auditing who can do what in a cluster. |
 | [kubernetes-autoscaling-review](../skills/kubernetes-autoscaling-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review a Kubernetes workload's autoscaling: requests and limits, horizontal, vertical, event-driven and node-level scalers, the disruption budget and shutdown timing. Returns findings field by field and what cannot be judged without usage data. Use before enabling or changing a scaler. |
 | [market-map](../skills/market-map/SKILL.md) | 1.0.0 | Apache-2.0 | Map a market landscape by identifying companies, grouping them by how they serve buyers, and producing a sourced comparison table. Use for an industry scan, vendor landscape, ecosystem overview, or a market segmentation brief. |
+| [observability-design-review](../skills/observability-design-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Return findings and an indicator map: each indicator's layer, purpose (page, scale or diagnose), threshold kind and owner. Use to judge whether an alerting and telemetry design is sound. Reads and reports only. |
 | [orchestrate](../skills/orchestrate/SKILL.md) | 2.5.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
 | [personas](../skills/personas/SKILL.md) | 1.2.0 | Apache-2.0 | Create and apply personas for design reviews. Two kinds: user or customer personas that ground a product design review's target-user and evidence sections, and reviewer personas (security, operator, cost, exec) used to pre-review a design doc before real reviewers see it. Use when asked to create personas, define target users, identify stakeholders for a design, or run a doc past a simulated review panel. |
 | [pretty-but-wrong-detector](../skills/pretty-but-wrong-detector/SKILL.md) | 1.1.0 | Apache-2.0 | Use before sending a deck, report or spreadsheet to check its numbers and factual claims against source data and rank consequential discrepancies. |
@@ -184,6 +185,7 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **how-it-works** optionally works with `deep-learning`.
 - **kubernetes-autoscaling-review** optionally works with `reliability-design-review`.
 - **maintain-verification-skill** requires `create-verification-skill`; optional `commit-workflow`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill maintain-verification-skill --skill create-verification-skill`
+- **observability-design-review** optionally works with `reliability-design-review`.
 - **orchestrate** optionally works with `agent-workflow-graphs`, `agile-work-hierarchy`, `commit-workflow`, `decision-trail`.
 - **performance-review** requires `adversarial-review`, `principle-explain-the-number`; optional `dark-code-audit`, `dealing-with-ambiguity`, `how-it-works`, `principle-build-the-tool`, `principle-prove-it-works`, `web-performance`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill performance-review --skill adversarial-review --skill principle-explain-the-number`
 - **personas** optionally works with `adversarial-review`, `design-docs`.
@@ -279,6 +281,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **market-map** 1.0.0: not yet tested with a model
 - **math-in-markdown** 3.1.0: not yet tested with a model
 - **negative-space-programming** 1.2.0: not yet tested with a model
+- **observability-design-review** 1.0.0: not yet tested with a model
 - **orchestrate** 2.5.0: not yet tested with a model
 - **performance-review** 1.0.0: not yet tested with a model
 - **personas** 1.2.0: not yet tested with a model
@@ -609,6 +612,10 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **1.1.1** (2026-12-04, patch): The Workflow section is now headed Instructions. The steps and everything else are unchanged.
 - **1.1.0** (2026-11-30, minor): Adds a Contradictions section. With principle-type-system-discipline installed, fix the type first and assert only what types cannot express. With principle-boundary-discipline installed, keep input validation at the boundary and do not repeat it inside. With deslop installed, assertions that state an invariant are kept. Used alone, the workflow is unchanged.
 - **1.0.0** (2026-11-24, initial): Identifies the invariant a code path relies on and enforces it with a throwing assertion placed before mutation or side effects, with a message naming the value and the expected condition. Keeps expected user and network errors in normal error handling, and never substitutes a silent default for a violated invariant.
+
+### observability-design-review
+
+- **1.0.0** (2026-12-15, initial): Reviews an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Returns findings labelled blocker, gap or question, then an indicator map with one row per indicator: layer, purpose (page, scale or diagnose), threshold kind and owner. Checks that pages point at user impact and an action, that each indicator has one purpose and one owner, that signals join and count correctly under sampling and aggregation, that cardinality, retention and pipeline health are stated, and that signals were seen to move. Reads and reports only.
 
 ### orchestrate
 
@@ -1115,6 +1122,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **market-map**: original; <https://www.sec.gov/search-filings>.
 - **math-in-markdown**: user-supplied; user-supplied source with no independently verified URL.
 - **negative-space-programming**: original; user-supplied source with no independently verified URL.
+- **observability-design-review**: original; <https://sre.google/workbook/alerting-on-slos/>, <https://sre.google/sre-book/monitoring-distributed-systems/>, <https://opentelemetry.io/docs/specs/otel/logs/>, <https://opentelemetry.io/docs/specs/otel/logs/data-model/>, <https://opentelemetry.io/docs/specs/semconv/resource/service/>, <https://opentelemetry.io/docs/specs/semconv/resource/deployment-environment/>, <https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/>, <https://opentelemetry.io/docs/concepts/context-propagation/>, <https://opentelemetry.io/docs/concepts/sampling/>, <https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/>, <https://opentelemetry.io/docs/collector/internal-telemetry/>, <https://prometheus.io/docs/practices/naming/>, <https://prometheus.io/docs/practices/histograms/>.
 - **orchestrate**: user-supplied; user-supplied source with no independently verified URL.
 - **performance-review**: original; user-supplied source with no independently verified URL.
 - **personas**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/personas/SKILL.md>.
