@@ -4252,7 +4252,7 @@
     },
     {
       "name": "status-updates",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "description": "Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -4262,7 +4262,7 @@
       "related": [],
       "provenance": {
         "kind": "adapted-upstream",
-        "notes": "Adapted from the status-updates skill of the Chief of Staff plugin 0.1.0 (Apache-2.0), whose manifest names L. Richard as author; the repository owner supplied the link. Host-specific paths and links to plugin skills that are not in this library were replaced. The plugin's workstream skill is not imported; items come from the tracker, repository history or pasted text, read-only. The source names no outside sources for its method, and none was checked. Not run against a model.",
+        "notes": "Adapted from the status-updates skill of the Chief of Staff plugin 0.1.0 (Apache-2.0), whose manifest names L. Richard as author; the repository owner supplied the link. Host-specific paths and links to plugin skills that are not in this library were replaced. The plugin's workstream skill is not imported; items come from the tracker, repository history or pasted text, read-only. The source names no outside sources for its method, and none was checked. Not run against a model. The Ratings section added in 2.1.0 is this library's text, informed by a work that SOURCE.md names as attribution.",
         "revision": "a8619fe1f99f2651f3597ed17465f0543b8ba46b",
         "urls": [
           "https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/status-updates/SKILL.md"
@@ -4288,12 +4288,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "No longer sends an update by email or in chat, even on explicit request, so a user who had it send must now send the draft. Posting to a wiki page still needs an explicit request and an available tool. Adds the 'Left to a person' section: no changelog or comment on a pull request, emails and Teams chat messages as drafts only, and no setting or changing a work item's size or impact.",
           "version": "2.0.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Defines on track, at risk and off track by what the cited facts show about the agreed scope, date and assigned people, and prints the definitions unless the team has its own. Does not rate when no commitment or progress is recorded, and does not copy a rating the facts contradict. Anything at risk or off track carries a recovery action with an owner and a date from the sources or the user; a missing one is flagged, not chosen. Templates, cadences, sourcing, the voice-profile requirement and the rule that the user sends the update are unchanged.",
+          "version": "2.1.0"
         }
       ],
       "path": "skills/status-updates",
       "fileCount": 3,
-      "uncompressedBytes": 21904,
-      "contentSha256": "4efbd070b1468d7774966889739ecbee9732ab6f4083f8aa18e0af242f06c4d7"
+      "uncompressedBytes": 28527,
+      "contentSha256": "d827e11790606647172482ccea6c55592b350c7635cd8f78653b484f8e502551"
     },
     {
       "name": "store-performance-review",
@@ -4331,7 +4337,7 @@
       "aliases": [
         "tpm"
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -4343,7 +4349,7 @@
       "related": [],
       "provenance": {
         "kind": "adapted-upstream",
-        "notes": "Adapted from the charter, plan, risk, stakeholder and status workflows in L. Richard’s TPM plugin 0.1.0. Reuses the library evidence, Agile hierarchy and status skills.",
+        "notes": "Adapted from the charter, plan, risk, stakeholder and status workflows in L. Richard’s TPM plugin 0.1.0. Reuses the library evidence, Agile hierarchy and status skills. The two references added in 1.2.0 are original wording for this repository, informed by a work that SOURCE.md names as attribution.",
         "urls": [
           "https://github.com/BittahCriminal/tpm-plugin/tree/cb7d3efabc807136e17d5146184f1e95ddbee5a4"
         ]
@@ -4362,12 +4368,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds two references. One decides from stated facts whether work is one project or a program, lays out a boundary table with a row per project, and says which level owns a risk. The other builds or audits a plan: every row names a requirement, gaps are listed in both directions, and each buffer is a labeled line apart from the estimates, with no standard percentage. Both report and propose; registers, plans and a work item's size or impact are not changed. Charter, reforecast, risk, stakeholder and status behavior is unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/technical-program-management",
-      "fileCount": 4,
-      "uncompressedBytes": 19994,
-      "contentSha256": "874a6cfd51a87fee52a03375b6d9ede174fb2e46042341d25937ddf4f11388ca"
+      "fileCount": 6,
+      "uncompressedBytes": 32503,
+      "contentSha256": "35d51055866e96b597481128cb4cda5a6922de93792a682d4d0579afd7809bbf"
     },
     {
       "name": "terraform-changes",

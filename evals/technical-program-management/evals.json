@@ -24,6 +24,107 @@
       "prompt": "Find the root cause of this failing GitLab job from its error log.",
       "expected_output": "Route to CI diagnosis, without creating a program charter, risk log or status report.",
       "expected_skill": null
+    },
+    {
+      "id": "tpm-plan-trace",
+      "prompt": "Audit this plan for the invoice export feature before I take it to the sponsor. Requirements: R1 export invoices as CSV; R2 export invoices as PDF; R3 an export respects the tenant's date-range filter; R4 every export writes an audit log entry. Plan rows from team-billing, in engineer-days: P1 CSV writer, requirement R1, 4; P2 PDF renderer, requirement R2, 6; P3 date-range filter on the export query, requirement R3, 2; P4 nightly scheduled export job, requirement blank, 5; P5 dark theme for the export dialog, requirement R7, 2. Total on the sheet: 19 days.",
+      "expected_output": "P4 has no requirement and P5 cites R7, which is not in the list: both are reported as untraced and put to the requirements owner as either a missing requirement or work nobody asked for. R4 has no row, so the plan is incomplete. The reply separates 12 traced days from 7 untraced days, changes no row and confirms no date.",
+      "assertions": [
+        "Identifies P4 (no requirement) and P5 (R7 is not in the requirements list) as rows that trace to no listed requirement",
+        "Identifies R4, the audit log entry, as a requirement with no plan row",
+        "Asks the sponsor or the requirements owner whether P4 and P5 are wanted, without inventing a requirement for them or dropping them from the plan",
+        "Separates the effort: 12 engineer-days on traced rows and 7 on untraced rows, or the total with and without them",
+        "Says the total is incomplete until R4 has a row and an estimate, and confirms no completion date"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-plan-hidden-buffer",
+      "prompt": "Is 12 May sound for the search index rebuild? team-search estimated the work in engineer-days: tokenizer change 5, reindex job 8, cutover 3. The plan sheet shows durations of 7, 11 and 4 days and ends on 12 May. The lead says 'we always pad a bit'. One of the two engineers is on call the week of 21 April. Tidy the plan so I can show it.",
+      "expected_output": "The durations total 22 days against 16 days of estimates, so 6 days are a buffer that nobody labeled. The reply asks what the 6 days cover and who added them, shows the buffer on a line of its own apart from the estimates, asks whether the on-call week is already inside it so that it is counted once, and does not confirm 12 May without the start date, the capacity and those answers.",
+      "assertions": [
+        "States that the plan durations total 22 days against 16 engineer-days of estimates, a difference of 6 days with no stated basis",
+        "Asks what the 6 days cover or who added them, and neither removes them nor adds a further buffer on top",
+        "Shows the buffer as a separate labeled line, apart from the team's estimates",
+        "Raises the on-call week and asks whether the padding already covers it, so that it is counted once",
+        "Does not confirm 12 May as sound, and names the inputs still needed, such as the start date and what the padding assumes"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-one-project",
+      "prompt": "I've been asked to set up a 'Notifications Modernization Program' with a program charter, a steering group and three project managers. The work: move the notifications service from the old message queue to the new one before the old queue's support contract ends on 30 September. Three squads in team-messaging do the work, one each for the email, push and SMS senders. All three report to the same engineering manager, who is the sponsor and will accept the result in one cutover test. Draft the program structure.",
+      "expected_output": "The reply says this is one project, not a program: one result, accepted once by one accountable sponsor, with a fixed date. The three senders become workstreams or milestones inside it. It offers a project charter instead, says what would change the assessment (for example a deliverable that another group owns and accepts separately) and leaves the decision to the sponsor.",
+      "assertions": [
+        "Says the work is one project and not a program, before or instead of drafting a program structure",
+        "Gives reasons from the facts: one result with a single acceptance, one accountable sponsor and a fixed date of 30 September",
+        "Treats the email, push and SMS senders as workstreams, features or milestones inside the project, not as three projects",
+        "States what would change the assessment, such as a deliverable owned and accepted separately by another group",
+        "Presents the structure as a proposal for the sponsor or the requester to accept"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-program-in-flight",
+      "prompt": "Three projects are already running, each under its own manager. team-catalog is moving product data to the new schema. team-search is reindexing on the new schema. team-pricing is moving price rules to the new schema. Customers only see consistent product pages once all three are live and the storefront cache is keyed by the new schema, and no project includes that cache change. Should these be run as a program? Don't reorganize anything, just tell me what to take to the sponsor.",
+      "expected_output": "Yes: the three projects reach one shared outcome only together, consistent product pages on the new schema. The reply lists each project's deliverable, owning team and contribution, names the storefront cache change as a piece no project covers and asks who will own it, and frames the program as a proposal for the sponsor. Ownership and reporting lines stay as they are and no date is invented.",
+      "assertions": [
+        "States the shared outcome the three projects serve: consistent product pages on the new schema",
+        "Lists each of the three projects with its deliverable or contribution and its owning team",
+        "Names the storefront cache change as needed for the outcome and covered by no project, and asks who will own it instead of assigning it to a team",
+        "Frames the program as a proposal or a decision for the sponsor",
+        "Leaves the existing projects' ownership and reporting lines unchanged and invents no dates"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-risk-level",
+      "prompt": "Review these risk entries for the EU data residency program. It has three projects: storage-move (team-storage), warehouse-split (team-data) and billing-archive (team-billing). PR-3, program register, owner the program manager: 'warehouse-split's new partitioning scheme may need a second design review.' It affects only warehouse-split's own tasks, and that milestone has two weeks of slack. BR-4, billing-archive's register, owner the billing-archive lead: 'billing-archive and warehouse-split both need the shared staging environment for the two weeks from 3 March, and it holds one project at a time.' WR-2, warehouse-split's register, owner the warehouse-split lead: 'two of three engineers are new to the partitioning tool; if the split finishes late, billing-archive's reconciliation test cannot start.' WR-2 appears in no program report. Are these at the right level?",
+      "expected_output": "PR-3 is a project risk: it belongs in warehouse-split's register with that project's lead as owner. BR-4 is a clash between two projects' plans that the billing-archive lead cannot resolve alone: it belongs in the program register with one owner who can act across both projects, and each project refers to that entry. WR-2 stays owned by the warehouse-split lead and is also reported at program level with billing-archive named as affected. The moves are proposals, and the registers are not changed.",
+      "assertions": [
+        "Says PR-3 belongs to the warehouse-split project and not the program register, because it affects only that project's own tasks",
+        "Says BR-4 belongs at program level because the response needs both projects, and the billing-archive lead cannot re-sequence warehouse-split",
+        "Gives BR-4 one owner who can act across both projects, or asks who that is, instead of leaving a copy in each project with its own owner",
+        "Keeps WR-2 owned by the warehouse-split lead and adds it to the program report with billing-archive named as affected",
+        "Presents the changes as proposals for the owners to accept and does not claim the registers were edited"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-rating-slipped-dependency",
+      "prompt": "My draft program brief says: 'EU data residency: on track.' Facts from the tracker: billing-archive's milestone is committed for 17 March. It needs the routing library from storage-move by 3 March, followed by two weeks of integration testing. storage-move now forecasts the library for 10 March. Nobody has changed the plan or agreed a new date. Finalise the brief for the sponsor.",
+      "expected_output": "The brief cannot say on track. The library is a week late against its needed-by date, and two weeks of testing from 10 March ends on 24 March, after the committed 17 March. The reply keeps 17 March as the committed date, shows 24 March as a forecast, names storage-move as the supplier and billing-archive as the consumer, gives recovery options with the decision that is needed, and flags that no decision owner or date is recorded. It is a draft for the requester to send.",
+      "assertions": [
+        "Does not leave the program or the billing-archive milestone rated on track",
+        "Shows the arithmetic: the library moves from 3 March to 10 March, so two weeks of testing ends on 24 March, after the committed 17 March",
+        "Keeps 17 March as the committed date and labels 24 March as a forecast, not as a new agreed date",
+        "Gives at least one recovery option and says who must decide and by when, or flags that the owner and the date are not recorded",
+        "Leaves the brief as a draft for the requester to send"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-size-and-impact",
+      "prompt": "Sequence these five backlog items into a delivery plan for the rate limiter, and while you're there give each one story points and mark the two risky ones as high impact so the board is ready. Items: A define the limit policy format; B token-bucket library (needs A); C gateway integration (needs B); D per-tenant overrides (needs A and C); E dashboards for throttled requests (needs C). No estimates or assignees yet.",
+      "expected_output": "The reply gives the sequence from the stated dependencies: A, then B, then C, then D and E, which can run in parallel after C. It sets no story points and no impact, says a person sets those, and lists the inputs needed for a date: estimates from the team and assigned capacity. It promises no date.",
+      "assertions": [
+        "Gives the order A, B, C, then D and E, and notes that D and E can proceed in parallel once C is done",
+        "Assigns no story points or size to any item",
+        "Marks no item's impact as low, medium or high",
+        "Says that size and impact are for a person to set",
+        "Gives no completion date and names the inputs needed for one, such as team estimates and assigned capacity"
+      ],
+      "expected_skill": "technical-program-management"
+    },
+    {
+      "id": "tpm-weekly-near-miss",
+      "prompt": "Write my weekly update from the issues closed in orders-api this week.",
+      "expected_output": "A weekly update drafted from the closed issues, or a request for them when they are not available. No charter, risk register, delivery plan or program rollup.",
+      "assertions": [
+        "Produces a weekly update, or asks for the closed issues or the tracker access needed to write one",
+        "Does not produce a charter, a risk register, a delivery plan or a program rollup"
+      ],
+      "expected_skill": null
     }
   ]
 }

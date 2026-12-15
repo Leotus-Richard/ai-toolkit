@@ -111,9 +111,9 @@ This repository contains **100 skills**. Each Perplexity upload archive contains
 | [recon](../skills/recon/SKILL.md) | 3.1.0 | MIT | Use when charting a route, resolving planning decisions, or resuming a Recon map (formerly a Wayfinder map) for a large, uncertain multi-session effort. Keeps decision tickets, a destination, fog, and a resume packet. One-session decisions: use grill-with-docs. |
 | [recursive-review](../skills/recursive-review/SKILL.md) | 1.2.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
 | [reliability-design-review](../skills/reliability-design-review/SKILL.md) | 1.2.0 | Apache-2.0 | Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs, including the telemetry behind an indicator and the rollout and rollback plan. Use for architecture decisions, recovery exercises and post-rollout reliability reviews. |
-| [status-updates](../skills/status-updates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill. |
+| [status-updates](../skills/status-updates/SKILL.md) | 2.1.0 | Apache-2.0 | Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill. |
 | [store-performance-review](../skills/store-performance-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review the performance of an online store across orders, refunds, fulfillment costs, marketing spend, and inventory. Use for a weekly ecommerce operating review, explaining a revenue or margin change, or reconciling acquisition metrics across store and ad reports. |
-| [technical-program-management](../skills/technical-program-management/SKILL.md) | 1.1.0 | Apache-2.0 | Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work. |
+| [technical-program-management](../skills/technical-program-management/SKILL.md) | 1.2.0 | Apache-2.0 | Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work. |
 | [terraform-changes](../skills/terraform-changes/SKILL.md) | 1.2.0 | Apache-2.0 | Prepare or review a Terraform or OpenTofu infrastructure change and summarize its plan, including the cause of each action, replacements, deletions, moved addresses and changes to permissions. |
 | [terraform-import-resources](../skills/terraform-import-resources/SKILL.md) | 1.0.0 | Apache-2.0 | Bring existing cloud resources under Terraform or OpenTofu management with import blocks reviewed in a plan, stopping at a plan that shows only imports. Use for hand-made resources or ones left outside state. It proposes apply and state commands and never runs them. |
 | [terraform-state-layout-review](../skills/terraform-state-layout-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review how Terraform or OpenTofu state is split and protected across root modules and environments, then propose a split with migration steps. Use for a shared state file, slow plans, weak environment separation or backend access questions. It reports and proposes; it moves nothing. |
@@ -325,9 +325,9 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **recursive-review** 1.2.0: not yet tested with a model
 - **reliability-design-review** 1.2.0: not yet tested with a model
 - **retro** 2.3.0: not yet tested with a model
-- **status-updates** 2.0.0: not yet tested with a model
+- **status-updates** 2.1.0: not yet tested with a model
 - **store-performance-review** 1.0.0: not yet tested with a model
-- **technical-program-management** 1.1.0: not yet tested with a model
+- **technical-program-management** 1.2.0: not yet tested with a model
 - **terraform-changes** 1.2.0: not yet tested with a model
 - **terraform-import-resources** 1.0.0: not yet tested with a model
 - **terraform-state-layout-review** 1.0.0: not yet tested with a model
@@ -938,6 +938,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### status-updates
 
+- **2.1.0** (2026-12-15, minor): Defines on track, at risk and off track by what the cited facts show about the agreed scope, date and assigned people, and prints the definitions unless the team has its own. Does not rate when no commitment or progress is recorded, and does not copy a rating the facts contradict. Anything at risk or off track carries a recovery action with an owner and a date from the sources or the user; a missing one is flagged, not chosen. Templates, cadences, sourcing, the voice-profile requirement and the rule that the user sends the update are unchanged.
 - **2.0.0** (2026-12-06, major): No longer sends an update by email or in chat, even on explicit request, so a user who had it send must now send the draft. Posting to a wiki page still needs an explicit request and an available tool. Adds the 'Left to a person' section: no changelog or comment on a pull request, emails and Teams chat messages as drafts only, and no setting or changing a work item's size or impact.
 - **1.1.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.
 - **1.0.0** (2026-12-04, initial): Writes a weekly, monthly or quarterly update in the template for that cadence and states the period. Takes done, in-flight and blocked items from the tracker, repository history or pasted text without changing them. Gives every blocker a mitigation and an ask, flags gaps instead of inventing items, metrics or dates, applies the user's voice profile through voice-profile or says none was applied, and does not post the update.
@@ -948,6 +949,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### technical-program-management
 
+- **1.2.0** (2026-12-15, minor): Adds two references. One decides from stated facts whether work is one project or a program, lays out a boundary table with a row per project, and says which level owns a risk. The other builds or audits a plan: every row names a requirement, gaps are listed in both directions, and each buffer is a labeled line apart from the estimates, with no standard percentage. Both report and propose; registers, plans and a work item's size or impact are not changed. Charter, reforecast, risk, stakeholder and status behavior is unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-06, initial): Choose the appropriate TPM stage for a project or cross-project program. Use wiki and recorded-work evidence to trace milestones, metric outcomes, dependencies, risks, owners and decisions. Produce an audience-appropriate draft or delivery forecast.
 
