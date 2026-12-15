@@ -26,6 +26,10 @@ Some skills cover the same ground at different depths: a short set of rules and 
 | [grill-with-docs](../skills/grill-with-docs/SKILL.md) | `dealing-with-ambiguity` | Question triage before the first interview round |
 | [web-design-playbooks](../skills/web-design-playbooks/SKILL.md) | `web-visual-polish` | Page-level details for a marketing website |
 | [web-performance](../skills/web-performance/SKILL.md), [web-ai-discoverability](../skills/web-ai-discoverability/SKILL.md) | `web-audit` | A scored review of the whole site |
+| [reliability-design-review](../skills/reliability-design-review/SKILL.md) | `observability-design-review` | A full review of signal design: instrumentation, alert rules, dashboards and pipeline settings |
+| [reliability-design-review](../skills/reliability-design-review/SKILL.md) | `kubernetes-autoscaling-review` | A field-by-field review of scalers, resource requests and disruption budgets |
+| [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | `rag-pipeline-review` | A stage-by-stage review of one retrieval pipeline |
+| [terraform-changes](../skills/terraform-changes/SKILL.md) | `terraform-state-layout-review`, `terraform-import-resources` | How state is split and protected, and bringing existing resources under management |
 
 Each companion in this table already named the skill in the first column. These links run the other way.
 

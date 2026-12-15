@@ -177,3 +177,20 @@ The guard was run on repositories built for the purpose, on Linux with Python 3.
 ## Technical Program/Project Manager
 
 The `technical-program-management` skill adapts the charter, planning, risk, stakeholder and status workflows from L. Richard’s TPM plugin at version 0.1.0. The `tpm` agent combines them with the library’s existing evidence, Agile work hierarchy and reporting skills. Attribution, adaptations and the upstream license travel with the skill. [Pinned plugin](https://github.com/BittahCriminal/tpm-plugin/tree/cb7d3efabc807136e17d5146184f1e95ddbee5a4) · [Adaptation notes](../skills/technical-program-management/SOURCE.md)
+
+## Reviews and upgrades informed by the owner's reading library
+
+Six skills in category `workflow` were written for this repository and contributed under Apache-2.0 on 15 December 2026: `kubernetes-access-review`, `kubernetes-autoscaling-review`, `observability-design-review`, `rag-pipeline-review`, `terraform-import-resources` and `terraform-state-layout-review`. Each is a review or a procedure with a checkable result. Each reads and reports, and none applies a change.
+
+Their checks were informed by books, papers and reports in the repository owner's reading library. Each skill's `SOURCE.md` names those works as attribution. The text is original wording for this repository: no sentence, table, figure or example from a named work is reproduced, none is bundled, and none is presented as endorsing a skill. Statistics from vendor-commissioned reports are not used.
+
+Product facts were not taken from the books, because books date and some of their statements differ from current documentation. Statements about Kubernetes and its autoscalers, Terraform, OpenTofu, OpenTelemetry and Prometheus were checked on 15 December 2026 against the project documentation each `SOURCE.md` lists, and version-dependent statements say which version they describe. The Azure DevOps reference added to `ci-failure-triage` was written from Microsoft's documentation in the same way.
+
+Sixteen existing skills gained library-written additions in the same change, each recorded under "Changes in" in its `SOURCE.md`: `adversarial-review`, `agent-workflow-graphs`, `ci-failure-triage`, `decision-trail`, `enterprise-agent-architecture`, `evaluate-skill`, `judge-prompt-writer`, `orchestrate`, `principle-explain-the-number`, `principle-prove-it-works`, `recursive-review`, `reliability-design-review`, `status-updates`, `technical-program-management`, `terraform-changes` and `verify-branch-ci`. Where a skill keeps upstream text, that text is unchanged:
+
+- `adversarial-review` and `decision-trail` still preserve their pstack originals byte for byte. The additions are in the hub text this library owns.
+- `principle-prove-it-works` adds a subsection, "Show the check can fail", marked in the file as this library's addition. `principle-explain-the-number` adds two examples and two troubleshooting rows in the library's own sections. The upstream rules and MIT notices are unchanged.
+- `agent-workflow-graphs` keeps its attribution caveat. The runbook's attribution remains user-supplied and unverified, and the two additions are not taken from the attributed publication.
+- `status-updates` and `technical-program-management` keep their plugin notices. The Chief of Staff source still names no book for its method. The ratings added in `status-updates` 2.1.0 are this library's text, informed by a work its `SOURCE.md` names.
+
+Where a change rests on a paper, `SOURCE.md` says what the paper measured and where applying it here is an inference. The additions were read and checked for structure. None was run against a model, and the eval datasets added or extended under `evals/` have not been run.
