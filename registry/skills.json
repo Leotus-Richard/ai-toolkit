@@ -2826,6 +2826,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "2.4.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Adds 'show the check can fail': before a passing check is reported as proof, it is run against the revision before the fix or against a defect seeded in a scratch copy. A check that passes both ways is reported as a proxy, and where neither run is possible its power is reported as unknown. The addition is the library's own subsection, with a second example, an optional prerequisite and three troubleshooting rows. The upstream rules, the trigger and the description are unchanged."
         }
       ],
       "evaluations": []

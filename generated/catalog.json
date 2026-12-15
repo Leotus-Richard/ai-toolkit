@@ -3068,7 +3068,7 @@
     },
     {
       "name": "principle-prove-it-works",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'",
       "category": "engineering-principles",
       "license": "MIT",
@@ -3123,12 +3123,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.3.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds 'show the check can fail': before a passing check is reported as proof, it is run against the revision before the fix or against a defect seeded in a scratch copy. A check that passes both ways is reported as a proxy, and where neither run is possible its power is reported as unknown. The addition is the library's own subsection, with a second example, an optional prerequisite and three troubleshooting rows. The upstream rules, the trigger and the description are unchanged.",
+          "version": "2.4.0"
         }
       ],
       "path": "skills/principle-prove-it-works",
       "fileCount": 3,
-      "uncompressedBytes": 7241,
-      "contentSha256": "b9ab348196940858f61a5992df3572af0109d24f39f7244cee2f7be4f565a597"
+      "uncompressedBytes": 12952,
+      "contentSha256": "ea40f4bdaabde128ce53cffb6b1ea2218f7b21373be14d48c8c6046572e85a4f"
     },
     {
       "name": "principle-put-user-experience-first",

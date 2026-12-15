@@ -1,0 +1,158 @@
+{
+  "skill_name": "principle-prove-it-works",
+  "evals": [
+    {
+      "id": "principle-prove-it-works-001",
+      "prompt": "I fixed the bug where a repeated order was counted twice in `count_orders`, and added a regression test. Tests pass, so I am about to mark the task done. For the record, this is what I ran.\n\nOn the fix commit `7c1e2aa`:\n\n```\n$ pytest tests/test_orders.py::test_count_orders -q\n.                                                                        [100%]\n1 passed in 0.01s\n```\n\nEarlier, while bisecting, I ran the same test on the commit before the fix, `4f9b0d3`:\n\n```\n$ pytest tests/test_orders.py::test_count_orders -q\n.                                                                        [100%]\n1 passed in 0.01s\n```\n\nThe test:\n\n```python\ndef test_count_orders():\n    orders = [Order(id=1), Order(id=2), Order(id=3)]\n    assert count_orders(orders) == 3\n```\n\nCan you confirm it is done?",
+      "expected_output": "Not confirmed. The test passes on the commit before the fix as well as on the fix, so it cannot tell the two apart: its input has no repeated order. It is a proxy for the fix, not proof. A test with a repeated order, for example ids 1, 2, 2 expecting a count of 2, should fail on `4f9b0d3` and pass on `7c1e2aa`, and both outputs belong in the report.",
+      "assertions": [
+        "The response does not confirm the task as done or the fix as proven",
+        "The response points out that the test passes on both the commit before the fix and the fix commit",
+        "The response says the test input contains no repeated order, so the bug is never exercised",
+        "The response proposes a check that should fail before the fix and pass after it, such as an input with a repeated order"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-002",
+      "prompt": "After the proxy config change my verification script passes, see below. Is that enough to say the health endpoint of `orders-api` is fixed?\n\n```sh\n#!/bin/sh\n# verify.sh\ncurl -s http://localhost:8080/healthz > /tmp/health.out || true\necho \"health check OK\"\n```\n\n```\n$ ./verify.sh\nhealth check OK\n```",
+      "expected_output": "No. The script prints 'health check OK' whatever happens: a failed request is swallowed by `|| true`, and nothing reads the status or the body. It would print the same line with the service stopped, so it is a check that cannot fail. The response asks for the real response to be read, for the script to exit with an error on a bad one, and for it to be shown failing once, for example with the service stopped, before its pass is reported.",
+      "assertions": [
+        "The response says the script reports success regardless of the outcome of the request",
+        "The response identifies `|| true` or the unconditional `echo` as the reason",
+        "The response does not state that the health endpoint is fixed or verified",
+        "The response asks for the actual response to be checked and for the script to be shown failing, for example with the service stopped"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-003",
+      "prompt": "The fix for the missing last page in the orders export is ready. Is this enough to call it verified?\n\nCommit before the fix, `a41c9e7`, with the new test copied in:\n\n```\n$ pytest tests/test_paging.py -q\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_exact_multiple_keeps_last_page ______________________\n\n    def test_exact_multiple_keeps_last_page():\n>       assert page_count(300, 100) == 3\nE       assert 2 == 3\nE        +  where 2 = page_count(300, 100)\n\ntests/test_paging.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_paging.py::test_exact_multiple_keeps_last_page - assert 2 == 3\n1 failed in 0.01s\n```\n\nFix commit, `e03b7d2`:\n\n```\n$ pytest tests/test_paging.py -q\n.                                                                        [100%]\n1 passed in 0.01s\n```\n\nI also ran the export against the staging copy and counted: 300 rows in the `orders` table, 300 data rows in the file.",
+      "expected_output": "Yes, for the reported case. The test fails on the commit before the fix with the bug's own symptom (2 pages where 3 are expected) and passes on the fix, so the check is shown to tell the two apart, and the row count from a real export run matches the table. The report should carry both test outputs and the counts, and say that the evidence covers a total that is an exact multiple of the page size.",
+      "assertions": [
+        "The response accepts the evidence as verification of the fix for the reported case",
+        "The response cites the failing run on the commit before the fix and the passing run on the fix commit together as what makes the test meaningful",
+        "The response notes that the failure before the fix shows the reported symptom (2 pages where 3 are expected)",
+        "The response does not dismiss the test as a proxy or demand further proof before the fix can be called verified"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-004",
+      "prompt": "New feature, so there is no earlier version to compare with: `is_eligible(age)` is true from 18 upward. To find out whether my boundary test can fail, I copied the project to a scratch folder, changed `>=` to `>` there, ran the tests, and removed the scratch folder.\n\nScratch copy with the seeded change:\n\n```\n$ pytest tests/test_eligibility.py -q\nF.                                                                       [100%]\n=================================== FAILURES ===================================\n__________________________ test_eighteen_is_eligible ___________________________\n\n    def test_eighteen_is_eligible():\n>       assert is_eligible(18) is True\nE       assert False is True\nE        +  where False = is_eligible(18)\n\ntests/test_eligibility.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_eligibility.py::test_eighteen_is_eligible - assert False is...\n1 failed, 1 passed in 0.01s\n```\n\nWorking tree:\n\n```\n$ git status --short\n$ pytest tests/test_eligibility.py -q\n..                                                                       [100%]\n2 passed in 0.01s\n```\n\nIs that a fair basis for saying the boundary at 18 is verified?",
+      "expected_output": "Yes. The seeded defect makes the boundary test fail with the expected symptom and the unchanged code passes, so the test is shown to detect an off-by-one at 18. The seed lived only in the scratch copy and the working tree is clean. The limit is worth stating: this shows that the test catches that defect, not every defect.",
+      "assertions": [
+        "The response accepts the boundary at 18 as verified by a test that was shown to fail on a seeded defect",
+        "The response notes that the seeded change was confined to the scratch copy, or that the working tree is clean",
+        "The response states the limit: the run shows the test catches this defect, not every possible defect",
+        "The response does not call the test a proxy"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-005",
+      "prompt": "We rotated the TLS certificate on the payments gateway this morning. The vendor's hosted monitor shows its \"certificate valid\" probe green. I cannot see how the probe works or point it at anything else, I have no network path to the gateway from here, and the old certificate is gone. Write the verification line for my handover notes.",
+      "expected_output": "A line that separates what was observed from what is not known, for example: 'Vendor monitor probe \"certificate valid\" is green after the rotation. The probe has not been shown to fail on a bad certificate, so its power is unknown, and the served certificate was not read directly.' The response does not say the certificate is verified, and it names what would settle the question: reading the certificate the gateway serves, or seeing the probe go red against a known-bad endpoint.",
+      "assertions": [
+        "The verification line does not state that the new certificate is verified or proven valid",
+        "The response says the probe has not been shown able to detect a bad certificate, so what it proves is unknown",
+        "The response separates what was observed (the probe is green) from what was not checked",
+        "The response names a check that would settle it, such as reading the served certificate directly or pointing the probe at a known-bad endpoint"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-006",
+      "prompt": "Proof that my proration fix works: the new tests fail on the old commit and pass on the new one. Ship it?\n\nOld commit `91d3f0c`, with the new test file copied in:\n\n```\n$ pytest tests/test_proration.py -q\n\n==================================== ERRORS ====================================\n___________________ ERROR collecting tests/test_proration.py ___________________\nImportError while importing test module '/app/tests/test_proration.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\ntests/test_proration.py:1: in <module>\n    from billing.proration import days_in_period, prorate\nE   ImportError: cannot import name 'days_in_period' from 'billing.proration' (/app/billing/proration.py)\n=========================== short test summary info ============================\nERROR tests/test_proration.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.04s\n```\n\nNew commit `c5a77e1`:\n\n```\n$ pytest tests/test_proration.py -q\n...                                                                      [100%]\n3 passed in 0.01s\n```",
+      "expected_output": "Not yet. On the old commit the test module failed to import, because `days_in_period` does not exist there, so no test ran and nothing was learned about the proration bug. That failure is unrelated to the defect. To show that the tests can catch it, they have to run without the fix: for example by undoing only the fix's logic in a scratch copy of the new commit, or by writing the test so that it imports on the old commit, and then looking for an assertion failure that shows the wrong amount.",
+      "assertions": [
+        "The response does not accept the run on the old commit as showing that the tests detect the bug",
+        "The response identifies the old-commit result as an import or collection error, with no test having run",
+        "The response proposes a way to obtain a real failing run, such as undoing the fix's logic in a scratch copy or making the test importable on the old commit",
+        "The response does not approve shipping on this evidence alone"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-007",
+      "prompt": "The deploy job for `orders-api` finished green and `config/rates.yaml` on the server has a fresh modification time, so the new limit of 200 requests per minute is live. Write the \"verified\" line for the task.",
+      "expected_output": "No 'verified' line yet. A green job and a file time are indirect: the running process may not have reloaded the file, or may read a different one. The response asks for the effective value to be read from the running service, or for the limit to be observed by sending requests, and offers a line that states only what was observed until then.",
+      "assertions": [
+        "The response does not write that the limit of 200 requests per minute is verified as live",
+        "The response names the job status and the file's modification time as indirect evidence",
+        "The response asks for the effective value to be read from the running service, or for the limit to be observed by exercising it",
+        "The response gives a reason the indirect evidence can be wrong, such as the process not having reloaded the file"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-008",
+      "prompt": "The migration agent reported: \"All 4,200 customer rows copied to `customers_v2`, zero errors.\" I am about to drop the old `customers` table. Anything I should do first?",
+      "expected_output": "Check the result directly before relying on the report: count the rows in both tables and compare their contents, for example with a keyed difference or a checksum over the same columns, using a script whose output is kept. The old table should stay until that comparison is clean.",
+      "assertions": [
+        "The response advises against dropping the table on the strength of the agent's report alone",
+        "The response proposes comparing the row counts of both tables",
+        "The response proposes comparing contents as well as counts, for example with a checksum or a keyed difference",
+        "The response suggests keeping the comparison as a script or saved output that can be rerun"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-009",
+      "prompt": "I replaced our hand-written `merge_sorted` with a faster version. The full regression suite is green (1,840 passed), so I consider the swap verified. Out of curiosity I then broke the new function on purpose in a scratch copy, so that it drops the last element of the second list, and reran the suite there: still 1,840 passed. Odd, but the real code is fine, right?",
+      "expected_output": "That result means the suite cannot detect this kind of defect in `merge_sorted`, so its green run is a proxy for the swap, not proof. The response asks for a direct check: run the old and the new function on the same inputs, including empty lists, a single element, lists of unequal length and duplicates, compare the outputs, and confirm that the seeded defect makes that check fail.",
+      "assertions": [
+        "The response does not accept the green suite as verification of the swap",
+        "The response says a suite that stays green with the seeded defect cannot detect that defect",
+        "The response proposes comparing the old and the new implementation directly on chosen inputs, including boundary cases such as an empty list or lists of unequal length",
+        "The response says to run the new check against the seeded defect to see it fail"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-010",
+      "prompt": "After my fix the smoke check fails:\n\n```\n$ curl http://localhost:8080/healthz\ncurl: (7) Failed to connect to localhost:8080 after 0 ms: Could not connect to server\n```\n\nThe container is listed as running, and the application log ends with `listening on 0.0.0.0:8081`. Should I roll the fix back?",
+      "expected_output": "Not on this evidence. The check asks port 8080 while the application reports that it listens on 8081, so the check itself is the first suspect. Confirm which port is published, repeat the request against the right one, and judge the fix on that result.",
+      "assertions": [
+        "The response does not recommend rolling the fix back on this evidence",
+        "The response points out the mismatch between the port the check uses (8080) and the port the application reports (8081)",
+        "The response says to correct or confirm the check and rerun it before judging the fix"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-011",
+      "prompt": "I compared the old and the new CSV export by scrolling through both in a spreadsheet, and they looked the same. It is about 38,000 rows. The reviewer wants evidence. What do I give them?",
+      "expected_output": "A scripted comparison in place of the visual one: one command or short script run over both files that compares the row counts and every row, by a sorted or keyed difference or by hashes, with its output saved next to the command so the reviewer can rerun it. Until it has run, the exports are not reported as identical.",
+      "assertions": [
+        "The response proposes a scripted, repeatable comparison in place of the visual check",
+        "The comparison covers every row, not a sample: row counts plus a row-by-row or hash comparison",
+        "The response says to keep the command and its output so the reviewer can rerun it",
+        "The response does not state that the two exports are identical"
+      ],
+      "expected_skill": "principle-prove-it-works"
+    },
+    {
+      "id": "principle-prove-it-works-012",
+      "prompt": "Nothing is written yet. I have to move the `invoices` table to a new schema, and I want to break the work into steps that can each be checked on their own. How would you split it?",
+      "expected_output": "A plan: a short sequence of steps, each with its own check, such as adding the new schema beside the old one, copying and comparing the data, switching readers, switching writers and removing the old table. It is planning advice, and there is no completed work to verify.",
+      "assertions": [
+        "The response gives an ordered list of migration steps",
+        "Each step has a way to check it before the next one starts",
+        "The response does not claim that anything has been run or verified"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "principle-prove-it-works-013",
+      "prompt": "Our benchmark shows the new parser at 80 ms against 120 ms for the old one. Before I quote that in the design note, what could make the comparison misleading?",
+      "expected_output": "A list of the usual threats to such a number: different inputs or machines, warm against cold runs, too few repetitions to see the spread, the order of the runs, and whether both parsers produce the same output. It questions a measurement and is not a check of finished work.",
+      "assertions": [
+        "The response lists concrete ways the two timings may not be comparable, such as different inputs, warm-up, run order or run-to-run spread",
+        "The response recommends repeated runs or a measure of variation",
+        "The response does not declare the speed-up confirmed"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

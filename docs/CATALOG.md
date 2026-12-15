@@ -63,7 +63,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-minimize-reader-load](../skills/principle-minimize-reader-load/SKILL.md) | 2.3.0 | MIT | Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
 | [principle-model-the-domain](../skills/principle-model-the-domain/SKILL.md) | 2.3.0 | MIT | Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. |
 | [principle-never-block-on-the-human](../skills/principle-never-block-on-the-human/SKILL.md) | 2.4.0 | MIT | Apply when tempted to ask 'should I do X?' on reversible work. |
-| [principle-prove-it-works](../skills/principle-prove-it-works/SKILL.md) | 2.3.0 | MIT | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.' |
+| [principle-prove-it-works](../skills/principle-prove-it-works/SKILL.md) | 2.4.0 | MIT | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.' |
 | [principle-put-user-experience-first](../skills/principle-put-user-experience-first/SKILL.md) | 3.1.0 | MIT | Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
 | [principle-redesign-from-first-principles](../skills/principle-redesign-from-first-principles/SKILL.md) | 2.4.0 | MIT | Apply when integrating a new requirement into an existing design. |
 | [principle-separate-before-serializing-shared-state](../skills/principle-separate-before-serializing-shared-state/SKILL.md) | 2.3.0 | MIT | Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
@@ -291,7 +291,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **principle-minimize-reader-load** 2.3.0: not yet tested with a model
 - **principle-model-the-domain** 2.3.0: not yet tested with a model
 - **principle-never-block-on-the-human** 2.4.0: not yet tested with a model
-- **principle-prove-it-works** 2.3.0: not yet tested with a model
+- **principle-prove-it-works** 2.4.0: not yet tested with a model
 - **principle-put-user-experience-first** 3.1.0: not yet tested with a model
 - **principle-redesign-from-first-principles** 2.4.0: not yet tested with a model
 - **principle-separate-before-serializing-shared-state** 2.3.0: not yet tested with a model
@@ -763,6 +763,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### principle-prove-it-works
 
+- **2.4.0** (2026-12-15, minor): Adds 'show the check can fail': before a passing check is reported as proof, it is run against the revision before the fix or against a defect seeded in a scratch copy. A check that passes both ways is reported as a proxy, and where neither run is possible its power is reported as unknown. The addition is the library's own subsection, with a second example, an optional prerequisite and three troubleshooting rows. The upstream rules, the trigger and the description are unchanged.
 - **2.3.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.2.1** (2026-12-04, patch): Names decision-trail (formerly show-me-your-work) by its new name. Behavior is unchanged.
 - **2.2.0** (2026-12-04, minor): Adds a one-line Prerequisites section and a Troubleshooting table of the common ways the principle is misapplied, each with its correction taken from the principle's own rules. The rules, trigger and description are unchanged.
