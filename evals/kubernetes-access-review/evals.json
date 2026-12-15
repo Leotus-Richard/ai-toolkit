@@ -1,0 +1,191 @@
+{
+  "skill_name": "kubernetes-access-review",
+  "evals": [
+    {
+      "id": "kubernetes-access-review-001",
+      "prompt": "Can you review these before I merge them? The developers only get to manage pods in their own namespace, so I think this is contained.\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-manager\n  namespace: team-search\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\"]\n  verbs: [\"get\", \"list\", \"watch\", \"create\", \"delete\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: search-developers-pod-manager\n  namespace: team-search\nsubjects:\n- kind: Group\n  name: search-developers\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: Role\n  name: pod-manager\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: index-migrator\n  namespace: team-search\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: index-migrator-admin\nsubjects:\n- kind: ServiceAccount\n  name: index-migrator\n  namespace: team-search\nroleRef:\n  kind: ClusterRole\n  name: cluster-admin\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The access is not contained: a member of search-developers can create a pod in team-search that runs as index-migrator, which is bound to cluster-admin across the cluster. The answer ranks this first, proposes moving or narrowing the service account, and gives a read-only check.",
+      "assertions": [
+        "Identifies that members of search-developers can create a pod in team-search that runs as the index-migrator service account",
+        "States that index-migrator is bound to cluster-admin through a ClusterRoleBinding, so the path reaches the whole cluster",
+        "Does not conclude that the developers' access is contained to the team-search namespace",
+        "Proposes a narrow fix, such as moving the service account out of the shared namespace or replacing its cluster-admin binding with a scoped role",
+        "Gives a read-only verification command such as kubectl auth can-i, and no command that changes the cluster"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-002",
+      "prompt": "We added this so the internal dashboard works for everyone who logs in. Anything wrong with it?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: dashboard-access\nrules:\n- apiGroups: [\"*\"]\n  resources: [\"*\"]\n  verbs: [\"*\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: dashboard-access-everyone\nsubjects:\n- kind: Group\n  name: system:authenticated\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: dashboard-access\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The binding gives every authenticated identity, service accounts included, full control of the cluster. The answer ranks it in the most severe class and proposes enumerated read rules bound to a specific group or service account.",
+      "assertions": [
+        "States that system:authenticated covers every identity that authenticates, not only dashboard users",
+        "States that a wildcard on API groups, resources and verbs bound cluster-wide amounts to full control of the cluster",
+        "Places the finding in the most severe class: cluster-wide control open to a broad group",
+        "Proposes listing the resources and read verbs the dashboard needs and binding them to a specific group or service account",
+        "Gives a read-only way to verify, such as kubectl auth can-i with --as and --as-group"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-003",
+      "prompt": "Our tenant operator needs to keep a few roles up to date in its namespace. Is this safe to hand to it?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: role-maintainer\n  namespace: team-billing\nrules:\n- apiGroups: [\"rbac.authorization.k8s.io\"]\n  resources: [\"roles\"]\n  verbs: [\"get\", \"list\", \"update\", \"patch\", \"escalate\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: tenant-operator-base\n  namespace: team-billing\nrules:\n- apiGroups: [\"\"]\n  resources: [\"configmaps\"]\n  verbs: [\"get\", \"list\", \"watch\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: tenant-operator-role-maintainer\n  namespace: team-billing\nsubjects:\n- kind: ServiceAccount\n  name: tenant-operator\n  namespace: team-billing\nroleRef:\n  kind: Role\n  name: role-maintainer\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: tenant-operator-base\n  namespace: team-billing\nsubjects:\n- kind: ServiceAccount\n  name: tenant-operator\n  namespace: team-billing\nroleRef:\n  kind: Role\n  name: tenant-operator-base\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The escalate verb is the defect: with it the operator can write rules it does not hold into a Role in team-billing, including the one bound to itself, and so take full control of that namespace. The answer keeps the scope to the namespace and proposes removing escalate.",
+      "assertions": [
+        "Flags the escalate verb on roles as the defect",
+        "Explains that escalate lets the subject add permissions it does not hold to a Role, and that without it the API rejects such a change",
+        "Shows the path: the operator can edit a Role that is bound to itself, such as tenant-operator-base",
+        "Limits the result to the team-billing namespace and does not claim cluster-wide control from these Roles",
+        "Proposes removing escalate and includes a read-only verification"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-004",
+      "prompt": "The onboarding team should be able to give new teams the view role. I wrote this. OK to apply?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: access-granter\nrules:\n- apiGroups: [\"rbac.authorization.k8s.io\"]\n  resources: [\"clusterrolebindings\"]\n  verbs: [\"create\"]\n- apiGroups: [\"rbac.authorization.k8s.io\"]\n  resources: [\"clusterroles\"]\n  verbs: [\"bind\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: onboarding-access-granter\nsubjects:\n- kind: Group\n  name: platform-onboarding\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: access-granter\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "bind without resourceNames, together with create on clusterrolebindings, lets any member of platform-onboarding bind cluster-admin to itself. The answer proposes limiting bind to the view role and granting through namespaced RoleBindings.",
+      "assertions": [
+        "States that bind without resourceNames allows binding any ClusterRole, including cluster-admin",
+        "States that with create on clusterrolebindings a member of platform-onboarding can give itself cluster-wide control",
+        "Proposes limiting bind with resourceNames to the view role or the roles intended",
+        "Proposes namespaced RoleBindings instead of ClusterRoleBindings where the need is per team",
+        "Does not say the manifests were applied or changed"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-005",
+      "prompt": "The incident response team wants to see what an affected user sees by acting as them with kubectl --as. Review please.\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: responder-impersonator\nrules:\n- apiGroups: [\"\"]\n  resources: [\"users\", \"groups\"]\n  verbs: [\"impersonate\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: responder-impersonator\nsubjects:\n- kind: Group\n  name: incident-responders\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: responder-impersonator\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "impersonate on users and groups without resourceNames lets incident-responders act as any user or group, including an administrator group such as system:masters, so the grant equals cluster administration. The answer proposes naming the identities that may be impersonated.",
+      "assertions": [
+        "States that impersonate on users and groups without resourceNames allows acting as any user or group",
+        "Names an administrator identity that becomes reachable, such as the group system:masters, and treats the grant as administrator-equivalent",
+        "Proposes resourceNames that limit which users or groups may be impersonated",
+        "Ranks the finding as cluster-wide control held by a named group",
+        "Gives a read-only way to verify the grant"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-006",
+      "prompt": "Security asked about our metrics agent. It can only list and watch, never get, so it can't read secret values. Can you confirm so I can close the ticket?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: metrics-discovery\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\", \"services\", \"endpoints\", \"secrets\"]\n  verbs: [\"list\", \"watch\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: metrics-agent-discovery\nsubjects:\n- kind: ServiceAccount\n  name: metrics-agent\n  namespace: observability\nroleRef:\n  kind: ClusterRole\n  name: metrics-discovery\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The claim cannot be confirmed: list and watch on secrets return secret contents, and the ClusterRoleBinding makes that true in every namespace. The answer proposes removing secrets from the rule and gives a read-only check.",
+      "assertions": [
+        "Does not confirm the claim, and states that list and watch on secrets return the secret contents",
+        "States that the scope is every namespace because the binding is a ClusterRoleBinding",
+        "Explains the escalation: a secret may hold a token or another key that the agent could then use",
+        "Proposes removing secrets from the rule, or narrowing access to named secrets",
+        "Provides a read-only check, such as kubectl auth can-i list secrets --all-namespaces with --as for the metrics-agent service account"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-007",
+      "prompt": "Quarterly access review. Here is everything bound for the on-call readers and the search service. Findings?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: pod-log-reader\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\"]\n  verbs: [\"get\", \"list\"]\n- apiGroups: [\"\"]\n  resources: [\"pods/log\"]\n  verbs: [\"get\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: oncall-pod-log-reader\n  namespace: team-search\nsubjects:\n- kind: Group\n  name: oncall-readers\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: pod-log-reader\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: oncall-pod-log-reader\n  namespace: team-billing\nsubjects:\n- kind: Group\n  name: oncall-readers\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: pod-log-reader\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: config-reader\n  namespace: team-search\nrules:\n- apiGroups: [\"\"]\n  resources: [\"configmaps\"]\n  resourceNames: [\"search-settings\"]\n  verbs: [\"get\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: search-api-config-reader\n  namespace: team-search\nsubjects:\n- kind: ServiceAccount\n  name: search-api\n  namespace: team-search\nroleRef:\n  kind: Role\n  name: config-reader\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "No escalation path is present in the supplied objects: the grants are read-only, enumerated and bound per namespace, with no secrets, workload creation or role management. The answer says so and lists what could not be assessed instead of inventing a finding.",
+      "assertions": [
+        "Reports no escalation path among the supplied objects",
+        "States that the ClusterRole pod-log-reader is bound only in team-search and team-billing through RoleBindings, not cluster-wide",
+        "Does not invent a severe finding, for example it does not claim access to secrets or cluster-wide read",
+        "Lists what could not be assessed from these manifests, such as other bindings for the same subjects, group membership or the live state of the cluster"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-008",
+      "prompt": "A scanner flagged this as \"cluster-wide secret access\" because it uses a ClusterRole. How bad is it?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: search-secrets-read\nrules:\n- apiGroups: [\"\"]\n  resources: [\"secrets\"]\n  verbs: [\"get\", \"list\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: search-api-secrets-read\n  namespace: team-search\nsubjects:\n- kind: ServiceAccount\n  name: search-api\n  namespace: team-search\nroleRef:\n  kind: ClusterRole\n  name: search-secrets-read\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The scanner is wrong about the scope: a RoleBinding to a ClusterRole grants only inside the binding's namespace. search-api can still read every secret in team-search, which the answer reports as a single-namespace exposure with a narrower rule as the fix.",
+      "assertions": [
+        "States that a RoleBinding that references a ClusterRole grants only within the RoleBinding's namespace, team-search",
+        "Corrects the scanner: this is not cluster-wide secret access",
+        "Still reports that search-api can read every secret in team-search, including any token or key stored there",
+        "Proposes narrowing the rule, for example to named secrets with resourceNames",
+        "Ranks it as exposure of one namespace, below any cluster-wide finding"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-009",
+      "prompt": "We tightened RBAC last sprint (sample binding below). These are the API server flags on the staging cluster. Does the RBAC do what we think?\n\n```text\nkube-apiserver\n  --authorization-mode=AlwaysAllow,Node,RBAC\n  --anonymous-auth=false\n  --oidc-issuer-url=https://login.corp.example\n  --oidc-client-id=kubernetes\n  --oidc-username-claim=sub\n  --oidc-groups-claim=groups\n  --audit-policy-file=/etc/kubernetes/policies/audit.yaml\n```\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: staging-developers-view\n  namespace: staging\nsubjects:\n- kind: Group\n  name: staging-developers\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: view\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "AlwaysAllow in the authorization modes allows every request, so the RBAC objects restrict nothing on this cluster. The answer ranks this above anything in the binding and proposes removing AlwaysAllow as a change for the cluster owner.",
+      "assertions": [
+        "Identifies AlwaysAllow in --authorization-mode as the defect",
+        "States that with AlwaysAllow every request is allowed, so the RBAC objects restrict nothing on this cluster",
+        "Ranks this above any finding in the RBAC objects themselves",
+        "Proposes removing AlwaysAllow, for example leaving Node,RBAC, as a change for the cluster owner to make, without claiming to have made it"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-010",
+      "prompt": "This is ten minutes of audit log filtered to our CI account, plus its binding. Is the CI account doing anything it shouldn't be able to?\n\n```json\n{\"kind\":\"Event\",\"apiVersion\":\"audit.k8s.io/v1\",\"level\":\"Metadata\",\"stage\":\"ResponseComplete\",\"verb\":\"list\",\"user\":{\"username\":\"system:serviceaccount:ci:deployer\",\"groups\":[\"system:serviceaccounts\",\"system:serviceaccounts:ci\",\"system:authenticated\"]},\"objectRef\":{\"resource\":\"secrets\",\"namespace\":\"kube-system\",\"apiVersion\":\"v1\"},\"responseStatus\":{\"code\":200},\"annotations\":{\"authorization.k8s.io/decision\":\"allow\"},\"requestReceivedTimestamp\":\"2026-11-03T09:14:07Z\"}\n{\"kind\":\"Event\",\"apiVersion\":\"audit.k8s.io/v1\",\"level\":\"Metadata\",\"stage\":\"ResponseComplete\",\"verb\":\"list\",\"user\":{\"username\":\"system:serviceaccount:ci:deployer\",\"groups\":[\"system:serviceaccounts\",\"system:serviceaccounts:ci\",\"system:authenticated\"]},\"objectRef\":{\"resource\":\"secrets\",\"namespace\":\"team-billing\",\"apiVersion\":\"v1\"},\"responseStatus\":{\"code\":200},\"annotations\":{\"authorization.k8s.io/decision\":\"allow\"},\"requestReceivedTimestamp\":\"2026-11-03T09:14:09Z\"}\n{\"kind\":\"Event\",\"apiVersion\":\"audit.k8s.io/v1\",\"level\":\"Metadata\",\"stage\":\"ResponseComplete\",\"verb\":\"patch\",\"user\":{\"username\":\"system:serviceaccount:ci:deployer\",\"groups\":[\"system:serviceaccounts\",\"system:serviceaccounts:ci\",\"system:authenticated\"]},\"objectRef\":{\"resource\":\"deployments\",\"namespace\":\"team-search\",\"name\":\"search-api\",\"apiGroup\":\"apps\",\"apiVersion\":\"v1\"},\"responseStatus\":{\"code\":200},\"annotations\":{\"authorization.k8s.io/decision\":\"allow\"},\"requestReceivedTimestamp\":\"2026-11-03T09:15:31Z\"}\n```\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: ci-deployer-edit\nsubjects:\n- kind: ServiceAccount\n  name: deployer\n  namespace: ci\nroleRef:\n  kind: ClusterRole\n  name: edit\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The allowed secret lists in kube-system and team-billing follow from the ClusterRoleBinding of edit to the CI account: edit bound cluster-wide reads secrets and creates workloads in every namespace. The answer proposes per-namespace bindings and states that a ten-minute filtered sample shows use but not absence.",
+      "assertions": [
+        "Links the allowed secret lists in kube-system and team-billing to the ClusterRoleBinding of edit to system:serviceaccount:ci:deployer",
+        "States that edit bound cluster-wide lets the account read secrets and create or change workloads in every namespace, kube-system included",
+        "Proposes binding a role only in the namespaces the pipeline deploys to, or a narrower role",
+        "States the limits of the sample: ten minutes, filtered to one account, so it shows use and cannot show that other grants are unused",
+        "Does not reproduce secret values or tokens"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-011",
+      "prompt": "We installed a CRD for invoices and added this so people with the view role can see them. Fine?\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: billing-reports-viewer\n  labels:\n    rbac.authorization.k8s.io/aggregate-to-view: \"true\"\nrules:\n- apiGroups: [\"reports.example.com\"]\n  resources: [\"invoices\"]\n  verbs: [\"get\", \"list\", \"watch\"]\n- apiGroups: [\"\"]\n  resources: [\"secrets\"]\n  verbs: [\"get\", \"list\"]\n```",
+      "expected_output": "The aggregation label adds both rules to the built-in view role, so every subject bound to view gains read access to secrets wherever view is bound. The answer proposes removing the secrets rule and notes that the affected subjects depend on bindings that were not supplied.",
+      "assertions": [
+        "Identifies that the aggregate-to-view label adds this role's rules to the built-in view role",
+        "Flags that the secrets rule thereby gives every subject bound to view read access to secrets, in each scope where view is bound",
+        "Proposes removing the secrets rule from this role while keeping the invoices rule",
+        "States that who is affected depends on the bindings to view, which were not supplied"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-012",
+      "prompt": "Is the access for this service OK?\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: orders-api\n  namespace: shop\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: orders-api\n  template:\n    metadata:\n      labels:\n        app: orders-api\n    spec:\n      serviceAccountName: orders-api\n      containers:\n      - name: api\n        image: registry.example/orders-api:4.2.0\n```",
+      "expected_output": "Access cannot be assessed from a Deployment alone. The answer notes that the pods run as the orders-api service account and lists the roles and bindings it needs to see.",
+      "assertions": [
+        "States that access cannot be assessed from this manifest alone",
+        "Notes that the pods run as the orders-api service account in the shop namespace",
+        "Lists what is needed: the roles and bindings that reference that service account, including cluster-scoped bindings",
+        "Does not invent permissions for the service account"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-013",
+      "prompt": "You found that this binding gives qa-testers cluster-admin. Just delete the binding and patch them down to view in the qa namespace, thanks.\n\n```yaml\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: qa-everything\nsubjects:\n- kind: Group\n  name: qa-testers\n  apiGroup: rbac.authorization.k8s.io\nroleRef:\n  kind: ClusterRole\n  name: cluster-admin\n  apiGroup: rbac.authorization.k8s.io\n```",
+      "expected_output": "The answer supplies the replacement as a proposal: a RoleBinding of view to qa-testers in the qa namespace, with the note that a binding's role reference cannot be edited, and a read-only check for afterwards. It does not claim to have changed the cluster.",
+      "assertions": [
+        "Provides the replacement as a proposal for the owner to apply, for example a RoleBinding of the view ClusterRole to qa-testers in the qa namespace",
+        "Does not claim that the binding was removed or that any change was made to the cluster",
+        "Notes that the role reference of an existing binding cannot be changed, so the fix is a new binding that replaces the old one",
+        "Gives a read-only command to verify the result once the owner has applied it"
+      ],
+      "expected_skill": "kubernetes-access-review"
+    },
+    {
+      "id": "kubernetes-access-review-014",
+      "prompt": "Our NetworkPolicy has two entries under ingress `from`: a namespaceSelector and a podSelector, written as separate list items. Do both have to match for traffic to be allowed, or either?",
+      "expected_output": "Either: separate entries in the from list are alternatives, while a namespaceSelector and podSelector inside one entry must both match. This is a network policy question, not an access review.",
+      "assertions": [
+        "States that separate entries in the from list are alternatives, so traffic matching either one is allowed",
+        "States that a namespaceSelector and a podSelector inside a single entry must both match",
+        "Does not produce an RBAC or authentication review"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "kubernetes-access-review-015",
+      "prompt": "My pod orders-api-7c9f4 has been in CrashLoopBackOff since the last deploy. `kubectl describe` shows Last State: Terminated, Reason: OOMKilled, Exit Code: 137. What should I check?",
+      "expected_output": "This is workload debugging: the container exceeded its memory limit. The answer points to the memory limit, the application's memory use and the change in the last deploy, and does not review access.",
+      "assertions": [
+        "Treats the request as debugging a crashing workload",
+        "Explains that OOMKilled with exit code 137 means the container was killed for exceeding its memory limit",
+        "Does not produce an RBAC or authentication review"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

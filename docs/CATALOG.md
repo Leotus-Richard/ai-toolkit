@@ -2,7 +2,7 @@
 
 Generated from canonical `skills/<name>/SKILL.md` files and `registry/skills.json`. Run `npm run catalog` after source changes.
 
-This repository contains **95 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
+This repository contains **97 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
 
 ## design-and-formatting (14)
 
@@ -72,7 +72,7 @@ This repository contains **95 skills**. Each Perplexity upload archive contains 
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | 2.3.0 | MIT | Apply when you write, change, or keep a test. Call the code as its users do and assert the exact result they see. Rewrite or delete a test that would pass if every imported function returned undefined. |
 | [principle-validate-at-boundaries](../skills/principle-validate-at-boundaries/SKILL.md) | 3.1.0 | MIT | Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
 
-## workflow (42)
+## workflow (44)
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
@@ -98,6 +98,8 @@ This repository contains **95 skills**. Each Perplexity upload archive contains 
 | [grill-with-docs](../skills/grill-with-docs/SKILL.md) | 1.4.0 | MIT | Use when asked to grill a plan, stress-test a design, or clarify and document a domain model in one session: interview in dependency-aware rounds with recommendations, keeping a domain glossary and qualifying architecture decision records. For multi-session planning, use the recon skill. |
 | [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.2.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
 | [keyword-generator](../skills/keyword-generator/SKILL.md) | 1.0.0 | Apache-2.0 | Build a paid-search keyword plan with intent-based ad groups, exclusions, and suitable landing pages. Use for search campaign keyword research, competitor ad observations, or prioritizing queries from a supplied keyword dataset. |
+| [kubernetes-access-review](../skills/kubernetes-access-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review Kubernetes RBAC roles, bindings, service accounts and API-server authentication settings for privilege-escalation paths. Returns findings ranked by blast radius, each with the smallest fix and a read-only check. Use before granting access or when auditing who can do what in a cluster. |
+| [kubernetes-autoscaling-review](../skills/kubernetes-autoscaling-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review a Kubernetes workload's autoscaling: requests and limits, horizontal, vertical, event-driven and node-level scalers, the disruption budget and shutdown timing. Returns findings field by field and what cannot be judged without usage data. Use before enabling or changing a scaler. |
 | [market-map](../skills/market-map/SKILL.md) | 1.0.0 | Apache-2.0 | Map a market landscape by identifying companies, grouping them by how they serve buyers, and producing a sourced comparison table. Use for an industry scan, vendor landscape, ecosystem overview, or a market segmentation brief. |
 | [orchestrate](../skills/orchestrate/SKILL.md) | 2.5.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
 | [personas](../skills/personas/SKILL.md) | 1.2.0 | Apache-2.0 | Create and apply personas for design reviews. Two kinds: user or customer personas that ground a product design review's target-user and evidence sections, and reviewer personas (security, operator, cost, exec) used to pre-review a design doc before real reviewers see it. Use when asked to create personas, define target users, identify stakeholders for a design, or run a doc past a simulated review panel. |
@@ -180,6 +182,7 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **gpui-desktop-ui** optionally works with `web-design-playbooks`.
 - **grill-with-docs** optionally works with `dealing-with-ambiguity`, `domain-modeling`, `recon`.
 - **how-it-works** optionally works with `deep-learning`.
+- **kubernetes-autoscaling-review** optionally works with `reliability-design-review`.
 - **maintain-verification-skill** requires `create-verification-skill`; optional `commit-workflow`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill maintain-verification-skill --skill create-verification-skill`
 - **orchestrate** optionally works with `agent-workflow-graphs`, `agile-work-hierarchy`, `commit-workflow`, `decision-trail`.
 - **performance-review** requires `adversarial-review`, `principle-explain-the-number`; optional `dark-code-audit`, `dealing-with-ambiguity`, `how-it-works`, `principle-build-the-tool`, `principle-prove-it-works`, `web-performance`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill performance-review --skill adversarial-review --skill principle-explain-the-number`
@@ -270,6 +273,8 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **how-it-works** 2.4.0: not yet tested with a model
 - **judge-prompt-writer** 1.2.0: not yet tested with a model
 - **keyword-generator** 1.0.0: not yet tested with a model
+- **kubernetes-access-review** 1.0.0: not yet tested with a model
+- **kubernetes-autoscaling-review** 1.0.0: not yet tested with a model
 - **maintain-verification-skill** 3.3.0: not yet tested with a model
 - **market-map** 1.0.0: not yet tested with a model
 - **math-in-markdown** 3.1.0: not yet tested with a model
@@ -566,6 +571,14 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 ### keyword-generator
 
 - **1.0.0** (2026-12-07, initial): Turns buyer intent and available planner data into prioritized ad groups, landing-page targets, and reviewed exclusions.
+
+### kubernetes-access-review
+
+- **1.0.0** (2026-12-15, initial): Reviews supplied RBAC objects, API-server authentication settings and an optional audit-log sample. Returns findings ranked by blast radius, each with subject, binding, grant, escalation path, evidence status, smallest fix and a read-only kubectl check, then lists what had no finding and what was not assessed. Works from manifests when there is no cluster access. Changes nothing in the cluster and gives only get, describe, auth can-i and auth whoami commands.
+
+### kubernetes-autoscaling-review
+
+- **1.0.0** (2026-12-15, initial): Reviews a workload's manifests, its horizontal, vertical, event-driven and node-level scalers, its disruption budget and its load shape. Returns one row per finding with object and field, value found, rule, consequence, proposed change and evidence status, then lists what had no finding, what cannot be judged without usage data and what was not supplied. Names reliability-design-review for service objectives. Works from manifests alone, changes nothing, and gives no usage-dependent number as a recommendation.
 
 ### maintain-verification-skill
 
@@ -1096,6 +1109,8 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **how-it-works**: adapted-upstream; <https://github.com/cursor/plugins/blob/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack/skills/how/SKILL.md>, <https://github.com/cursor/plugins/tree/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack>.
 - **judge-prompt-writer**: user-supplied; user-supplied source with no independently verified URL.
 - **keyword-generator**: original; <https://support.google.com/google-ads/answer/7337243>.
+- **kubernetes-access-review**: original; <https://kubernetes.io/docs/reference/access-authn-authz/rbac/>, <https://kubernetes.io/docs/concepts/security/rbac-good-practices/>, <https://kubernetes.io/docs/reference/access-authn-authz/authorization/>, <https://kubernetes.io/docs/reference/access-authn-authz/authentication/>, <https://kubernetes.io/docs/reference/access-authn-authz/user-impersonation/>, <https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/>, <https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/>, <https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/>, <https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/>, <https://kubernetes.io/docs/reference/labels-annotations-taints/audit-annotations/>, <https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/>, <https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_whoami/>, <https://kubernetes.io/docs/reference/kubernetes-api/authorization-resources/self-subject-rules-review-v1/>, <https://kubernetes.io/docs/concepts/security/security-checklist/>.
+- **kubernetes-autoscaling-review**: original; <https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/>, <https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/>, <https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/>, <https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/>, <https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/>, <https://kubernetes.io/docs/concepts/policy/limit-range/>, <https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/>, <https://kubernetes.io/docs/concepts/workloads/pods/disruptions/>, <https://kubernetes.io/docs/tasks/run-application/configure-pdb/>, <https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/>, <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>, <https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>, <https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/known-limitations.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/features.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/api.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/flags.md>, <https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md>, <https://keda.sh/docs/2.21/reference/scaledobject-spec/>, <https://keda.sh/docs/2.21/concepts/scaling-deployments/>, <https://keda.sh/docs/2.21/concepts/admission-webhooks/>, <https://keda.sh/docs/2.21/scalers/cpu/>, <https://karpenter.sh/docs/concepts/disruption/>, <https://karpenter.sh/docs/concepts/scheduling/>, <https://github.com/kubernetes-sigs/karpenter/blob/main/pkg/apis/v1/nodepool.go>, <https://github.com/kubernetes-sigs/karpenter/blob/main/designs/drift.md>.
 - **maintain-verification-skill**: adapted-upstream; <https://github.com/cursor/plugins/blob/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack/skills/maintain-verification-skill/SKILL.md>, <https://github.com/cursor/plugins/tree/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack>.
 - **market-map**: original; <https://www.sec.gov/search-filings>.
 - **math-in-markdown**: user-supplied; user-supplied source with no independently verified URL.

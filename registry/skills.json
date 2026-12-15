@@ -1535,6 +1535,89 @@
       ]
     },
     {
+      "name": "kubernetes-access-review",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "provenance": {
+        "kind": "original",
+        "urls": [
+          "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+          "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/authorization/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/authentication/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/user-impersonation/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+          "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+          "https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/",
+          "https://kubernetes.io/docs/reference/labels-annotations-taints/audit-annotations/",
+          "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/",
+          "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_whoami/",
+          "https://kubernetes.io/docs/reference/kubernetes-api/authorization-resources/self-subject-rules-review-v1/",
+          "https://kubernetes.io/docs/concepts/security/security-checklist/"
+        ],
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. Every statement about Kubernetes API behaviour was checked on 15 December 2026 against the kubernetes.io pages listed, which then described v1.37; version-dependent statements say so. Not run against a model, and no command was executed against a cluster."
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15",
+          "bump": "initial",
+          "expectedBehavior": "Reviews supplied RBAC objects, API-server authentication settings and an optional audit-log sample. Returns findings ranked by blast radius, each with subject, binding, grant, escalation path, evidence status, smallest fix and a read-only kubectl check, then lists what had no finding and what was not assessed. Works from manifests when there is no cluster access. Changes nothing in the cluster and gives only get, describe, auth can-i and auth whoami commands."
+        }
+      ],
+      "evaluations": []
+    },
+    {
+      "name": "kubernetes-autoscaling-review",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "related": [
+        "reliability-design-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "urls": [
+          "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+          "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/",
+          "https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/",
+          "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/",
+          "https://kubernetes.io/docs/concepts/policy/limit-range/",
+          "https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+          "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+          "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/known-limitations.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/features.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/api.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/flags.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md",
+          "https://keda.sh/docs/2.21/reference/scaledobject-spec/",
+          "https://keda.sh/docs/2.21/concepts/scaling-deployments/",
+          "https://keda.sh/docs/2.21/concepts/admission-webhooks/",
+          "https://keda.sh/docs/2.21/scalers/cpu/",
+          "https://karpenter.sh/docs/concepts/disruption/",
+          "https://karpenter.sh/docs/concepts/scheduling/",
+          "https://github.com/kubernetes-sigs/karpenter/blob/main/pkg/apis/v1/nodepool.go",
+          "https://github.com/kubernetes-sigs/karpenter/blob/main/designs/drift.md"
+        ],
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Every statement about Kubernetes, the Vertical Pod Autoscaler, Cluster Autoscaler, KEDA and Karpenter was checked on 15 December 2026 against each project's own documentation (Kubernetes v1.37, KEDA v2.21, Karpenter v1.15); version-dependent statements say so. Not run against a model, and no manifest was applied to a cluster."
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15",
+          "bump": "initial",
+          "expectedBehavior": "Reviews a workload's manifests, its horizontal, vertical, event-driven and node-level scalers, its disruption budget and its load shape. Returns one row per finding with object and field, value found, rule, consequence, proposed change and evidence status, then lists what had no finding, what cannot be judged without usage data and what was not supplied. Names reliability-design-review for service objectives. Works from manifests alone, changes nothing, and gives no usage-dependent number as a recommendation."
+        }
+      ],
+      "evaluations": []
+    },
+    {
       "name": "maintain-verification-skill",
       "category": "engineering-practice",
       "license": "MIT",
