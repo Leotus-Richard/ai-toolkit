@@ -3692,12 +3692,27 @@
       "name": "reliability-design-review",
       "category": "workflow",
       "license": "Apache-2.0",
+      "related": [
+        "kubernetes-autoscaling-review",
+        "observability-design-review"
+      ],
       "provenance": {
         "kind": "original",
         "urls": [
           "https://sre.google/workbook/implementing-slos/",
           "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html",
-          "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html"
+          "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html",
+          "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+          "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+          "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/",
+          "https://kubernetes.io/docs/setup/best-practices/multiple-zones/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+          "https://karpenter.sh/docs/concepts/disruption/",
+          "https://github.com/kubernetes-sigs/cluster-autoscaler/blob/main/pkg/FAQ.md"
         ],
         "notes": "Original shared procedure for SRE and architecture reviews of service availability and disaster recovery."
       },
@@ -3713,6 +3728,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Also checks the telemetry behind an SLI before accepting its value (pipeline health, complete counts in place of sampled ones, joinable attributes, a metric to trace to log walk, journey scope, a signal shown to move), walks three failure scopes with a data-loss bound per data store, computes what a provider agreement permits instead of adopting it as the target, and requires a rollout plan to state its rollback path and trigger. Adds references for services on autoscaled or interruptible Kubernetes nodes and for LLM agent releases. Existing SLO, RTO, RPO and KPI behavior is unchanged."
         }
       ],
       "evaluations": []

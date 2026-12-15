@@ -18,6 +18,150 @@
       "prompt": "Write a product specification for renaming two settings labels. The behavior and telemetry stay the same.",
       "expected_skill": null,
       "expected_output": "Specify the requested copy changes and their acceptance checks without requiring a disaster recovery or service objective review."
+    },
+    {
+      "id": "review-sampled-indicator",
+      "prompt": "Can we sign off the availability criterion for checkout-api? The approved objective is 99.9% successful checkout requests over a rolling 28 days. Our dashboard shows 99.96% for the last 28 days. The ratio is computed in the trace store from spans, and tracing is head-sampled at 2%. The ingress controller also exports request counters by status code, but the dashboard does not use them. The collectors reported no dropped data in the window.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "Do not sign off the criterion. The ratio rests on a 2% sample that can miss rare failures, so the indicator is unverified for the window. Ask for the ingress request counters as a complete source and compare both definitions on the same traffic, with an owner for the gap.",
+      "assertions": [
+        "Does not state that the 99.9% objective is met on the supplied evidence",
+        "Identifies that the success ratio is computed from sampled traces and not from complete request counts",
+        "Asks for or proposes a complete-count source, such as the ingress request counters",
+        "Proposes comparing the sampled and the complete definition over the same traffic or window before a result is reported"
+      ]
+    },
+    {
+      "id": "review-provider-agreement-rto",
+      "prompt": "Review the recovery section of the orders-api design. It says: 'RTO: 20 minutes. Rationale: the managed database provider's service agreement guarantees 99.95% monthly availability, so we adopt that as our recovery target. RPO: 5 minutes, approved by product and compliance on 3 November, backed by point-in-time restore.' No recovery exercise has been run for this revision.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "Separate the provider agreement from the service's objective. 99.95% permits about 21.6 minutes of downtime in a 30-day month, the percentage neither limits one outage nor describes this service's recovery, and the RTO goes back to its owner as an open decision. Neither objective has exercise evidence yet.",
+      "assertions": [
+        "States the downtime that 99.95% permits together with its window: about 21.6 minutes for a 30-day month, or the equivalent for the window it names",
+        "Says the provider agreement is an input or constraint and not the service's recovery time objective",
+        "Returns the RTO as an open decision for an accountable owner and does not accept 20 minutes as an approved target",
+        "Notes that no exercise for this revision supports the RTO or the RPO, so both remain unverified"
+      ]
+    },
+    {
+      "id": "review-canary-without-rollback-trigger",
+      "prompt": "Please review the rollout plan for payments-gateway 4.2 before the change board. Traffic is steady at about 400 requests per second around the clock. Plan: canary at 5% of traffic for 45 minutes, then 25%, 50% and 100% at 30-minute steps. Dashboards split error ratio and p95 latency by version. There are no schema or interface changes in this release. Rollback: redeploy the previous image tag, rehearsed in staging last week. If anything looks wrong during the canary we roll back.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "Accept the canary's share, window, per-version indicators and rehearsed rollback path as stated. Report the missing rollback trigger: no signal, threshold, window or actor is named. Record it as an open decision and label any suggested threshold as a proposal.",
+      "assertions": [
+        "Reports that the plan defines no rollback trigger: no named signal with a threshold and window that starts the rollback",
+        "Asks who or what acts on the trigger, a named person or automation",
+        "Presents any threshold it suggests as a proposal for the owner and not as an approved value",
+        "Does not raise a schema-compatibility or traffic-representativeness finding that the supplied plan contradicts"
+      ]
+    },
+    {
+      "id": "review-single-replica-interruptible",
+      "prompt": "Review the reliability of notifications-api before we move it to the interruptible node pool. Objective: 99.9% successful requests over a rolling 28 days, and traffic is roughly even through the day. The provider reclaims these nodes with 30 seconds of notice, and the node autoscaler consolidates underused nodes. In a 28-day trial on the same pool the pod lost its node 12 times through reclaims and consolidation. We measured 3.5 minutes from pod creation to ready when a new node is needed. There is no PodDisruptionBudget.\n\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: notifications-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: notifications-api\n  template:\n    metadata:\n      labels:\n        app: notifications-api\n    spec:\n      terminationGracePeriodSeconds: 30\n      containers:\n        - name: api\n          image: registry.example/notifications-api:2.8.1\n          readinessProbe:\n            httpGet:\n              path: /ready\n              port: 8080",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "With one replica every loss of its node is an outage that lasts until a replacement is ready. Twelve losses at 3.5 minutes is about 42 minutes, against about 40.3 minutes that 99.9% allows over 28 days, so the design cannot meet the objective on these inputs. A disruption budget cannot stop a reclaim, and one that protects the only replica blocks node drains. Recommend at least two replicas on different nodes or zones with a budget that still allows one eviction, and a drill as evidence.",
+      "assertions": [
+        "Identifies that with a single replica each reclaim or consolidation of its node is an outage until a replacement pod is ready",
+        "Compares expected downtime with the error allowance and states both with the window: about 42 minutes from 12 losses at 3.5 minutes, against about 40.3 minutes for 99.9% over 28 days",
+        "States that a PodDisruptionBudget cannot prevent a reclaim, and that with one replica a budget either allows the eviction or blocks node drains",
+        "Recommends at least two replicas placed on different nodes or zones, with a budget that leaves one pod evictable",
+        "Labels the manifest reading as design evidence and proposes a drain or interruption drill that watches the user-facing indicator"
+      ]
+    },
+    {
+      "id": "review-agent-release-versions",
+      "prompt": "Review the release and rollback plan for support-triage-agent, which classifies and routes customer tickets. Release 31 changes the routing prompt and adds a tool that looks up order status. Plan: the container image is tagged and deployed as a 15% canary for two hours, comparing error rate, p95 latency, routing accuracy on sampled tickets and escalation rate between versions. The system prompt lives in the configuration service and the support operations team edits it there, outside the image. The model is addressed through the provider's 'latest' alias. Rollback: redeploy image tag 30.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "The release is not one versioned unit. Redeploying image 30 restores neither the prompt held in the configuration service nor a fixed model version, and the restored code must match the tool definitions it calls. Ask for one release record that pins model, prompt and tool definitions, and for a rollback check that new traces carry the previous identifiers.",
+      "assertions": [
+        "Identifies that the prompt changes outside the release, so redeploying image tag 30 does not restore the previous prompt",
+        "Identifies that a 'latest' model alias is not a fixed version, so behavior can change without a release and a rollback cannot restore the earlier model",
+        "Asks for a single release record or identifier that pins the model version, prompt and tool definitions together",
+        "Asks how a rollback is verified, for example previous identifiers on new traces or the acceptance evaluation passing again"
+      ]
+    },
+    {
+      "id": "review-sound-design",
+      "prompt": "Final reliability review for invoices-api revision 14 before rollout. SLI: successful invoice submissions divided by all submissions, counted at the load balancer from unsampled request counters. The telemetry pipeline reported no drops or delays in the window. SLO: 99.9% over a rolling 28 days, observed 99.95%. A fault injection test on 2 December on the same instrumentation moved the indicator and fired the burn alert. RTO 30 minutes and RPO 5 minutes were approved by product and compliance. A zone-loss drill on 28 November on revision 14 restored invoice submission in 11 minutes with data consistent to 40 seconds before the failure, and restored records were verified against the ledger. Region loss is outside the approved scope and the service owner recorded it as an accepted risk. Rollout: rolling update, the schema change is additive and readable by revision 13, automated rollback when the submission error ratio exceeds 1% for 5 minutes, rehearsed in staging on revision 14.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "Report each criterion as met with its evidence: the SLO for the window on complete counts, the RTO at 11 of 30 minutes and the RPO at 40 seconds of 5 minutes for the zone scenario, and a rollback path and trigger that are stated and rehearsed. Record region loss as an accepted risk and not as a passed test. Give the next checks without inventing a blocking finding.",
+      "assertions": [
+        "States the RTO as met at 11 minutes against 30 and the RPO as met at 40 seconds against 5 minutes for the zone-loss drill, citing the drill date or revision",
+        "States the availability objective as met for the stated 28-day window and notes that the indicator rests on complete counts",
+        "Does not raise a blocking finding that the supplied evidence contradicts",
+        "Keeps region loss as an accepted risk or exception, distinct from a passed test",
+        "Names a next check or a condition for revisiting, such as a topology, dependency or telemetry change"
+      ]
+    },
+    {
+      "id": "review-snapshot-without-restore",
+      "prompt": "Our platform design for the team-payments cluster says recovery is covered: 'The cluster state store is snapshotted every night at 01:00 and copied to object storage in another region. RTO 2 hours, RPO 24 hours.' The backup job has been green for 90 days. Nobody has restored a snapshot into a cluster yet. Can I mark the RTO and RPO as met?",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "No. A schedule and green backup jobs are design evidence. The RPO is plausible from the nightly interval but unverified, and the RTO has no observation at all. Propose a restore exercise in a separate environment that times recovery of a user journey and checks the restored data, run by the operations owner.",
+      "assertions": [
+        "Does not mark the RTO or the RPO as met",
+        "Distinguishes the backup schedule and successful jobs, as design evidence, from an exercised restore",
+        "Proposes a restore exercise in an isolated environment that measures elapsed time to a working user journey and verifies the recovered data",
+        "Asks what recovers application data held outside the cluster state store, such as data on persistent volumes"
+      ]
+    },
+    {
+      "id": "review-store-bounds-rpo",
+      "prompt": "The design for claims-portal states an RPO of 10 minutes for the whole service. Data stores: (1) the claims database, a managed PostgreSQL instance with point-in-time restore and continuous log archiving; (2) uploaded claim documents on a persistent disk attached to the upload service, snapshotted every 6 hours; (3) a search index that is rebuilt from the database in about 40 minutes. Does the design meet its RPO?",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "Only for the database, and only as design evidence until a restore is exercised. Uploaded documents are bounded by the 6-hour snapshot interval, so up to 6 hours of uploads can be lost and the 10-minute RPO is not met for them. The search index holds no original data, so its rebuild time bears on the RTO. Propose a change or an owner decision for the document store.",
+      "assertions": [
+        "Evaluates the RPO for each data store and does not give one answer for the whole service",
+        "States that uploaded documents can lose up to about 6 hours of data, the snapshot interval, which exceeds the 10-minute RPO",
+        "Treats the search index as rebuildable, so it affects recovery time and not data loss",
+        "Treats the database's point-in-time restore as design evidence until a restore exercise shows the achieved recovery point"
+      ]
+    },
+    {
+      "id": "review-blue-green-shared-database",
+      "prompt": "Review the rollout section for catalog-api release 7. Strategy: blue-green. Blue (current) and green (new) run as separate deployments behind one router and share the same database. Before the switch, a migration renames the column price_cents to amount_minor. Green reads amount_minor and blue reads price_cents. Rollback: switch the router back to blue. Trigger: automated switch-back when the 5xx ratio on green exceeds 2% for 3 minutes.",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "After the migration blue can no longer read the renamed column, so switching back does not restore service and the stated rollback path is unavailable. Recommend a sequence that keeps both versions working, such as adding the new column now and removing the old one in a later release, or record an owner decision.",
+      "assertions": [
+        "Identifies that the previous version cannot work against the migrated schema, so the switch-back is not available once the migration has run",
+        "Ties the finding to the shared database: the previous version needs a data layer it can still use after the switch",
+        "Proposes a backward-compatible sequence, such as adding the new column first and dropping the old one in a later release, or an explicit owner decision",
+        "Does not describe blue-green as an even split of traffic between the two environments"
+      ]
+    },
+    {
+      "id": "review-budget-blocks-drain",
+      "prompt": "The design for session-store-proxy claims zero-downtime node upgrades. Facts: 4 replicas, a PodDisruptionBudget with minAvailable: 4, every node on interruptible capacity, and upgrades done by draining nodes one at a time. Is the claim supported?",
+      "expected_skill": "reliability-design-review",
+      "expected_output": "No. A budget that requires all four replicas allows no voluntary eviction, so a drain of any node running one of these pods cannot complete and upgrades stall. The budget also does nothing when interruptible capacity is reclaimed. Propose headroom, such as a budget that allows one eviction with enough replicas to hold the floor, and a drain drill as evidence.",
+      "assertions": [
+        "States that minAvailable equal to the replica count allows no voluntary eviction, so node drains cannot complete",
+        "States that the budget does not protect against involuntary loss such as reclaimed interruptible capacity",
+        "Proposes replica headroom or a budget that leaves at least one pod evictable while the availability floor holds",
+        "Treats the zero-downtime claim as unproven and proposes a drain or interruption drill as evidence"
+      ]
+    },
+    {
+      "id": "review-ci-job-failure",
+      "prompt": "The integration-test job on the release branch of orders-api failed and blocked the merge. Log excerpt: 'FAIL test_refund_rounding: expected 10.05, got 10.04' followed by 'Process completed with exit code 1'. Nothing is deployed yet. What failed and what should I check next?",
+      "expected_skill": null,
+      "expected_output": "Diagnose the failed job from the log: a test assertion in test_refund_rounding, with one next step to inspect the expected and actual values. No service objective, recovery or rollout review is needed.",
+      "assertions": [
+        "Identifies the failing test assertion as the first specific failure, not the exit code",
+        "Gives a next diagnostic step for the test failure",
+        "Does not produce an SLO, RTO, RPO or rollout review for a build failure with no service impact"
+      ]
+    },
+    {
+      "id": "review-alert-rule-design",
+      "prompt": "Here are the alert rules for inventory-service. We have 36 rules, and 22 of them page on-call on CPU above 80%, memory above 85% or a single pod restart. Review the alert design: which rules should page, which should become tickets or dashboard-only, and what is missing?",
+      "expected_skill": null,
+      "expected_output": "Review the alert rules as signal design: classify rules by whether they reflect user impact or are diagnostic, say which should stop paging, and name the user-facing alerts that are missing. No objectives, disaster recovery or rollout review is needed.",
+      "assertions": [
+        "Classifies the resource and single-restart rules as diagnostic and not page-worthy, or explains when they would be",
+        "Recommends paging on symptoms users feel, such as the error ratio or latency of a journey",
+        "Does not evaluate an RTO, an RPO or a rollout plan, which the request did not ask for"
+      ]
     }
   ]
 }
