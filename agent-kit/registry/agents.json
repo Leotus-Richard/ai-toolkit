@@ -27,6 +27,12 @@
           "date": "2026-12-14",
           "bump": "minor",
           "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The root cause and verification skills now include the human responsibility boundary."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-12-15",
+          "bump": "major",
+          "expectedBehavior": "Major: an installed agent now has fewer tools. Same workflow and output. Limits are typed fields: tools read, search, edit and execute; autonomy act; network none, so a step that needs the network is left to the person; three MUST NOT rules that each name what to do instead; and the shared 'Left to a person' rules. The Claude Code and GitHub Copilot files list only those tools, so after a reinstall web, connector and delegation tools are withheld there. The install command prints the limits a host does not enforce. Not run against a model."
         }
       ],
       "evaluations": []
@@ -51,6 +57,12 @@
           "date": "2026-12-14",
           "bump": "patch",
           "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The performance workflow and imported skill content stay the same."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-12-15",
+          "bump": "major",
+          "expectedBehavior": "Major: an installed agent now has fewer tools. Same review workflow and report. Limits are typed fields: tools read, search and execute; autonomy inspect; network none; three MUST NOT rules that each name what to do instead; one MAY rule for authorized read-only profiling. The Claude Code and GitHub Copilot files list only those tools, so after a reinstall file-editing, web, connector and delegation tools are withheld there, and the Cursor file sets readonly. The install command prints the limits a host does not enforce. Not run against a model."
         }
       ],
       "evaluations": []
@@ -75,6 +87,12 @@
           "date": "2026-12-14",
           "bump": "patch",
           "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The performance workflow and imported skill content stay the same."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-12-15",
+          "bump": "major",
+          "expectedBehavior": "Major: an installed agent now has fewer tools. It re-derives each fact it acts on from its source, not from the review's report, and a result recorded as fixed and verified cites the check run on the final commit. Limits are typed fields: tools read, search, edit and execute; autonomy act; network none; four MUST NOT rules, each with an alternative. The Claude Code and GitHub Copilot files list only those tools, so after a reinstall web, connector and delegation tools are withheld there. The install command prints unenforced limits. Not run against a model."
         }
       ],
       "evaluations": []

@@ -3,8 +3,13 @@
 // from `name`, not the filename. An agent inherits its parent's skills and has no
 // field to attach or preload particular ones, so the instructions name them.
 // Codex starts a custom agent when the prompt names it; there is no CLI flag.
+//
+// No limit is written as a host setting. An agent inherits the parent session's sandbox
+// and approval settings, a custom agent file cannot replace them, and the documentation
+// says instructions do not create a separate read-only sandbox. Every limit is
+// instruction text, and the person sets the sandbox on the session.
 import { markerLine } from '../scripts/writer.mjs';
-import { skillsNote } from './shared.mjs';
+import { boundariesNote, skillsNote } from './shared.mjs';
 
 // A TOML multi-line basic string. JSON escapes are valid TOML escapes; newlines and
 // tabs stay literal so the instructions remain readable in the file.
@@ -23,15 +28,16 @@ export default {
   label: 'OpenAI Codex',
   skillsAgents: ['codex'],
   docs: [
-    { url: 'https://learn.chatgpt.com/docs/agent-configuration/subagents', checked: '2026-11-24' },
+    { url: 'https://learn.chatgpt.com/docs/agent-configuration/subagents', checked: '2026-12-15' },
     { url: 'https://learn.chatgpt.com/docs/build-skills', checked: '2026-11-24' },
   ],
   use: 'Name the agent in your prompt, for example "have <name> look at this". Codex has no flag that selects an agent.',
+  enforces: () => [],
   render(agent) {
     const content = [
       `name = ${JSON.stringify(agent.name)}`,
       `description = ${JSON.stringify(agent.description)}`,
-      `developer_instructions = ${multiline(`${agent.body}${skillsNote(agent)}`)}`,
+      `developer_instructions = ${multiline(`${agent.body}${boundariesNote(agent)}${skillsNote(agent)}`)}`,
       '',
       markerLine(agent, 'hash'),
       '',
