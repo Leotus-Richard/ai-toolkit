@@ -52,7 +52,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-converge-on-the-target](../skills/principle-converge-on-the-target/SKILL.md) | 3.1.0 | MIT | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
 | [principle-encode-lessons-in-structure](../skills/principle-encode-lessons-in-structure/SKILL.md) | 2.3.0 | MIT | Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
 | [principle-exhaust-the-design-space](../skills/principle-exhaust-the-design-space/SKILL.md) | 2.4.0 | MIT | Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing. |
-| [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) | 2.3.0 | MIT | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think. |
+| [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) | 2.4.0 | MIT | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think. |
 | [principle-fix-root-causes](../skills/principle-fix-root-causes/SKILL.md) | 2.3.0 | MIT | Apply when debugging. Trace each symptom to its root cause and fix it there; reproduce first, ask why until you reach it, resist nil-check guards that silence crashes. |
 | [principle-get-data-structures-right](../skills/principle-get-data-structures-right/SKILL.md) | 3.1.0 | MIT | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
 | [principle-guard-the-context-window](../skills/principle-guard-the-context-window/SKILL.md) | 2.4.0 | MIT | Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
@@ -92,11 +92,11 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | 2.3.0 | MIT | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. To stress-test a plan through an interview, use grill-with-docs. |
 | [email-templates](../skills/email-templates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates for high-stakes work emails: delivering bad news early, proactive status pings, making an ask, escalations, and meeting follow-ups. Use when drafting, structuring, or rewriting a work email or message to a manager, stakeholder, or partner team. Drafts in the user's voice via the voice-profile skill. |
 | [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | 1.2.0 | Apache-2.0 | Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices. |
-| [evaluate-skill](../skills/evaluate-skill/SKILL.md) | 1.1.0 | Apache-2.0 | Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs. |
+| [evaluate-skill](../skills/evaluate-skill/SKILL.md) | 1.2.0 | Apache-2.0 | Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs. |
 | [event-prep](../skills/event-prep/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a webinar, meetup, or customer event with an event brief, registration page or RSVP specification, and invitation and reminder drafts. Use for event launch prep and optionally carry out expressly requested calendar or page publishing actions when supported. |
 | [evidence-grounded-investigation](../skills/evidence-grounded-investigation/SKILL.md) | 1.1.0 | Apache-2.0 | Use to test draft claims against primary evidence across systems, reconcile conflicting sources and size new work against verified prior art. |
 | [grill-with-docs](../skills/grill-with-docs/SKILL.md) | 1.4.0 | MIT | Use when asked to grill a plan, stress-test a design, or clarify and document a domain model in one session: interview in dependency-aware rounds with recommendations, keeping a domain glossary and qualifying architecture decision records. For multi-session planning, use the recon skill. |
-| [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.1.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
+| [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.2.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
 | [keyword-generator](../skills/keyword-generator/SKILL.md) | 1.0.0 | Apache-2.0 | Build a paid-search keyword plan with intent-based ad groups, exclusions, and suitable landing pages. Use for search campaign keyword research, competitor ad observations, or prioritizing queries from a supplied keyword dataset. |
 | [market-map](../skills/market-map/SKILL.md) | 1.0.0 | Apache-2.0 | Map a market landscape by identifying companies, grouping them by how they serve buyers, and producing a sourced comparison table. Use for an industry scan, vendor landscape, ecosystem overview, or a market segmentation brief. |
 | [orchestrate](../skills/orchestrate/SKILL.md) | 2.4.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
@@ -258,14 +258,14 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **domain-modeling** 2.3.0: not yet tested with a model
 - **email-templates** 2.0.0: not yet tested with a model
 - **enterprise-agent-architecture** 1.2.0: not yet tested with a model
-- **evaluate-skill** 1.1.0: not yet tested with a model
+- **evaluate-skill** 1.2.0: not yet tested with a model
 - **event-prep** 1.0.0: not yet tested with a model
 - **evidence-grounded-investigation** 1.1.0: not yet tested with a model
 - **git-commit-discipline** 1.1.0: not yet tested with a model
 - **gpui-desktop-ui** 2.1.0: not yet tested with a model
 - **grill-with-docs** 1.4.0: not yet tested with a model
 - **how-it-works** 2.4.0: not yet tested with a model
-- **judge-prompt-writer** 1.1.0: not yet tested with a model
+- **judge-prompt-writer** 1.2.0: not yet tested with a model
 - **keyword-generator** 1.0.0: not yet tested with a model
 - **maintain-verification-skill** 3.3.0: not yet tested with a model
 - **market-map** 1.0.0: not yet tested with a model
@@ -280,7 +280,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **principle-converge-on-the-target** 3.1.0: not yet tested with a model
 - **principle-encode-lessons-in-structure** 2.3.0: not yet tested with a model
 - **principle-exhaust-the-design-space** 2.4.0: not yet tested with a model
-- **principle-explain-the-number** 2.3.0: not yet tested with a model
+- **principle-explain-the-number** 2.4.0: not yet tested with a model
 - **principle-fix-root-causes** 2.3.0: not yet tested with a model
 - **principle-get-data-structures-right** 3.1.0: not yet tested with a model
 - **principle-guard-the-context-window** 2.4.0: not yet tested with a model
@@ -504,6 +504,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### evaluate-skill
 
+- **1.2.0** (2026-12-15, minor): Adds an evidence floor that a run must meet before any verdict on a skill: a noise run with two identical arms, at least four attempts per case with the spread reported, counterbalanced arm order, one verdict per host model, nothing-delivered counted apart from wrong, infrastructure failures set aside and reported, cost per solved task, and a revision accepted only when its gain holds on revision and held-out cases. Below the floor it gives no verdict and states what the result can and cannot support. Static checks and the matched comparison are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs.
 
@@ -551,6 +552,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### judge-prompt-writer
 
+- **1.2.0** (2026-12-15, minor): The judge specification now grades the artifact and tool trace, not the candidate's own account, and calibration reports verdicts with and without the candidate's rationale shown. The insufficient-evidence verdict is a checkable statement. Embedding similarity is not a criterion for knowledge tasks. The specification records the judging model, counts an unparseable reply as no verdict and, for a guardrail, records the threshold, the fallback and the behavior on an unparseable verdict. Criteria, anchors, output fields and human calibration are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Produces a reusable judge prompt with score anchors, examples, an output contract and calibration status.
 
@@ -662,6 +664,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### principle-explain-the-number
 
+- **2.4.0** (2026-12-15, minor): Adds two Troubleshooting rows and two examples in the library's own sections. A number that belongs to the best of many candidates is measured again on inputs not used to choose the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and refits on training rows any step that saw evaluation rows. The upstream rules, trigger, description and bundled checklist are unchanged.
 - **2.3.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.2.0** (2026-12-04, minor): Adds a one-line Prerequisites section and a Troubleshooting table of the common ways the principle is misapplied, each with its correction taken from the principle's own rules. The rules, trigger and description are unchanged.
 - **2.1.0** (2026-12-04, minor): Adds an Instructions heading above the principle's existing rules and an Examples section with one worked example. The description now reads 'anything but the work you think' where it read 'something other than the work you think'. It triggers on the same requests, and the rules are unchanged.
@@ -1071,7 +1074,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **domain-modeling**: adapted-upstream; <https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/domain-modeling/SKILL.md>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336>.
 - **email-templates**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/email-templates/SKILL.md>.
 - **enterprise-agent-architecture**: user-supplied; user-supplied source with no independently verified URL.
-- **evaluate-skill**: original; <https://github.com/NVIDIA/SkillEvaluator>.
+- **evaluate-skill**: original; <https://github.com/NVIDIA/SkillEvaluator>, <https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-results.mdx>, <https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-run-options.mdx>.
 - **event-prep**: original; user-supplied source with no independently verified URL.
 - **evidence-grounded-investigation**: user-supplied; user-supplied source with no independently verified URL.
 - **git-commit-discipline**: user-supplied; user-supplied source with no independently verified URL.

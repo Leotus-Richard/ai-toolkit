@@ -25,3 +25,23 @@ The MIT license (Copyright (c) 2026 Lauren Tan) is bundled in `LICENSE.txt`.
 ## Changes in 2.3.0 (6 December 2026)
 
 Added the `## Left to a person` section that every skill in this library carries. It refuses a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and leaves a work item's size and impact for a person to set. Wiki documentation and comments in code stay allowed. Nothing else in the skill changed.
+
+## Changes in 2.4.0 (15 December 2026)
+
+Two cases were added to the sections that are this library's own. The upstream text is unchanged: the three rules under `## Instructions`, the paragraphs that follow them, the name, the description and the bundled `references/benchmark-checklist.md`.
+
+- `## Troubleshooting` gains two rows. A number that belongs to the best of many candidates is measured again on runs or inputs that played no part in choosing the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and a step that saw evaluation rows is fitted again on the training rows only before the score is reported.
+- `## Examples` gains one worked example for each row.
+
+Works that informed the change:
+
+- *Open-Ended Autonomous Model Research for Recommendation Systems* (<https://arxiv.org/abs/2612.16576>): the winner of a long search evaluated again under cross-validation, on splits other than the one the search selected on.
+- *Python Feature Engineering Cookbook* by Soledad Galli: the rule that a transformation's parameters are learned from the training rows only.
+
+These works come from the repository owner's reading library and are named as attribution. The added text is original wording for this repository. No sentence, table, figure or example from them is reproduced, none is bundled, and they are not presented as endorsing this skill.
+
+Limits of the evidence:
+
+- The skill was not run against a model, and it has no eval dataset.
+- The second row follows the rule the book states. Some of the book's own recipes run an imputation step or supervised feature selection on the full table before the split. Those recipes are not a model for this rule.
+- The examples are invented and no measurement stands behind their figures.

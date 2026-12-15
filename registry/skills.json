@@ -1181,7 +1181,9 @@
       "provenance": {
         "kind": "original",
         "urls": [
-          "https://github.com/NVIDIA/SkillEvaluator"
+          "https://github.com/NVIDIA/SkillEvaluator",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-results.mdx",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-run-options.mdx"
         ],
         "notes": "Original workflow for the default agent profiles."
       },
@@ -1197,6 +1199,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Adds an evidence floor that a run must meet before any verdict on a skill: a noise run with two identical arms, at least four attempts per case with the spread reported, counterbalanced arm order, one verdict per host model, nothing-delivered counted apart from wrong, infrastructure failures set aside and reported, cost per solved task, and a revision accepted only when its gain holds on revision and held-out cases. Below the floor it gives no verdict and states what the result can and cannot support. Static checks and the matched comparison are unchanged."
         }
       ],
       "evaluations": []
@@ -1475,6 +1483,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "The judge specification now grades the artifact and tool trace, not the candidate's own account, and calibration reports verdicts with and without the candidate's rationale shown. The insufficient-evidence verdict is a checkable statement. Embedding similarity is not a criterion for knowledge tasks. The specification records the judging model, counts an unparseable reply as no verdict and, for a guardrail, records the threshold, the fallback and the behavior on an unparseable verdict. Criteria, anchors, output fields and human calibration are unchanged."
         }
       ],
       "evaluations": []
@@ -2204,6 +2218,12 @@
           "date": "2026-12-06",
           "bump": "minor",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged."
+        },
+        {
+          "version": "2.4.0",
+          "date": "2026-12-15",
+          "bump": "minor",
+          "expectedBehavior": "Adds two Troubleshooting rows and two examples in the library's own sections. A number that belongs to the best of many candidates is measured again on inputs not used to choose the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and refits on training rows any step that saw evaluation rows. The upstream rules, trigger, description and bundled checklist are unchanged."
         }
       ],
       "evaluations": []

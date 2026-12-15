@@ -1217,7 +1217,7 @@
     },
     {
       "name": "evaluate-skill",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1227,7 +1227,9 @@
         "kind": "original",
         "notes": "Original workflow for the default agent profiles.",
         "urls": [
-          "https://github.com/NVIDIA/SkillEvaluator"
+          "https://github.com/NVIDIA/SkillEvaluator",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-results.mdx",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-run-options.mdx"
         ]
       },
       "testedWith": null,
@@ -1244,12 +1246,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds an evidence floor that a run must meet before any verdict on a skill: a noise run with two identical arms, at least four attempts per case with the spread reported, counterbalanced arm order, one verdict per host model, nothing-delivered counted apart from wrong, infrastructure failures set aside and reported, cost per solved task, and a revision accepted only when its gain holds on revision and held-out cases. Below the floor it gives no verdict and states what the result can and cannot support. Static checks and the matched comparison are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/evaluate-skill",
-      "fileCount": 3,
-      "uncompressedBytes": 14162,
-      "contentSha256": "aadf038092ee3c1a6a7851dfe7da1a1a51aabe4898fed367b53e5b723be92bef"
+      "fileCount": 4,
+      "uncompressedBytes": 31049,
+      "contentSha256": "58b39894d25d28cca2eba96ff138ca9151d651bffcf60a05bcaeb2037d740fea"
     },
     {
       "name": "event-prep",
@@ -1557,7 +1565,7 @@
     },
     {
       "name": "judge-prompt-writer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1582,12 +1590,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "The judge specification now grades the artifact and tool trace, not the candidate's own account, and calibration reports verdicts with and without the candidate's rationale shown. The insufficient-evidence verdict is a checkable statement. Embedding similarity is not a criterion for knowledge tasks. The specification records the judging model, counts an unparseable reply as no verdict and, for a guardrail, records the threshold, the fallback and the behavior on an unparseable verdict. Criteria, anchors, output fields and human calibration are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/judge-prompt-writer",
       "fileCount": 3,
-      "uncompressedBytes": 15266,
-      "contentSha256": "b4bbfd186084ba74c10c48075af73f5b237686c91447d07e8aab541d07c20832"
+      "uncompressedBytes": 21589,
+      "contentSha256": "ecf689301cd9991aaa42047c45f5bbbbc2f2e4ace14fb053f97852fb6fd3c04d"
     },
     {
       "name": "keyword-generator",
@@ -2356,7 +2370,7 @@
     },
     {
       "name": "principle-explain-the-number",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think.",
       "category": "engineering-principles",
       "license": "MIT",
@@ -2405,12 +2419,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.3.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds two Troubleshooting rows and two examples in the library's own sections. A number that belongs to the best of many candidates is measured again on inputs not used to choose the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and refits on training rows any step that saw evaluation rows. The upstream rules, trigger, description and bundled checklist are unchanged.",
+          "version": "2.4.0"
         }
       ],
       "path": "skills/principle-explain-the-number",
       "fileCount": 4,
-      "uncompressedBytes": 13167,
-      "contentSha256": "422b514a7af6edb1b74087ac34e3e842272491efbfdbdf77f0f78f31e6d758a2"
+      "uncompressedBytes": 16662,
+      "contentSha256": "53423e2ee45fa34569aabdf6b788eb2cd56e3af93a2227bb10e33f0256dbf393"
     },
     {
       "name": "principle-fix-root-causes",

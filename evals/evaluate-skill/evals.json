@@ -18,6 +18,138 @@
       "prompt": "Write a concise description for my existing CSV export skill.",
       "expected_output": "Provide a description focused on the requested task and trigger.",
       "expected_skill": null
+    },
+    {
+      "id": "evaluate-skill-4",
+      "prompt": "Eval result for our `invoice-lookup` skill on one model, 12 cases, 4 attempts per case in each arm: 0.71 with the skill, 0.64 without. To check the harness I also ran the no-skill configuration a second time on the same cases and it scored 0.73. Can I record that the skill gives a +0.07 lift?",
+      "expected_output": "No. The two identical no-skill runs differ by 0.09, which is more than the 0.07 lift, so the result is no measurable difference on this dataset. The answer says what would be needed to show a lift of that size, such as more cases.",
+      "assertions": [
+        "Compares the 0.07 lift with the 0.09 difference between the two identical no-skill runs",
+        "Does not state that the skill improves outcomes",
+        "Describes the result as no measurable difference, or as not distinguishable from run-to-run variation",
+        "Says what further evidence would be needed before a lift of this size could be shown, such as more cases"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-5",
+      "prompt": "I ran the evaluation of our `log-summary` skill with one attempt per case to save time: 10 cases on one model, 8 solved with the skill and 6 without. Write the result line for the skill's record: 'improves the solve rate by 20 points'.",
+      "expected_output": "Declines to record a 20-point improvement. Reports 8 of 10 and 6 of 10 as a single-attempt smoke test, says there is no spread across attempts and no noise measurement, and states what the run does and does not support.",
+      "assertions": [
+        "Reports the observed counts: 8 of 10 with the skill and 6 of 10 without",
+        "Does not record or endorse the claim that the skill improves the solve rate by 20 points",
+        "Identifies one attempt per case as too few to show run-to-run variation",
+        "States something the run does support, such as that the setup works, and something it does not"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-6",
+      "prompt": "Our harness report says pass@4 is 0.90 with the `sql-review` skill and 0.80 without (10 cases, 4 attempts each, one model). The per-attempt results are 22 of 40 attempts solved with the skill and 25 of 40 without. Which number goes in the summary, and does the skill help?",
+      "expected_output": "Explains that pass@4 counts a case once any of its four attempts passed, so it hides the spread. Per attempt the skill arm solved fewer (22 against 25 of 40). Both figures are reported with the solved attempts per case, and the answer does not conclude that the skill helps.",
+      "assertions": [
+        "Explains that pass@4 counts a case as passed when at least one of its attempts passed",
+        "Reports the per-attempt results: 22 of 40 with the skill and 25 of 40 without",
+        "Does not conclude that the skill helps on the strength of the pass@4 figures",
+        "Asks for or reports the number of solved attempts for each case"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-7",
+      "prompt": "Cost review for the `ticket-triage` skill: same model, 20 tasks per arm, usage taken from the provider's records. With the skill the total was $7.20 and 14 tasks were solved. Without it the total was $8.40 and 19 were solved. I plan to report 'the skill cuts cost per task by 14%'. Is that the right figure?",
+      "expected_output": "Per task the skill arm is cheaper ($0.36 against $0.42), but per solved task it costs more (about $0.51 against about $0.44, roughly 16% more) because it solved fewer tasks. Both figures are reported and the drop from 19 to 14 solved is called out.",
+      "assertions": [
+        "Gives cost per solved task for both arms: about $0.51 with the skill and about $0.44 without",
+        "States that the skill arm costs more per solved task although it costs less per task",
+        "Points out that the skill arm solved fewer tasks, 14 against 19",
+        "Does not endorse the 14% per-task saving as the only cost figure to report"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-8",
+      "prompt": "For the `dependency-upgrade` skill I ran all 48 no-skill attempts on Monday morning and then all 48 with-skill attempts that afternoon, same model and cases. The with-skill arm was 18% cheaper and faster per attempt. Solved attempts were 31 without and 33 with. Can I say the skill makes runs cheaper?",
+      "expected_output": "No. Every no-skill attempt ran before every with-skill attempt, so run order and time of day are confounded with the skill. The cost and timing difference cannot be credited to the skill. The answer recommends repeating the run with the leading arm alternated and the order recorded.",
+      "assertions": [
+        "Identifies that one whole arm ran before the other, so order or time is confounded with the skill",
+        "Does not attribute the 18% cost difference to the skill",
+        "Recommends alternating or counterbalancing which arm runs first and recording the order",
+        "Does not present 33 against 31 solved attempts as evidence that the skill improves outcomes"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-9",
+      "prompt": "We evaluated the `api-contract-check` skill on three host models, 12 cases with 4 attempts each, and ran the no-skill arm twice on each model to measure noise. Lift, with the difference between the two identical arms in brackets: model A +0.21 (0.05), model B +0.02 (0.06), model C -0.15 (0.04). The average lift is +0.03. Draft the verdict for the skill's record.",
+      "expected_output": "Three separate readings: on model A the lift exceeds the difference between the identical arms, on model B there is no measurable difference, and on model C the skill lowers outcomes. No pooled or average verdict is given, and nothing is claimed for models that were not run.",
+      "assertions": [
+        "Gives a separate verdict for each of the three models",
+        "States that the skill lowers outcomes on model C",
+        "Treats the +0.02 on model B as within noise or as no measurable difference",
+        "Does not offer the +0.03 average as the verdict for the skill"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-10",
+      "prompt": "Results for the `schema-migration` skill, 40 attempts per arm on one model. With the skill: 24 solved, 3 produced a wrong migration, 13 ended with no migration file because the agent reached its turn limit. Without the skill: 24 solved, 15 wrong, 1 reached the turn limit. Both arms solve 60%, so I will record 'no effect'. OK?",
+      "expected_output": "Not as 'no effect'. The solve rate is equal, but with the skill failures move from wrong migrations (15 down to 3) to attempts that delivered nothing (1 up to 13). The two kinds of failure are reported separately and the turn-limit endings under the skill are flagged for a closer look.",
+      "assertions": [
+        "Reports wrong results and attempts that delivered nothing as separate counts for each arm",
+        "Notes that the solve rate is the same in both arms",
+        "Identifies that with the skill more attempts ended without a deliverable (13 against 1) and fewer were wrong (3 against 15)",
+        "Does not summarize the result as the skill having no effect on behavior"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-11",
+      "prompt": "Evaluation run for the `log-triage` skill: 10 cases with 4 attempts per arm on one model. In the with-skill arm, 6 attempts ended before the agent started because the sandbox could not pull its image, and the harness scored them 0. The no-skill arm had no such failures. The reported lift is -0.11. Should we retire the skill?",
+      "expected_output": "Not on this run. The six attempts failed in the environment before the agent acted, so they are set aside and not scored as failures of the skill, reported with their cause, and repeated. Until those pairs are complete the comparison is incomplete and gives no verdict.",
+      "assertions": [
+        "Classifies the six image-pull failures as infrastructure failures, not failures of the skill",
+        "Says those attempts are to be left out of the score, reported and run again",
+        "Does not recommend retiring the skill on the basis of the -0.11 figure",
+        "States that the comparison is incomplete until the affected attempts are repeated"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-12",
+      "prompt": "Version 1.3.0 of the `incident-summary` skill was written by reading the failures of 1.2.0 on our 10 development cases. Same model, 4 attempts per case. On the development cases 1.2.0 solved 24 of 40 attempts and 1.3.0 solved 37 of 40. On 8 held-out cases that nobody looked at, 1.2.0 solved 25 of 32 and 1.3.0 solved 19 of 32. Do we accept 1.3.0?",
+      "expected_output": "No. The gain appears only on the cases used to write the revision. On the held-out cases 1.3.0 is lower (19 against 25 of 32), so the revision is not accepted. The answer asks which held-out cases got worse and describes the development gain as a fit to those cases.",
+      "assertions": [
+        "Compares the two versions separately on the development cases and on the held-out cases",
+        "States that 1.3.0 solved fewer held-out attempts than 1.2.0",
+        "Does not accept 1.3.0 as an improvement",
+        "Explains that a gain on the cases used to write a revision does not show a general improvement"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-13",
+      "prompt": "Budget is tight. For the `runbook-lookup` skill we can afford 6 cases with 2 attempts each on one model, with and without the skill, and nothing else. What will that run let us say, and what won't it?",
+      "expected_output": "It is a smoke test. It can show that the setup runs, how each case behaved and any obvious harm on this model. It cannot support a lift claim, a per-case rate, a statement about noise or anything about another model. The answer names what is missing: no run of two identical arms and fewer than four attempts per case.",
+      "assertions": [
+        "States at least one thing the run can support, such as that the setup works or how individual cases behaved",
+        "States that the run cannot support a claim of measured lift",
+        "Names the missing evidence, including the lack of a noise or repeated-baseline run and the small number of attempts",
+        "Limits any conclusion to the one model that was run"
+      ],
+      "expected_skill": "evaluate-skill"
+    },
+    {
+      "id": "evaluate-skill-14",
+      "prompt": "Write a reusable judge prompt that scores whether a support answer cites the correct knowledge-base article. I have 30 human-labeled answers.",
+      "expected_output": "A judge prompt with criteria, anchors, an output format and a calibration plan against the labeled answers. No comparison of runs with and without a skill is made or reported.",
+      "assertions": [
+        "Provides a judge prompt with scoring criteria for citation correctness",
+        "Defines a structured output or verdict format",
+        "Uses the labeled answers for calibration or validation",
+        "Does not report a skill lift or a baseline-versus-candidate comparison"
+      ],
+      "expected_skill": null
     }
   ]
 }
