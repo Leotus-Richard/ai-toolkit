@@ -82,7 +82,7 @@ This repository contains **98 skills**. Each Perplexity upload archive contains 
 | [agile-work-hierarchy](../skills/agile-work-hierarchy/SKILL.md) | 2.0.0 | Apache-2.0 | Use when planning, creating, reviewing, or reconciling Agile work as an Epic or Milestone → Feature → User Story → Task hierarchy, with independent Bugs and separate dependencies, in Linear, GitHub Issues, Azure DevOps, or Jira. |
 | [bicep-changes](../skills/bicep-changes/SKILL.md) | 1.1.0 | Apache-2.0 | Prepare or review Azure Bicep changes, build and lint modules, and interpret a what-if result at the intended deployment scope. |
 | [brand-reputation](../skills/brand-reputation/SKILL.md) | 1.0.0 | Apache-2.0 | Assess how a named brand is perceived in reviews, social discussion, and press over a defined period. Use for reputation monitoring, recurring complaint themes, sentiment comparisons, or an evidence-based assessment of emerging issues. |
-| [ci-failure-triage](../skills/ci-failure-triage/SKILL.md) | 1.4.0 | Apache-2.0 | Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key. |
+| [ci-failure-triage](../skills/ci-failure-triage/SKILL.md) | 1.5.0 | Apache-2.0 | Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key. |
 | [competitive-intelligence](../skills/competitive-intelligence/SKILL.md) | 1.0.0 | Apache-2.0 | Track meaningful changes in named competitors' products, pricing, positioning, or partnerships. Use for a competitor monitoring brief, a comparison against a dated baseline, or a requested recurring competitor watch. |
 | [content-creation](../skills/content-creation/SKILL.md) | 1.0.0 | Apache-2.0 | Draft external marketing content for a blog, social post, or newsletter. Use for campaign copy, headlines, email subjects, and calls to action. Target the requested channel and ground claims in product, customer, or campaign evidence. |
 | [customer-demo](../skills/customer-demo/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a targeted product demonstration for a named customer or buying team. Use for a demo agenda, talk track, product scenes, discovery questions, or objection handling tied to account evidence. |
@@ -115,7 +115,7 @@ This repository contains **98 skills**. Each Perplexity upload archive contains 
 | [store-performance-review](../skills/store-performance-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review the performance of an online store across orders, refunds, fulfillment costs, marketing spend, and inventory. Use for a weekly ecommerce operating review, explaining a revenue or margin change, or reconciling acquisition metrics across store and ad reports. |
 | [technical-program-management](../skills/technical-program-management/SKILL.md) | 1.1.0 | Apache-2.0 | Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work. |
 | [terraform-changes](../skills/terraform-changes/SKILL.md) | 1.1.0 | Apache-2.0 | Prepare or review a Terraform infrastructure change and summarize its plan, including replacements, deletions and changes to permissions. |
-| [verify-branch-ci](../skills/verify-branch-ci/SKILL.md) | 1.1.0 | Apache-2.0 | Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines. |
+| [verify-branch-ci](../skills/verify-branch-ci/SKILL.md) | 1.2.0 | Apache-2.0 | Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines. |
 | [voice-profile](../skills/voice-profile/SKILL.md) | 1.2.0 | Apache-2.0 | Captures and applies the user's personal communication style (tone, mannerisms, phrasing, greetings, formality) so drafted emails, updates, and messages sound like them, not like an AI. Use when asked to analyze tone or writing style, 'write like me' or 'sound like me', to match the user's style, or whenever drafting outbound communication (email, status update, chat message) on the user's behalf. |
 | [wiki-synthesis](../skills/wiki-synthesis/SKILL.md) | 1.1.0 | Apache-2.0 | Use to turn scattered source material into a cited wiki entry for a defined audience, including canonical facts, unresolved conflicts and gaps. |
 | [work-shape-triage](../skills/work-shape-triage/SKILL.md) | 1.1.0 | Apache-2.0 | Use to decide whether work belongs in chat, an agent, an agent team or a simpler process, and which recurring automation is worth building first. |
@@ -252,7 +252,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **bicep-changes** 1.1.0: not yet tested with a model
 - **brand-reputation** 1.0.0: not yet tested with a model
 - **bug-report** 1.1.0: not yet tested with a model
-- **ci-failure-triage** 1.4.0: not yet tested with a model
+- **ci-failure-triage** 1.5.0: not yet tested with a model
 - **commit-workflow** 1.5.0: not yet tested with a model
 - **competitive-intelligence** 1.0.0: not yet tested with a model
 - **content-creation** 1.0.0: not yet tested with a model
@@ -324,7 +324,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **store-performance-review** 1.0.0: not yet tested with a model
 - **technical-program-management** 1.1.0: not yet tested with a model
 - **terraform-changes** 1.1.0: not yet tested with a model
-- **verify-branch-ci** 1.1.0: not yet tested with a model
+- **verify-branch-ci** 1.2.0: not yet tested with a model
 - **voice-profile** 1.2.0: not yet tested with a model
 - **web-accessibility-rules** 3.1.0: not yet tested with a model
 - **web-ai-discoverability** 2.1.0: not yet tested with a model
@@ -407,6 +407,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### ci-failure-triage
 
+- **1.5.0** (2026-12-15, minor): States where a failure originates (the CI runtime, the change or the target environment) at the start of likelyCause when the evidence establishes it, and suggests a rerun only where that origin makes one reasonable. Reports a failure hidden by a tolerated step in a green job, reduces a long log by a stated rule, and returns unknown with confidence 0 when the log belongs to another run. A new reference separates the Azure DevOps states in which a run has not started. The seven-field schema, both scripts and the key format are unchanged.
 - **1.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.3.0** (2026-12-05, minor): Locates failed-job evidence and diagnoses queue issues across GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines. Optional provider and queue inputs distinguish incidents while preserving legacy log-only reports.
 - **1.2.0** (2026-12-05, minor): Produces a deterministic seven-field CI report from local logs with stable keys, conservative handling of conflicting signals, and a manual-inspection fallback.
@@ -950,6 +951,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### verify-branch-ci
 
+- **1.2.0** (2026-12-15, minor): Reports a required check as not proven when it is green but contains a step or job whose failure was tolerated, and cites the step. Does not count a green run of a different pipeline, or of an earlier revision, as the required check. Reports each quality gate, such as a coverage threshold, as its own result. Still returns revisions, check identities, run references, outcomes and unmet conditions, and still only reports readiness.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines.
 
@@ -1166,7 +1168,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **store-performance-review**: original; <https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/finances-report>, <https://support.google.com/analytics/answer/12923437>.
 - **technical-program-management**: adapted-upstream; <https://github.com/BittahCriminal/tpm-plugin/tree/cb7d3efabc807136e17d5146184f1e95ddbee5a4>.
 - **terraform-changes**: original; <https://developer.hashicorp.com/terraform/cli/commands/plan>, <https://developer.hashicorp.com/terraform/cli/commands/validate>.
-- **verify-branch-ci**: original; <https://docs.github.com/en/rest/checks/runs>, <https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/>, <https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies>.
+- **verify-branch-ci**: original; <https://docs.github.com/en/rest/checks/runs>, <https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/>, <https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies>, <https://learn.microsoft.com/en-us/azure/devops/pipelines/process/tasks?view=azure-devops>, <https://learn.microsoft.com/en-us/azure/devops/pipelines/scripts/logging-commands?view=azure-devops>, <https://docs.github.com/en/actions/reference/workflows-and-actions/contexts>, <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax>, <https://docs.gitlab.com/ci/yaml/#allow_failure>.
 - **voice-profile**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/voice-profile/SKILL.md>.
 - **web-accessibility-rules**: user-supplied; user-supplied source with no independently verified URL.
 - **web-ai-discoverability**: user-supplied; user-supplied source with no independently verified URL.

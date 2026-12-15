@@ -425,7 +425,7 @@
     },
     {
       "name": "ci-failure-triage",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -433,7 +433,7 @@
       "related": [],
       "provenance": {
         "kind": "user-supplied",
-        "notes": "Adapted from the Apache-2.0 CI triage package in the supplied agent-skills-library archive. Its digest and adaptation notes are in SOURCE.md.",
+        "notes": "Adapted from the Apache-2.0 CI triage package in the supplied agent-skills-library archive. Its digest and adaptation notes are in SOURCE.md. The origin, tolerated-failure, log-reduction and run-matching rules added in 1.5.0 are this library's text, and its Azure DevOps reference was written from the Microsoft documentation that SOURCE.md lists.",
         "urls": []
       },
       "testedWith": null,
@@ -468,12 +468,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.4.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "States where a failure originates (the CI runtime, the change or the target environment) at the start of likelyCause when the evidence establishes it, and suggests a rerun only where that origin makes one reasonable. Reports a failure hidden by a tolerated step in a green job, reduces a long log by a stated rule, and returns unknown with confidence 0 when the log belongs to another run. A new reference separates the Azure DevOps states in which a run has not started. The seven-field schema, both scripts and the key format are unchanged.",
+          "version": "1.5.0"
         }
       ],
       "path": "skills/ci-failure-triage",
-      "fileCount": 6,
-      "uncompressedBytes": 25395,
-      "contentSha256": "4303f22888a6deb95a527325b74676a38791aac3c03bf10a1b669cf0e52a4a1c"
+      "fileCount": 7,
+      "uncompressedBytes": 48893,
+      "contentSha256": "2f025251a7b72a4adca02f531b81c8713296a585a8cefb52bc5d45f7570de61b"
     },
     {
       "name": "commit-workflow",
@@ -4402,7 +4408,7 @@
     },
     {
       "name": "verify-branch-ci",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -4414,7 +4420,12 @@
         "urls": [
           "https://docs.github.com/en/rest/checks/runs",
           "https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/",
-          "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies"
+          "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies",
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/tasks?view=azure-devops",
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/scripts/logging-commands?view=azure-devops",
+          "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+          "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+          "https://docs.gitlab.com/ci/yaml/#allow_failure"
         ]
       },
       "testedWith": null,
@@ -4431,12 +4442,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reports a required check as not proven when it is green but contains a step or job whose failure was tolerated, and cites the step. Does not count a green run of a different pipeline, or of an earlier revision, as the required check. Reports each quality gate, such as a coverage threshold, as its own result. Still returns revisions, check identities, run references, outcomes and unmet conditions, and still only reports readiness.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/verify-branch-ci",
       "fileCount": 3,
-      "uncompressedBytes": 14535,
-      "contentSha256": "f5e31c55be8d76c50f22229352558f913228e223af1f3a3e3fe9327c33a3cd6d"
+      "uncompressedBytes": 20230,
+      "contentSha256": "eb8f53d2d0ce0ed29141660582493094f8fd9557786a14c81a00d06ecd4ad0b5"
     },
     {
       "name": "voice-profile",
