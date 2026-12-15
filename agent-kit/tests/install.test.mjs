@@ -27,7 +27,7 @@ const agent = {
   description: 'Reviews a change: use "carefully" when asked.',
   version: '1.2.0',
   body: '# Sample\n\nUse the `alpha-skill` skill, then report.\nA path like C:\\temp and """quotes""" must survive.',
-  skills: { source: 'Leotus-Richard/AI-SKILLS', ref: 'v0.1.0', skills: ['alpha-skill'] },
+  skills: { source: 'Leotus-Richard/ai-toolkit', ref: 'v0.1.0', skills: ['alpha-skill'] },
 };
 const frontmatter = content => parseYaml(/^---\n([\s\S]*?)\n---\n/.exec(content)[1]);
 
@@ -110,9 +110,9 @@ test('a shared file gets one marked block per agent, replaced in place', () => {
   assert.throws(() => mergeBlock('<!-- agent:sample-agent:start -->\nhalf', 'sample-agent', 'x'), /markers for sample-agent are damaged/);
 });
 
-test('the skills command pins one AI-SKILLS revision and refuses unsafe values', () => {
+test('the skills command pins one ai-toolkit revision and refuses unsafe values', () => {
   assert.deepEqual(skillsCommand(agent, ['claude-code', 'cursor']), [
-    'npx', '--yes', 'github:Leotus-Richard/AI-SKILLS#v0.1.0', '--skill', 'alpha-skill', '--agent', 'claude-code', 'cursor', '--copy', '--yes',
+    'npx', '--yes', 'github:Leotus-Richard/ai-toolkit#v0.1.0', '--skill', 'alpha-skill', '--agent', 'claude-code', 'cursor', '--copy', '--yes',
   ]);
   for (const skills of [{ ...agent.skills, ref: 'v1; rm -rf x' }, { ...agent.skills, skills: ['a b'] }, { ...agent.skills, source: 'x/y && z' }]) {
     assert.throws(() => skillsCommand({ ...agent, skills }, ['claude-code']), /not safe to pass to a command/);
@@ -124,7 +124,7 @@ test('the command installs the example agent for two tools and nothing for the o
   const run = args => spawnSync(process.execPath, [command, ...args], { encoding: 'utf8' });
   const preview = run(['--agent', 'bug-fixer', '--target', 'claude', 'openai', '--dir', directory, '--print']);
   assert.equal(preview.status, 0, preview.stderr);
-  assert.match(preview.stdout, /create    \.claude\/agents\/bug-fixer\.md\n  create    \.codex\/agents\/bug-fixer\.toml\n  skills    npx --yes github:Leotus-Richard\/AI-SKILLS#/);
+  assert.match(preview.stdout, /create    \.claude\/agents\/bug-fixer\.md\n  create    \.codex\/agents\/bug-fixer\.toml\n  skills    npx --yes github:Leotus-Richard\/ai-toolkit#/);
   assert.deepEqual(readdirSync(directory), [], '--print changes nothing');
 
   const installed = run(['--agent', 'bug-fixer', '--target', 'claude', 'openai', '--dir', directory, '--no-skills']);

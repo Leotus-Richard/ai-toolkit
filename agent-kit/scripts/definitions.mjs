@@ -1,5 +1,5 @@
 // Agent definitions: agents/<name>/AGENT.md (the agent) and agents/<name>/skills.json
-// (the skills it imports and the AI-SKILLS revision they are pinned to).
+// (the skills it imports and the ai-toolkit revision they are pinned to).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseDocument } from 'yaml';
@@ -9,7 +9,7 @@ export const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const REF = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 export const SOURCE = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
 export const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-export const SKILLS_SOURCE = 'Leotus-Richard/AI-SKILLS';
+export const SKILLS_SOURCE = 'Leotus-Richard/ai-toolkit';
 // Where an agent sits in the software development lifecycle.
 export const STAGES = ['plan', 'design', 'build', 'review', 'test', 'release', 'operate'];
 

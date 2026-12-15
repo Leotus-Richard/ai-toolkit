@@ -21,6 +21,12 @@
           "date": "2026-12-04",
           "bump": "minor",
           "expectedBehavior": "Same workflow, limits and output as 1.0.0. The imported skills are now pinned to AI-SKILLS v0.5.0, where principle-fix-root-causes and principle-prove-it-works are at 2.2.0 and each adds Instructions, Examples, Prerequisites and Troubleshooting sections. The agent's own instructions are unchanged."
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-12-14",
+          "bump": "minor",
+          "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The root cause and verification skills now include the human responsibility boundary."
         }
       ],
       "evaluations": []
@@ -39,6 +45,12 @@
           "date": "2026-12-13",
           "bump": "initial",
           "expectedBehavior": "Performs a read-only performance code review across hot paths, separates Confirmed profiler/benchmark evidence from Inferred static leads, vets claimed numbers via principle-explain-the-number, skips cold-path micro-optimizations, and supplies concrete verification commands without editing files."
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-12-14",
+          "bump": "patch",
+          "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The performance workflow and imported skill content stay the same."
         }
       ],
       "evaluations": []
@@ -57,6 +69,12 @@
           "date": "2026-12-13",
           "bump": "initial",
           "expectedBehavior": "Resolves confirmed performance findings by freezing a repeatable baseline benchmark, applying minimal root-cause fixes, cleaning generated clutter while preserving fail-fast invariants, proving lift with vetted interleaved runs, re-reviewing the complete diff via recursive-review, and drafting a PR description only when asked."
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-12-14",
+          "bump": "patch",
+          "expectedBehavior": "Installs skills from the combined AI Toolkit at 727be7b953e98b8f75754e2a012f7f39942f0a58. The performance workflow and imported skill content stay the same."
         }
       ],
       "evaluations": []

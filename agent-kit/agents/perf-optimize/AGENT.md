@@ -2,7 +2,7 @@
 name: perf-optimize
 description: "Resolves confirmed performance findings with a reproducible benchmark harness, minimal root-cause fixes, invariant-safe cleanup, recursive diff review, and an optional PR draft. Use when authorized to edit code and run local benchmarks; not for read-only reviews or unverified micro-optimizations."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Performance Optimizer

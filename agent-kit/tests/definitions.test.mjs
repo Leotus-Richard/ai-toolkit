@@ -23,7 +23,7 @@ function fixture(t) {
   mkdirSync(join(root, 'agents', 'demo'), { recursive: true });
   mkdirSync(join(root, 'registry'));
   writeFileSync(join(root, 'agents', 'demo', 'AGENT.md'), agentText());
-  writeFileSync(join(root, 'agents', 'demo', 'skills.json'), JSON.stringify({ source: 'Leotus-Richard/AI-SKILLS', ref: 'v0.1.0', skills: ['alpha-skill'] }));
+  writeFileSync(join(root, 'agents', 'demo', 'skills.json'), JSON.stringify({ source: 'Leotus-Richard/ai-toolkit', ref: 'v0.1.0', skills: ['alpha-skill'] }));
   const registry = { schemaVersion: 1, agents: [{ name: 'demo', stage: 'build', license: 'Apache-2.0', versions: [entry('1.0.0', 'initial')], evaluations: [] }] };
   const save = () => writeFileSync(join(root, 'registry', 'agents.json'), JSON.stringify(registry));
   save();
@@ -42,10 +42,10 @@ test('an agent definition needs a name, a one-line description, a version and in
   assert.throws(() => parseAgent(agentText().replace('name: demo\n', 'name: demo\nname: other\n')), /invalid YAML/);
 });
 
-test('a skills manifest pins AI-SKILLS at a revision that is safe on a command line', () => {
-  const good = { source: 'Leotus-Richard/AI-SKILLS', ref: 'v0.1.0', skills: ['alpha-skill', 'beta'] };
+test('a skills manifest pins ai-toolkit at a revision that is safe on a command line', () => {
+  const good = { source: 'Leotus-Richard/ai-toolkit', ref: 'v0.1.0', skills: ['alpha-skill', 'beta'] };
   assert.deepEqual(parseSkillsManifest(JSON.stringify(good)), good);
-  assert.throws(() => parseSkillsManifest(JSON.stringify({ ...good, source: 'someone/else' })), /source must be "Leotus-Richard\/AI-SKILLS"/);
+  assert.throws(() => parseSkillsManifest(JSON.stringify({ ...good, source: 'someone/else' })), /source must be "Leotus-Richard\/ai-toolkit"/);
   assert.throws(() => parseSkillsManifest(JSON.stringify({ ...good, ref: 'v1 && echo' })), /ref must be a tag, branch or commit/);
   assert.throws(() => parseSkillsManifest(JSON.stringify({ ...good, skills: ['Alpha Skill'] })), /skills must be a list of skill names/);
   assert.throws(() => parseSkillsManifest(JSON.stringify({ ...good, skills: ['beta', 'beta'] })), /listed twice/);
@@ -55,7 +55,7 @@ test('a skills manifest pins AI-SKILLS at a revision that is safe on a command l
 test('an imported skill must be named where the agent should use it', t => {
   const { root } = fixture(t);
   assert.deepEqual(findDefinitionIssues(root), []);
-  writeFileSync(join(root, 'agents', 'demo', 'skills.json'), JSON.stringify({ source: 'Leotus-Richard/AI-SKILLS', ref: 'v0.1.0', skills: ['alpha-skill', 'unused-skill'] }));
+  writeFileSync(join(root, 'agents', 'demo', 'skills.json'), JSON.stringify({ source: 'Leotus-Richard/ai-toolkit', ref: 'v0.1.0', skills: ['alpha-skill', 'unused-skill'] }));
   assert.match(findDefinitionIssues(root).join('\n'), /imports "unused-skill" but AGENT\.md never names it/);
   writeFileSync(join(root, 'agents', 'demo', 'AGENT.md'), agentText().replace('name: demo', 'name: other'));
   assert.match(findDefinitionIssues(root).join('\n'), /name must match the folder/);
@@ -89,8 +89,8 @@ test('the registry tracks each version, its expected behaviour, and what tested 
 test('every imported skill must exist at the pinned revision', async t => {
   const { root } = fixture(t);
   assert.deepEqual(await findMissingSkills(root, async () => ['alpha-skill', 'other']), []);
-  assert.deepEqual(await findMissingSkills(root, async () => ['other']), ['demo: skill "alpha-skill" does not exist in Leotus-Richard/AI-SKILLS#v0.1.0']);
-  assert.match((await findMissingSkills(root, async () => { throw new Error('HTTP 404'); }))[0], /cannot read the skill registry at Leotus-Richard\/AI-SKILLS#v0\.1\.0: HTTP 404/);
+  assert.deepEqual(await findMissingSkills(root, async () => ['other']), ['demo: skill "alpha-skill" does not exist in Leotus-Richard/ai-toolkit#v0.1.0']);
+  assert.match((await findMissingSkills(root, async () => { throw new Error('HTTP 404'); }))[0], /cannot read the skill registry at Leotus-Richard\/ai-toolkit#v0\.1\.0: HTTP 404/);
 });
 
 test('the catalog lists agents by stage with what tested them', t => {

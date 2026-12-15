@@ -2,7 +2,7 @@
 name: perf-review
 description: "Performs a read-only, evidence-grounded performance code review across hot paths, separating confirmed profiler/benchmark findings from static leads with verification commands. Use when reviewing code or diffs for latency, throughput, memory, I/O, or concurrency regressions; not for editing code or micro-optimizing cold paths."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Performance Reviewer

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check that every skill an agent imports exists in AI-SKILLS at the revision it pins.
+// Check that every skill an agent imports exists in ai-toolkit at the revision it pins.
 // Needs the network, so it is separate from `npm run validate`.
 // Usage: node scripts/check-skills.mjs [--root PATH]
 import { resolve } from 'node:path';
