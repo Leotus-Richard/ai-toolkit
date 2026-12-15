@@ -2,7 +2,7 @@
 
 Generated from canonical `skills/<name>/SKILL.md` files and `registry/skills.json`. Run `npm run catalog` after source changes.
 
-This repository contains **94 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
+This repository contains **95 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
 
 ## design-and-formatting (14)
 
@@ -72,7 +72,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | 2.3.0 | MIT | Apply when you write, change, or keep a test. Call the code as its users do and assert the exact result they see. Rewrite or delete a test that would pass if every imported function returned undefined. |
 | [principle-validate-at-boundaries](../skills/principle-validate-at-boundaries/SKILL.md) | 3.1.0 | MIT | Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
 
-## workflow (41)
+## workflow (42)
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
@@ -103,6 +103,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [personas](../skills/personas/SKILL.md) | 1.2.0 | Apache-2.0 | Create and apply personas for design reviews. Two kinds: user or customer personas that ground a product design review's target-user and evidence sections, and reviewer personas (security, operator, cost, exec) used to pre-review a design doc before real reviewers see it. Use when asked to create personas, define target users, identify stakeholders for a design, or run a doc past a simulated review panel. |
 | [pretty-but-wrong-detector](../skills/pretty-but-wrong-detector/SKILL.md) | 1.1.0 | Apache-2.0 | Use before sending a deck, report or spreadsheet to check its numbers and factual claims against source data and rank consequential discrepancies. |
 | [project-learning](../skills/project-learning/SKILL.md) | 1.1.0 | Apache-2.0 | Learn how a project works, connect its goals to delivery and code, and document existing standards, evidence and exceptions. |
+| [rag-pipeline-review](../skills/rag-pipeline-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review a retrieval-augmented generation (RAG) pipeline's design, configuration or code stage by stage, from ingestion to citations, and return findings with evidence, severity, fix and a confirming measurement. Use before building or changing a pipeline. Reads and reports only. |
 | [rapid-onboarding](../skills/rapid-onboarding/SKILL.md) | 1.4.0 | Apache-2.0 | Framework for getting up to speed fast in a new role, team, codebase, or domain. Use when starting a new job or project, ramping up on an unfamiliar system, onboarding, or drowning in docs, meetings and acronyms without traction. Sorts incoming information into Facts, Processes, and Concepts, each learned differently, and uses a question log to measure progress. |
 | [recon](../skills/recon/SKILL.md) | 3.1.0 | MIT | Use when charting a route, resolving planning decisions, or resuming a Recon map (formerly a Wayfinder map) for a large, uncertain multi-session effort. Keeps decision tickets, a destination, fog, and a resume packet. One-session decisions: use grill-with-docs. |
 | [recursive-review](../skills/recursive-review/SKILL.md) | 1.2.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
@@ -193,6 +194,7 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **project-learning** requires `how-it-works`, `workplace-evidence`; optional `deep-learning`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill project-learning --skill how-it-works --skill workplace-evidence`
 - **prototype** optionally works with `commit-workflow`.
 - **pull-request** optionally works with `commit-workflow`.
+- **rag-pipeline-review** optionally works with `enterprise-agent-architecture`.
 - **rapid-onboarding** optionally works with `deep-learning`, `workplace-evidence`.
 - **recon** requires `grill-with-docs`; optional `dealing-with-ambiguity`, `domain-modeling`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recon --skill grill-with-docs`
 - **recursive-review** requires `adversarial-review`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recursive-review --skill adversarial-review`
@@ -302,6 +304,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **project-learning** 1.1.0: not yet tested with a model
 - **prototype** 2.4.0: not yet tested with a model
 - **pull-request** 1.1.0: not yet tested with a model
+- **rag-pipeline-review** 1.0.0: not yet tested with a model
 - **rapid-onboarding** 1.4.0: not yet tested with a model
 - **recon** 3.1.0: not yet tested with a model
 - **recursive-review** 1.2.0: not yet tested with a model
@@ -859,6 +862,10 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **1.0.1** (2026-12-04, patch): The Workflow section is now headed Instructions. The steps and everything else are unchanged.
 - **1.0.0** (2026-11-24, initial): Writes a pull request title and description from the actual diff, using the repository's own template when it has one and the bundled one otherwise: what changed and why, the type of change, runnable steps to test it, steps to validate the outcome with what the reviewer should see, a checklist ticked only for what was done, with a reason beside each unticked box, and notes on what is left for a future change. Flags a diff that mixes unrelated changes. Opens a pull request only when asked.
 
+### rag-pipeline-review
+
+- **1.0.0** (2026-12-15, initial): Reviews a retrieval pipeline's design, configuration or code across eight stages (ingestion, chunking, embedding, index, retrieval, reranking, prompt assembly, citations) without running or changing anything. Returns a stage map, a findings table (stage, check, evidence in the supplied material, severity of blocking, major or minor, proposed fix, confirming measurement), and a list of what could not be judged, such as retrieval quality without a labeled query set. Supplies no default numbers and leaves retrieval-mechanism and source-precedence decisions to enterprise-agent-architecture.
+
 ### rapid-onboarding
 
 - **1.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
@@ -1122,6 +1129,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **project-learning**: original; user-supplied source with no independently verified URL.
 - **prototype**: adapted-upstream; <https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/prototype/SKILL.md>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336>.
 - **pull-request**: original; user-supplied source with no independently verified URL.
+- **rag-pipeline-review**: original; <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>, <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/>.
 - **rapid-onboarding**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/rapid-onboarding/SKILL.md>.
 - **recon**: adapted-upstream; <https://github.com/mattpocock/skills>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/wayfinder/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/research/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/prototype/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/productivity/grilling/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/GLOSSARY-FORMAT.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/ADR-FORMAT.md>.
 - **recursive-review**: original; user-supplied source with no independently verified URL.

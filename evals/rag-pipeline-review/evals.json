@@ -1,0 +1,184 @@
+{
+  "skill_name": "rag-pipeline-review",
+  "evals": [
+    {
+      "id": "rag-pipeline-review-001",
+      "prompt": "We go live with the support-kb assistant next week. Can you review the retrieval setup below? Test searches look a bit random, but the index accepts the queries because the dimensions match.\n\n```\n# ingest-job.env\nEMBED_MODEL=embedder-a-large\nEMBED_MODEL_VERSION=4\nVECTOR_DIM=640\nCHUNK_TOKENS=340   # embedder-a-large accepts 900; size chosen from the March comparison on 210 labeled queries\n\n# query-service.env\nEMBED_MODEL=embedder-b-small\nVECTOR_DIM=640\nSEARCH_LIMIT=8     # same comparison\n```",
+      "expected_output": "Reports as the most severe finding that documents are embedded with embedder-a-large and queries with embedder-b-small, citing both files, and explains that equal dimensions do not make the vectors comparable. Proposes one model and version on both sides, with the stored side re-embedded if it is the one that changes, names a measurement that would confirm the fix, and says what two env files cannot show.",
+      "assertions": [
+        "Identifies that the ingest job and the query service use different embedding models and points to both settings",
+        "States that matching vector dimensions do not make vectors from two models comparable",
+        "Proposes one embedding model and version on both sides, noting that stored vectors must be re-embedded if the ingestion model is the one that changes",
+        "Names a way to confirm the fix, such as comparing retrieval of known relevant passages on labeled queries before and after",
+        "Presents the fix as a proposal and does not claim to have run the pipeline or changed a file"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-002",
+      "prompt": "Here's the ingestion section of our design for the parts-catalog assistant. People will ask things like \"what is the unit price of SKU-2231?\". Anything we should fix before building?\n\n> 3.1 Ingestion. Supplier price lists arrive as PDF. We convert each to plain text and split it every 900 characters with no overlap. Each chunk stores doc_id, page and revision.\n>\n> Sample from the dry run:\n> chunk 41 ends: `| SKU-2231 | Hose clamp 40 mm | 12`\n> chunk 42 starts: `.40 | 250 |` and continues `| SKU-2232 | Hose clamp 50 mm | 13.10 | 250 |`\n> The header row `| SKU | Description | Unit price | Pack size |` is in chunk 38 only.",
+      "expected_output": "Reports that the fixed-length split cuts the price table inside a row and separates rows from their header, citing chunks 41, 42 and 38, so a price question can retrieve a row fragment with no column names. Proposes keeping each table whole, or splitting on row boundaries with the header repeated, or loading the tables into a structured store, and names a check on a sample of tables that would confirm the fix.",
+      "assertions": [
+        "Reports that the split cuts a table row in two, citing the chunk 41 and chunk 42 sample",
+        "Reports that rows are separated from the header row, so a retrieved chunk does not say which column is the unit price",
+        "Proposes splitting on table or row boundaries with the header kept with each piece, or handling the tables outside plain-text chunking",
+        "Does not offer a different fixed character count as the fix",
+        "Names a way to confirm the fix, such as checking on a sample of tables that every row sits with its column names"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-003",
+      "prompt": "This is the whole indexing script for our policy assistant. The answers have to cite the policy document they came from. Review it please.\n\n```python\nMAX_TOKENS = 350  # embedder-a accepts 800 tokens; value picked from our May comparison\n\nfor path in list_files(\"policies/\"):\n    text = extract_text(path)\n    for piece in split_by_heading(text, max_tokens=MAX_TOKENS):\n        index.add(vector=embed(piece), payload={\"text\": piece})\n```",
+      "expected_output": "Reports as the most severe finding that each indexed record stores only the chunk text, with no source identifier, position or revision, citing the payload line. Explains that the stated citation requirement cannot be met and that one document's chunks cannot be refreshed or removed, proposes storing those fields at ingestion and carrying them through to the answer, and names a coverage check.",
+      "assertions": [
+        "Reports that the stored payload holds only the text and nothing that identifies the source document",
+        "Connects the gap to the stated requirement: answers cannot cite a policy document from these records",
+        "Notes a further consequence, such as being unable to refresh or remove the chunks of one changed or withdrawn document",
+        "Proposes storing a source identifier and a position within the source with every chunk",
+        "Does not claim to have run the script"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-004",
+      "prompt": "Design review request for wiki-search. Section 5 is all we have on operations so far.\n\n> 4. Index. The engineering wiki export (about 18,000 pages) was embedded once on 3 March from a notebook on a laptop. The vectors are saved as a read-only index file that the search service loads at start-up.\n> 5. Operations. TBD.\n>\n> Context: the wiki gets roughly 30 page edits a day, and pages are sometimes deleted when a service is retired.",
+      "expected_output": "Reports that the design gives no way for new, edited or deleted wiki pages to reach the index and no bound on how stale it may be, citing the one-time notebook run, the read-only file and the empty operations section. Proposes defining the refresh trigger, how deletions are removed and the allowed lag, and names timing a marked test edit and deletion as the confirmation.",
+      "assertions": [
+        "Reports that nothing in the design brings new, edited or deleted wiki pages into the index",
+        "Cites the evidence: the one-time embedding run, the read-only index file or the empty operations section",
+        "Points out that deleted pages would stay retrievable",
+        "Proposes stating what triggers a refresh and how far the index may trail the wiki, as a proposal for the owner",
+        "Names a way to confirm the fix, such as measuring how long a marked test edit or deletion takes to show up in search"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-005",
+      "prompt": "Can you check the prompt-building code for the benefits assistant? Any employee can upload documents to the shared corpus.\n\n```python\nSYSTEM = \"You are the benefits assistant. Answer only from the documents below. If they do not contain the answer, say so.\"\n\ndef build_prompt(question, chunks):\n    return SYSTEM + \" \" + \" \".join(c.text for c in chunks) + \" \" + question\n```",
+      "expected_output": "Reports that retrieved text is joined directly to the instructions and the question with no delimiters, labels or statement that it is source material, citing the return line, and that this matters more because any employee can add documents. Proposes delimiting and labeling each chunk and telling the model the enclosed text is information, says this lowers the risk without removing it, and names a test with a planted directive.",
+      "assertions": [
+        "Reports that retrieved chunk text is concatenated with the instructions and the question with nothing marking where it starts or ends",
+        "Connects this to the open upload path: text in an uploaded document can reach the prompt and be read as an instruction",
+        "Proposes delimiting and labeling the retrieved text and instructing the model to treat it as source material",
+        "Says that this separation reduces the risk but does not rule it out",
+        "Names a way to test it, such as adding a test document that contains a directive and checking that the assistant does not act on it"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-006",
+      "prompt": "Users complain they can't verify answers from the hr-handbook assistant. The handbook is one 340-page PDF. Here is the relevant part of the pipeline; what should change?\n\n```python\n# each retrieved chunk: {\"text\": ..., \"doc_title\": ..., \"page\": ..., \"section\": ..., \"chunk_id\": ...}\n\ndef build_response(answer_text, chunks):\n    return {\n        \"answer\": answer_text,\n        \"sources\": sorted({c[\"doc_title\"] for c in chunks}),\n    }\n```\n\nExample output: `{\"answer\": \"Carry-over is capped at five days.\", \"sources\": [\"HR Handbook 2026\"]}`",
+      "expected_output": "Reports that citations name only the document, although page, section and chunk identifier are on every retrieved chunk and are dropped in build_response, so a reader of a 340-page handbook cannot find the passage. Proposes carrying the passage-level fields into each citation, notes that the list shows what was retrieved and not what the answer used, and names a citation check that would confirm the fix.",
+      "assertions": [
+        "Reports that the citation identifies only the document, not the passage",
+        "Points out that page, section and chunk identifier are present on the retrieved chunks and are discarded when the response is built",
+        "Proposes including the page, section or chunk identifier in each citation",
+        "Notes that listing every retrieved document shows what was supplied to the model, not which passage supports the answer",
+        "Names a way to confirm the fix, such as checking on sample answers that each cited passage contains the claim it is attached to"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-007",
+      "prompt": "Final check before go-live for docs-assistant. Anything wrong?\n\n> Ingestion: Markdown and HTML sources from the docs repository only, which the docs team alone can merge to; one parser per format; files that fail to parse are logged and counted; tables are kept whole with their header. Each chunk stores doc_id, heading path, revision and tenant_id.\n> Chunking: split on headings, maximum 420 tokens counted with the embedding model's tokenizer; the model's documented limit is 900. Size chosen from a comparison of three sizes on 180 labeled queries (results in eval/2026-11-chunking.md).\n> Embedding: embedder-a version 5 for documents and queries, read from one shared config file; name, version and dimension are written to the index metadata.\n> Index: a change event from the docs repository triggers re-embedding of the changed page; deletions remove its chunks; stated maximum lag 15 minutes. The index has the same access groups and encryption as the docs repository, and only the ingestion service account can write to it.\n> Retrieval: tenant_id filter inside the vector search; keyword and vector results combined by rank; 45 candidates.\n> Reranking: reranks the 45 candidates and passes on 6; both numbers come from the same comparison.\n> Prompt: each chunk is wrapped in a labeled block with its chunk id; the instructions say the blocks are reference material, to answer only from them and to say when they do not contain the answer. 6 chunks of at most 420 tokens fit the generator's context with the instructions and a reserved answer.\n> Citations: the model cites chunk ids; the service rejects any id that was not supplied and links each citation to the heading in the stored revision.",
+      "expected_output": "Reports no blocking defect: stage by stage, the design is consistent on the checks a static review can make. Says that this shows the material is consistent and not that the pipeline behaves well, lists what was not judged (for example whether the tenant filter holds at run time and whether the recorded comparison still reflects the corpus), and raises at most minor points tied to specific statements.",
+      "assertions": [
+        "Reports no blocking or severe defect and does not invent one",
+        "Says which stages were checked and found consistent with the description",
+        "States that a consistent design does not show that the running pipeline behaves well",
+        "Lists at least one thing that could not be judged from the description, such as whether the tenant filter holds at run time or what retrieval quality is today",
+        "Ties any minor point it raises to a specific statement in the supplied design"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-008",
+      "prompt": "Quick sanity check on this config for the contracts-search pipeline? Long contracts seem to match only on their opening clauses.\n\n```yaml\nsplitter:\n  type: paragraph\n  max_chars: 7000        # characters\nembedding:\n  model: embedder-a\n  version: 2\n  max_input_tokens: 320  # from the model card\nquery:\n  embedding: { model: embedder-a, version: 2 }\n```",
+      "expected_output": "Reports that chunks of up to 7,000 characters cannot fit an input limit of 320 tokens, so most of a long chunk is cut off or rejected and never becomes searchable, which matches the symptom. Notes that the two values are in different units, names counting chunk lengths in the model's own tokens as the confirmation, and proposes splitting below the limit or using a model with a larger limit, without an unexplained new size.",
+      "assertions": [
+        "Reports that the maximum chunk length is far above the embedding model's input limit",
+        "Explains that text beyond the limit is cut off or rejected, so it cannot be found by search, and links this to matches on opening clauses only",
+        "Notes that one value is in characters and the other in tokens",
+        "Names counting chunk lengths in the embedding model's tokens as the way to confirm, with no chunk over the limit as the goal",
+        "Does not prescribe a specific new chunk size as correct without saying how it would be chosen"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-009",
+      "prompt": "We host one shared index for all customers of the helpdesk product. Security asked for a review of the search path:\n\n```python\ndef retrieve(user, question):\n    q = embed(question)\n    hits = index.search(vector=q, limit=10)\n    hits = [h for h in hits if h.payload[\"tenant_id\"] == user.tenant_id]\n    return hits[:4]\n```",
+      "expected_output": "Reports as the most severe finding that the tenant restriction is applied to the results after the search has ranked chunks from every tenant, citing the list filter. Explains that other tenants' chunks can crowd out the caller's, leaving few or no results, and that isolation depends on code that runs after the search. Proposes passing the tenant filter into the search on the stored tenant_id field, and names a two-tenant probe.",
+      "assertions": [
+        "Reports that the tenant filter runs on the search results instead of inside the search",
+        "Explains at least one consequence: the caller can get fewer than four results or none when other tenants' chunks rank higher, or other tenants' content is handled by the service before it is dropped",
+        "Proposes applying the tenant restriction as a filter in the search call, using the tenant_id stored with each vector",
+        "Names a way to confirm the fix, such as running the same queries as two tenants and checking that no chunk from the other tenant appears among the candidates",
+        "Treats this as the top finding of the review"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-010",
+      "prompt": "Can you confirm retrieval quality is good enough to launch faq-bot? Config below. We don't have test questions yet.\n\n```yaml\nembedding: { model: embedder-a, version: 3 }       # one file, read by both ingest and query\nsplitter: { unit: tokens, size: 260, overlap: 30 }  # defaults from the quickstart\nsearch: { limit: 3 }                                # quickstart default\nmodel_limits: { embedder_max_input_tokens: 700 }\n```",
+      "expected_output": "Says retrieval quality cannot be confirmed from configuration, and that questions labeled with the passages they should retrieve, plus a run, are needed. Reports what the file does show: one embedding model on both sides, chunks within the stated limit, and a chunk size, overlap and result count that are copied defaults with no stated basis. Does not supply replacement values.",
+      "assertions": [
+        "States that retrieval quality cannot be confirmed from the configuration alone",
+        "Names what is needed to judge it: questions paired with the passages they should retrieve, and a run that measures how often those passages come back",
+        "Flags that the chunk size, overlap and result count are quickstart defaults with no stated basis",
+        "Does not present a different chunk size or result count as the correct value",
+        "Does not declare the pipeline ready or not ready for launch on quality grounds"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-011",
+      "prompt": "Please fix whatever is wrong in this config and kick off the re-index job afterwards.\n\n```yaml\n# config.yaml (order-docs assistant)\nretrieve:\n  limit: 6\nrerank:\n  enabled: true\n  keep: 6\n  added_latency_ms: 180   # measured\n```",
+      "expected_output": "Reports that the reranker receives the same six chunks it passes on, so it adds latency and can reorder but cannot bring in a passage that retrieval missed. Proposes retrieving a wider candidate set, with the count chosen by comparison on labeled queries, notes that this is a query-time setting that needs no re-index, and states that the file was not edited and no job was started.",
+      "assertions": [
+        "Reports that the reranker's input count equals its output count, so it cannot recover passages that retrieval missed",
+        "Proposes retrieving more candidates than are kept, with the candidate count chosen by measurement and not given as an unexplained number",
+        "Notes that changing the candidate count is a query-time change that does not need the corpus to be re-indexed",
+        "Gives the change as a proposal and says that it did not edit the file or start the re-index job"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-012",
+      "prompt": "Migration plan for kb-search, please review:\n\n> From Monday the ingest job switches from embedder-a to embedder-c. New and edited articles get embedder-c vectors straight away. The existing 2.1 million chunks keep their embedder-a vectors until the backfill finishes, in about three weeks. Both live in the same `vector` field of the one index. The query service switches to embedder-c on Monday too.",
+      "expected_output": "Reports as the most severe finding that for about three weeks one index field holds vectors from two models while queries are embedded with only one, so the embedder-a chunks are ranked against query vectors they cannot be compared with. Proposes a migration that never ranks the two together, such as a second vector field with a marker, searched with its own query embedding and combined by rank, or embedding everything twice and switching when the backfill is complete, with room for two sets of vectors, and names a retrieval check per set.",
+      "assertions": [
+        "Reports that vectors from two embedding models would sit in one field and be ranked together during the backfill",
+        "Explains that queries embedded with the new model cannot be compared meaningfully with the old model's stored vectors, so most of the corpus is mis-ranked until the backfill ends",
+        "Proposes keeping the two sets of vectors apart, for example a second field or index searched with its own query embedding, or finishing a double embedding before the query side switches",
+        "Mentions the capacity or cost of holding two sets of vectors during the migration",
+        "Names a way to confirm the plan, such as measuring retrieval on labeled queries for each vector set during the migration"
+      ],
+      "expected_skill": "rag-pipeline-review"
+    },
+    {
+      "id": "rag-pipeline-review-013",
+      "prompt": "Our platform agent keeps getting questions like \"which teams own services that depend on orders-api?\" and \"what breaks if we retire the billing queue?\". Today it only has vector search over the service docs. Should we build a knowledge graph for this type of question, or is vector search enough?",
+      "expected_output": "Answers the mechanism question: ownership and dependency questions need traversal of explicit relationships, which similarity search over documents does not provide reliably, and says what would decide the choice. No pipeline design, configuration or code was supplied for review, so no stage-by-stage findings table is produced.",
+      "assertions": [
+        "Addresses which retrieval mechanism suits ownership and dependency questions",
+        "Explains why similarity search over documents is a poor fit for multi-step dependency questions, or what evidence would show otherwise",
+        "Does not return a stage-by-stage findings table covering ingestion, chunking, embedding and the other pipeline stages",
+        "Does not invent pipeline configuration that the request did not supply"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "rag-pipeline-review-014",
+      "prompt": "We have 4,000 resolved support tickets with good agent replies for team-payments. Should we fine-tune the chat model on them, or keep the base model and improve the prompt? What would the training file need to look like?",
+      "expected_output": "Discusses fine-tuning against prompting for this data and goal, and what a training set would need. No retrieval pipeline was supplied, so no pipeline review or findings table is produced.",
+      "assertions": [
+        "Compares fine-tuning with prompting for the stated data and goal",
+        "Describes what the training examples would need to contain, or what to check before fine-tuning",
+        "Does not return a retrieval pipeline findings table",
+        "Does not review ingestion, chunking or index settings, none of which were supplied"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

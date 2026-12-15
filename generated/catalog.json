@@ -3755,6 +3755,39 @@
       "contentSha256": "6805108cb3f7c2c754ad5c172f639ad3fb0434483592ee686fdad6e1070d5a78"
     },
     {
+      "name": "rag-pipeline-review",
+      "version": "1.0.0",
+      "description": "Review a retrieval-augmented generation (RAG) pipeline's design, configuration or code stage by stage, from ingestion to citations, and return findings with evidence, severity, fix and a confirming measurement. Use before building or changing a pipeline. Reads and reports only.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "enterprise-agent-architecture"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. The statements on separating retrieved text from instructions and on protecting an index were checked against two OWASP Gen AI Security Project pages. The skill states no product fact, names no product, library or model, and carries no default number. Not run against a model.",
+        "urls": [
+          "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews a retrieval pipeline's design, configuration or code across eight stages (ingestion, chunking, embedding, index, retrieval, reranking, prompt assembly, citations) without running or changing anything. Returns a stage map, a findings table (stage, check, evidence in the supplied material, severity of blocking, major or minor, proposed fix, confirming measurement), and a list of what could not be judged, such as retrieval quality without a labeled query set. Supplies no default numbers and leaves retrieval-mechanism and source-precedence decisions to enterprise-agent-architecture.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/rag-pipeline-review",
+      "fileCount": 5,
+      "uncompressedBytes": 47075,
+      "contentSha256": "b1b136e5109f9d59d8020b4270dc50d4c2349d3b4ec3f3afc15e93757a0c7556"
+    },
+    {
       "name": "rapid-onboarding",
       "version": "1.4.0",
       "description": "Framework for getting up to speed fast in a new role, team, codebase, or domain. Use when starting a new job or project, ramping up on an unfamiliar system, onboarding, or drowning in docs, meetings and acronyms without traction. Sorts incoming information into Facts, Processes, and Concepts, each learned differently, and uses a question log to measure progress.",

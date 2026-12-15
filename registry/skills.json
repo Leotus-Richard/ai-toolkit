@@ -3370,6 +3370,31 @@
       "evaluations": []
     },
     {
+      "name": "rag-pipeline-review",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "related": [
+        "enterprise-agent-architecture"
+      ],
+      "provenance": {
+        "kind": "original",
+        "urls": [
+          "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        ],
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. The statements on separating retrieved text from instructions and on protecting an index were checked against two OWASP Gen AI Security Project pages. The skill states no product fact, names no product, library or model, and carries no default number. Not run against a model."
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15",
+          "bump": "initial",
+          "expectedBehavior": "Reviews a retrieval pipeline's design, configuration or code across eight stages (ingestion, chunking, embedding, index, retrieval, reranking, prompt assembly, citations) without running or changing anything. Returns a stage map, a findings table (stage, check, evidence in the supplied material, severity of blocking, major or minor, proposed fix, confirming measurement), and a list of what could not be judged, such as retrieval quality without a labeled query set. Supplies no default numbers and leaves retrieval-mechanism and source-precedence decisions to enterprise-agent-architecture."
+        }
+      ],
+      "evaluations": []
+    },
+    {
       "name": "rapid-onboarding",
       "category": "workflow",
       "license": "Apache-2.0",
