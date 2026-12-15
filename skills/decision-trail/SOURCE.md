@@ -45,3 +45,19 @@ Renamed from `show-me-your-work` to `decision-trail`. The new name uses the word
 ## Changes in 3.1.0 (6 December 2026)
 
 Added the `## Left to a person` section that every skill in this library carries. It refuses a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and leaves a work item's size and impact for a person to set. Wiki documentation and comments in code stay allowed. Nothing else in the skill changed.
+
+## Changes in 3.2.0 (15 December 2026)
+
+Step 6 is added to Instructions, with a second example and two troubleshooting rows. When work resumes in a new session, after a handover to another agent, or from a compacted or summarized context, a row is read as a pointer. The evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row, which names the `ts` of the row checked and records whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only the rows the next action depends on are re-checked. Steps 1 to 5, the scope limits and the outputs are unchanged.
+
+Step 6 governs reading rows back. It does not change what starts a run: the upstream original counts a summary of a conversation as part of the same run.
+
+This is the library's own text in `SKILL.md`. Nothing under `references/upstream/` changed. The SHA-256 of `references/upstream/ORIGINAL-SKILL.md` was recomputed after the edit and equals the value recorded at the top of this file.
+
+The work that informed the change is *Remembering Is Not Being Right: Long-Horizon Agents Hold State but Do Not Check It* (<https://arxiv.org/abs/2612.11030>). Across 48 runs, the paper reports that for three of the four models tested 53.0% of failures carried a wrong value forward, and that such failures rose from 0.2% of required actions at depth 1 to 21.4% at depth 4 or more. When the authors edited the agent's own record, the edit reached the next action in 23 of 30 cases and was corrected before that action in 1 of 30.
+
+The paper comes from the repository owner's reading library and is named as attribution. The added text is original wording for this repository. No sentence, table, figure or example from the paper is reproduced, and it is not presented as endorsing this skill.
+
+Upstream documentation checked: none, because the change states no product fact. The arXiv listing was opened on 15 December 2026 to confirm the title.
+
+Limits of the evidence: the paper measured agents doing rule-governed casework by email, and its record-edit test did not cover every model and harness in the study. Applying its findings to a decision trail kept during software work is an inference. The change was not run against a model. `evals/decision-trail/evals.json` is new and holds 13 cases, among them trail rows whose evidence no longer matches the code, rows that still hold and two negatives. None has been run.

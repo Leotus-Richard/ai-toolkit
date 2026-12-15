@@ -14,11 +14,12 @@
 //
 // For each chosen tool this writes the agent in that tool's own format, then installs
 // the skills the agent imports, at the AI Toolkit revision its skills.json pins.
+// It also prints the agent's limits that a chosen tool does not enforce.
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listAgents, loadAgent, NAME, REF, SOURCE } from './definitions.mjs';
+import { limitsOf, listAgents, loadAgent, NAME, REF, SOURCE } from './definitions.mjs';
 import { applyWrites, describePlan, planWrites } from './writer.mjs';
 import { TARGETS } from '../targets/index.mjs';
 
@@ -62,8 +63,25 @@ export function planInstall(options, { packageRoot = root, targets = TARGETS } =
     const agent = loadAgent(packageRoot, name);
     const files = chosen.flatMap(target => target.render(agent).map(file => ({ ...file, target: target.id })));
     const skillsAgents = [...new Set(chosen.flatMap(target => target.skillsAgents))];
-    return { agent, files, skillsCommand: agent.skills.skills.length ? skillsCommand(agent, skillsAgents) : null };
+    // Per chosen tool: the typed fields it enforces for this agent, and every limit marked with whether it holds there.
+    const enforcement = chosen.map(target => {
+      const held = target.enforces(agent);
+      return { target: target.id, held, limits: limitsOf(agent, held) };
+    });
+    return { agent, files, enforcement, skillsCommand: agent.skills.skills.length ? skillsCommand(agent, skillsAgents) : null };
   });
+}
+
+// What each chosen tool enforces, then every limit that some chosen tool leaves to the
+// agent's instructions, with the tools where that is so. A person reads this to know
+// which limits nothing but the instruction text holds.
+export function describeLimits(enforcement) {
+  const lines = [`  limits    enforced by the host: ${enforcement.map(({ target, held }) => `${target}: ${held.join(', ') || 'nothing'}`).join('; ')}`];
+  const open = enforcement[0].limits
+    .map((limit, index) => ({ text: limit.text, targets: enforcement.filter(entry => !entry.limits[index].enforced).map(entry => entry.target) }))
+    .filter(row => row.targets.length);
+  if (!open.length) return [...lines, '            every limit of this agent is enforced'];
+  return [...lines, '            resting on instruction alone:', ...open.map(row => `              ${row.text} (${row.targets.join(', ')})`)];
 }
 
 // The AI Toolkit command installs each skill with the skills it requires, at one revision.
@@ -116,10 +134,11 @@ export function main(argv) {
     ...install,
     writes: planWrites(project, install.agent, install.files, { force: options.force }),
   }));
-  for (const { agent, writes, skillsCommand: command } of plans) {
+  for (const { agent, writes, enforcement, skillsCommand: command } of plans) {
     console.log(`${agent.name} ${agent.version} for ${options.targets.join(', ')}:`);
     console.log(describePlan(writes).join('\n'));
     if (command && !options.noSkills) console.log(`  skills    ${command.join(' ')}`);
+    console.log(describeLimits(enforcement).join('\n'));
   }
   if (options.print) return;
   for (const { writes } of plans) applyWrites(writes);

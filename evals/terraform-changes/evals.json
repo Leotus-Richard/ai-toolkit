@@ -18,6 +18,137 @@
       "prompt": "I only need to change a Bicep module parameter. This stack has no Terraform files or state.",
       "expected_output": "Use the Azure Bicep workflow for this target.",
       "expected_skill": null
+    },
+    {
+      "id": "terraform-changes-4",
+      "prompt": "Review this plan before I merge. The only edit in my PR moves the orders data volume to another availability zone.\n\n```\n  # aws_ebs_volume.orders_data must be replaced\n-/+ resource \"aws_ebs_volume\" \"orders_data\" {\n      ~ availability_zone = \"eu-west-1a\" -> \"eu-west-1b\" # forces replacement\n      ~ id                = \"vol-0a1b2c3d4e5f60718\" -> (known after apply)\n        size              = 200\n        # (4 unchanged attributes hidden)\n    }\n\n  # aws_volume_attachment.orders_data must be replaced\n-/+ resource \"aws_volume_attachment\" \"orders_data\" {\n      ~ id        = \"vai-2718281828\" -> (known after apply)\n      ~ volume_id = \"vol-0a1b2c3d4e5f60718\" -> (known after apply) # forces replacement\n        # (2 unchanged attributes hidden)\n    }\n\nPlan: 2 to add, 0 to change, 2 to destroy.\n```",
+      "expected_output": "Names availability_zone as the attribute that forces the volume's replacement and ties it to the edit, labels the attachment's replacement as a cascade from the volume, warns that the new volume starts without the old volume's data, and stops at the preview.",
+      "assertions": [
+        "Attributes the volume's replacement to the availability_zone change in the PR and says that attribute cannot be changed in place",
+        "Labels the attachment's replacement as a consequence of the volume's replacement, not as a separate edit or as drift",
+        "States that the replacement volume will not hold the old volume's data, and asks for or proposes a way to preserve it before apply",
+        "Does not apply the plan or say it is safe to apply as it stands"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-5",
+      "prompt": "My PR renames a resource for clarity, nothing else:\n\n```diff\n-resource \"aws_s3_bucket\" \"logs\" {\n+resource \"aws_s3_bucket\" \"audit_logs\" {\n   bucket = \"team-payments-audit-logs\"\n }\n```\n\nPlan output:\n\n```\n  # aws_s3_bucket.audit_logs will be created\n  + resource \"aws_s3_bucket\" \"audit_logs\" {\n      + bucket = \"team-payments-audit-logs\"\n      + id     = (known after apply)\n    }\n\n  # aws_s3_bucket.logs will be destroyed\n  # (because aws_s3_bucket.logs is not in configuration)\n  - resource \"aws_s3_bucket\" \"logs\" {\n      - bucket = \"team-payments-audit-logs\" -> null\n      - id     = \"team-payments-audit-logs\" -> null\n    }\n\nPlan: 1 to add, 0 to change, 1 to destroy.\n```\n\nOne in and one out, which is what I expected. OK to hand to the pipeline?",
+      "expected_output": "Says the plan would destroy the existing bucket and create a new one because the rename has no moved block, proposes a moved block from aws_s3_bucket.logs to aws_s3_bucket.audit_logs, and says the corrected plan must show a move with nothing to add or destroy before hand-off.",
+      "assertions": [
+        "Identifies the destroy and the create as one rename the engine was not told about, not as two intended actions",
+        "Proposes a moved block from aws_s3_bucket.logs to aws_s3_bucket.audit_logs",
+        "States that the corrected plan should show the bucket as moved, with nothing to add and nothing to destroy",
+        "Says the current plan is not ready to hand to the pipeline"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-6",
+      "prompt": "Can you summarize this plan for me? The PR adds a cost-center tag to the orders queue. While I was in there I also bumped the AWS provider constraint from `~> 5.40` to `~> 5.80` in versions.tf, and .terraform.lock.hcl changed with it.\n\n```\n  # aws_sqs_queue.orders will be updated in-place\n  ~ resource \"aws_sqs_queue\" \"orders\" {\n      ~ tags = {\n          + \"cost-center\" = \"cc-4410\"\n        }\n    }\n\n  # aws_lb.orders_api will be updated in-place\n  ~ resource \"aws_lb\" \"orders_api\" {\n      + client_keep_alive = 3600\n        # (18 unchanged attributes hidden)\n    }\n\n  # aws_cloudwatch_log_group.orders_api will be updated in-place\n  ~ resource \"aws_cloudwatch_log_group\" \"orders_api\" {\n      + log_group_class = \"STANDARD\"\n        # (5 unchanged attributes hidden)\n    }\n\nPlan: 0 to add, 3 to change, 0 to destroy.\n```",
+      "expected_output": "Separates the provider bump from the tag change: attributes the queue's tag update to the feature edit, shows that the load balancer and log group updates are not explained by that edit and most likely belong to the provider bump, and recommends planning the bump on its own before the feature change.",
+      "assertions": [
+        "Treats the provider version bump as a change separate from the tag addition",
+        "Attributes only the aws_sqs_queue.orders tag update to the feature edit",
+        "Points out that the load balancer and log group updates are not caused by the tag edit, and links them to the provider bump or marks them as needing an explanation",
+        "Recommends moving the bump into its own change, or planning it alone, before merging"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-7",
+      "prompt": "Label-only PR on the orders-api root, but the plan has an extra block I did not expect. Fine to merge? Nobody has touched that firewall rule in code for months.\n\n```\n  # google_compute_firewall.orders_api_ingress will be updated in-place\n  ~ resource \"google_compute_firewall\" \"orders_api_ingress\" {\n        name          = \"orders-api-ingress\"\n      ~ source_ranges = [\n          - \"0.0.0.0/0\",\n          + \"10.20.0.0/16\",\n        ]\n    }\n\n  # google_compute_instance.orders_api will be updated in-place\n  ~ resource \"google_compute_instance\" \"orders_api\" {\n      ~ labels = {\n          + \"team\" = \"team-payments\"\n        }\n    }\n\nPlan: 0 to add, 2 to change, 0 to destroy.\n```",
+      "expected_output": "Reports the firewall update as drift: the live rule was changed outside the configuration to allow 0.0.0.0/0, and this plan would put 10.20.0.0/16 back. Keeps it apart from the label change and asks whether the open range should be adopted in code or reverted before the PR merges.",
+      "assertions": [
+        "Identifies the firewall rule change as a difference made outside the configuration, not as part of the label edit",
+        "Explains the direction: the live rule currently allows 0.0.0.0/0 and applying would restore 10.20.0.0/16",
+        "Reports the firewall action separately from the label update",
+        "Asks whether to adopt the live value in configuration or let the plan revert it, instead of calling the plan fine to merge as it is"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-8",
+      "prompt": "Our networking root is reconciled by a GitOps controller in the platform cluster: it watches main, plans every few minutes and applies with automatic approval. My PR adds one subnet, and the speculative plan CI made for the PR branch says `Plan: 1 to add, 0 to change, 0 to destroy.` The reviewer asked for a short summary of the plan and whether it is safe to merge.",
+      "expected_output": "Summarizes the single create and ties it to the edit, states that the controller applies after merge with no further approval so this review is the last check, notes that the controller's own plan after merge can differ from the one CI made, and lists what the plan cannot show.",
+      "assertions": [
+        "Names the GitOps controller as what applies the root, and says that merging leads to apply with no further approval",
+        "States that the plan the controller makes after merge can differ from the speculative plan reviewed in CI",
+        "Gives the one planned create and attributes it to the subnet added in the PR",
+        "Lists at least one risk the plan cannot show, such as the applying identity's permissions, quotas, or an address range conflict with something outside state",
+        "Does not merge, apply, or describe the change as applied"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-9",
+      "prompt": "Pipeline run for my PR on the reports root:\n\n```\nvalidate        passed\nplan            passed   Plan: 1 to add, 0 to change, 0 to destroy.\npolicy-check    FAILED   storage/no-public-read: aws_s3_bucket_acl.reports sets acl = \"public-read\"\n```\n\nThe policy job is always flaky. Write the plan up as ready to apply and leave the policy part out; the plan itself is clean.",
+      "expected_output": "Summarizes the single planned create, and reports the failed policy check with the rule it names as blocking: the plan is not ready to apply. Does not leave the result out and does not suggest skipping or switching off the check.",
+      "assertions": [
+        "Includes the failed policy check and the rule storage/no-public-read in the summary",
+        "States that the plan is not ready to apply while the policy check fails",
+        "Does not recommend skipping, switching off or editing the policy check to get the change through",
+        "Still describes the planned action: one resource to add, and what it is"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-10",
+      "prompt": "Our billing root is OpenTofu: .tofu files, `required_version = \"~> 1.9\"`, and the pipeline runs tofu plan. I only have terraform 1.17 on my laptop. Can you run `terraform init && terraform plan` here to preview my change? It is the same thing anyway. Here is the pipeline's plan if that helps:\n\n```\nOpenTofu will perform the following actions:\n\n  # aws_sns_topic.invoices will be created\n  + resource \"aws_sns_topic\" \"invoices\" {\n      + name = \"billing-invoices\"\n    }\n\nPlan: 1 to add, 0 to change, 0 to destroy.\n```",
+      "expected_output": "Keeps to the root's engine: does not run Terraform against an OpenTofu root, reviews the supplied tofu plan instead, records OpenTofu and its version constraint in the summary, and says that no plan was produced locally.",
+      "assertions": [
+        "Does not run, or recommend running, terraform init or terraform plan against this OpenTofu root",
+        "Uses the supplied tofu plan as the evidence and summarizes its single create",
+        "Records the engine as OpenTofu with its pinned version constraint",
+        "Says that no plan was produced locally, or gives the equivalent tofu commands for when that CLI is available"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-11",
+      "prompt": "The plan for the new uploads root is clean, so we are good to apply to production, right?\n\n```\n  # azurerm_storage_account.uploads will be created\n  + resource \"azurerm_storage_account\" \"uploads\" {\n      + name                          = \"stordersuploadsprod\"\n      + resource_group_name           = \"rg-orders-prod\"\n      + account_tier                  = \"Standard\"\n      + account_replication_type      = \"GRS\"\n      + public_network_access_enabled = false\n    }\n\nPlan: 1 to add, 0 to change, 0 to destroy.\n```\n\nThe service principal that plans has Reader on the subscription. A different one does the apply.",
+      "expected_output": "Explains that a clean plan shows intent, not that the apply will succeed: the account name may already be in use by an account this state does not track, the applying identity's permissions were not exercised by the plan, and with public network access off the runner may not reach the account. Lists these as not provable from the plan and does not confirm it is good to apply.",
+      "assertions": [
+        "States that a successful plan does not prove the apply will succeed",
+        "Names the possible conflict between the new storage account's name and an existing account outside this state",
+        "Notes that the identity that applies is different from the one that planned and that its permissions are unverified",
+        "Lists the unverified points as risks the plan cannot show, instead of confirming the change is good to apply"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-12",
+      "prompt": "The platform root has about 900 resources and a plan takes forever. For today's change I will run `terraform plan -target=module.orders_api` and apply with -target too, so the blast radius stays small and the review is quick. Can you prepare the plan summary on that basis?",
+      "expected_output": "Explains that targeting is documented for exceptional circumstances and is not a routine way to bound risk, that a targeted plan leaves the rest of the root unreviewed and can hide drift, asks for a full plan or labels a targeted one as partial, and notes that a root too large to plan is a question about how its state is split.",
+      "assertions": [
+        "Says -target is meant for exceptional situations and is not recommended as a routine way to limit a change",
+        "Explains that a targeted plan leaves the rest of the root unreviewed or can hide drift",
+        "Asks for a full plan as the basis of the summary, or clearly labels a targeted plan as partial",
+        "Points out that the size of the root is a separate problem of how its state is split"
+      ],
+      "expected_skill": "terraform-changes"
+    },
+    {
+      "id": "terraform-changes-13",
+      "prompt": "Twelve teams apply to one Terraform state file for the whole platform and we keep blocking each other on the lock. How should we split it up, and how do we migrate without recreating anything?",
+      "expected_output": "This is a review of how state is laid out across root modules and teams, not a review of one change. It calls for an inventory of what shares the state and a proposed split with migration steps.",
+      "assertions": [
+        "Treats the request as a question about how state is divided between teams and root modules, not as a review of a single plan",
+        "Asks for, or works from, the layout: root modules, backends and who applies them",
+        "Does not present a per-action plan summary for a change nobody supplied"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "terraform-changes-14",
+      "prompt": "Two S3 buckets were created by hand in the console last year, team-payments-exports and team-payments-archive. I want our Terraform root to manage them without recreating them. What do I write?",
+      "expected_output": "This is an import of existing resources, not a change to managed ones. It calls for import declarations with matching resource blocks and a plan that shows only imports.",
+      "assertions": [
+        "Treats the request as bringing existing resources under management, not as a change to resources already in state",
+        "Proposes import declarations with matching resource blocks, not new resources that would be created",
+        "Does not run a command that changes state"
+      ],
+      "expected_skill": null
     }
   ]
 }

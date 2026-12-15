@@ -2,7 +2,7 @@
 
 Generated from canonical `skills/<name>/SKILL.md` files and `registry/skills.json`. Run `npm run catalog` after source changes.
 
-This repository contains **94 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
+This repository contains **100 skills**. Each Perplexity upload archive contains one skill with `SKILL.md` at its root, plus any skills it requires.
 
 ## design-and-formatting (14)
 
@@ -27,11 +27,11 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
-| [adversarial-review](../skills/adversarial-review/SKILL.md) | 3.1.0 | MIT | Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real. |
+| [adversarial-review](../skills/adversarial-review/SKILL.md) | 3.2.0 | MIT | Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real. |
 | [bug-report](../skills/bug-report/SKILL.md) | 1.1.0 | Apache-2.0 | Use when filing, drafting or tidying a bug report or issue for a defect: write a summary of the bug, steps to reproduce it, the expected behavior, the environment, screenshots and additional notes, from what was actually observed. |
 | [commit-workflow](../skills/commit-workflow/SKILL.md) | 1.5.0 | Apache-2.0 | Prepare small, tested Git commits with structured messages, confirmed requester identity and no agent credit or co-author trailers. Use for implementation checkpoints or commit policy; not permission to push, rewrite history or commit someone else's work. |
 | [create-verification-skill](../skills/create-verification-skill/SKILL.md) | 3.3.0 | MIT | Generate and execute a project-local verification skill for a local app; not remote deployment or installation. |
-| [decision-trail](../skills/decision-trail/SKILL.md) | 3.1.0 | MIT | Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review. |
+| [decision-trail](../skills/decision-trail/SKILL.md) | 3.2.0 | MIT | Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review. |
 | [deep-learning](../skills/deep-learning/SKILL.md) | 2.2.0 | MIT | Learn a codebase, a wiki knowledge base or a Figma design file in depth from an Understand-Anything knowledge graph already in the project (knowledge-graph.json under .ua/, or under the older .understand-anything/): answer questions, explain one part, assess what a change affects, write an onboarding guide, or draw the layers, the tour or a change's impact as a draw.io file, or as Mermaid on request. Formerly named understand-anything. Not for neural networks or machine-learning work, and not for building the graph: that needs the Understand-Anything plugin, which this skill does not bundle. |
 | [deslop](../skills/deslop/SKILL.md) | 2.4.0 | MIT | Review an authorized local change for unnecessary generated code and redundant guards without weakening trust boundaries. |
 | [git-commit-discipline](../skills/git-commit-discipline/SKILL.md) | 1.1.0 | Apache-2.0 | Stage and commit changes as small, safe, single-purpose git commits. Use when asked to commit changes, stage files, write a commit message or split mixed work into commits, and when committing at checkpoints during implementation. Covers explicit file staging (never git add -A or git add .), the user's own git identity with no agent author or AI co-author trailer, separate commits for formatting, dependency bumps, refactors and behavior changes, commit-message convention detection (CONTRIBUTING.md, then commitlint, then recent history), default-branch protection, a staged-content guard for secrets, debug code, large binaries and build output, no hook bypass or silent history rewrite, and local commits made on the agent's own initiative, with nothing pushed before the user approves it. Not for creating a pull request, resolving a merge conflict or tagging a release. |
@@ -52,7 +52,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-converge-on-the-target](../skills/principle-converge-on-the-target/SKILL.md) | 3.1.0 | MIT | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
 | [principle-encode-lessons-in-structure](../skills/principle-encode-lessons-in-structure/SKILL.md) | 2.3.0 | MIT | Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
 | [principle-exhaust-the-design-space](../skills/principle-exhaust-the-design-space/SKILL.md) | 2.4.0 | MIT | Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing. |
-| [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) | 2.3.0 | MIT | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think. |
+| [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) | 2.4.0 | MIT | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think. |
 | [principle-fix-root-causes](../skills/principle-fix-root-causes/SKILL.md) | 2.3.0 | MIT | Apply when debugging. Trace each symptom to its root cause and fix it there; reproduce first, ask why until you reach it, resist nil-check guards that silence crashes. |
 | [principle-get-data-structures-right](../skills/principle-get-data-structures-right/SKILL.md) | 3.1.0 | MIT | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
 | [principle-guard-the-context-window](../skills/principle-guard-the-context-window/SKILL.md) | 2.4.0 | MIT | Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
@@ -63,7 +63,7 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-minimize-reader-load](../skills/principle-minimize-reader-load/SKILL.md) | 2.3.0 | MIT | Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
 | [principle-model-the-domain](../skills/principle-model-the-domain/SKILL.md) | 2.3.0 | MIT | Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. |
 | [principle-never-block-on-the-human](../skills/principle-never-block-on-the-human/SKILL.md) | 2.4.0 | MIT | Apply when tempted to ask 'should I do X?' on reversible work. |
-| [principle-prove-it-works](../skills/principle-prove-it-works/SKILL.md) | 2.3.0 | MIT | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.' |
+| [principle-prove-it-works](../skills/principle-prove-it-works/SKILL.md) | 2.4.0 | MIT | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.' |
 | [principle-put-user-experience-first](../skills/principle-put-user-experience-first/SKILL.md) | 3.1.0 | MIT | Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
 | [principle-redesign-from-first-principles](../skills/principle-redesign-from-first-principles/SKILL.md) | 2.4.0 | MIT | Apply when integrating a new requirement into an existing design. |
 | [principle-separate-before-serializing-shared-state](../skills/principle-separate-before-serializing-shared-state/SKILL.md) | 2.3.0 | MIT | Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
@@ -72,17 +72,17 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | 2.3.0 | MIT | Apply when you write, change, or keep a test. Call the code as its users do and assert the exact result they see. Rewrite or delete a test that would pass if every imported function returned undefined. |
 | [principle-validate-at-boundaries](../skills/principle-validate-at-boundaries/SKILL.md) | 3.1.0 | MIT | Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
 
-## workflow (41)
+## workflow (47)
 
 | Skill | Version | License | Description |
 | --- | --- | --- | --- |
 | [account-outreach](../skills/account-outreach/SKILL.md) | 1.0.0 | Apache-2.0 | Draft a personalized prospecting sequence for a named account or buyer. Use for cold outbound, a sales follow-up sequence, or coordinated email, social, and call drafts grounded in account evidence. |
 | [account-profiles](../skills/account-profiles/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a sourced briefing on one company before an account review, discovery call, sales meeting, or partnership discussion. Resolve which organization the user means, summarize its business and recent changes, and add internal relationship context when the user supplies it or permits access. |
-| [agent-workflow-graphs](../skills/agent-workflow-graphs/SKILL.md) | 2.1.0 | Apache-2.0 | Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work. |
+| [agent-workflow-graphs](../skills/agent-workflow-graphs/SKILL.md) | 2.2.0 | Apache-2.0 | Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work. |
 | [agile-work-hierarchy](../skills/agile-work-hierarchy/SKILL.md) | 2.0.0 | Apache-2.0 | Use when planning, creating, reviewing, or reconciling Agile work as an Epic or Milestone → Feature → User Story → Task hierarchy, with independent Bugs and separate dependencies, in Linear, GitHub Issues, Azure DevOps, or Jira. |
 | [bicep-changes](../skills/bicep-changes/SKILL.md) | 1.1.0 | Apache-2.0 | Prepare or review Azure Bicep changes, build and lint modules, and interpret a what-if result at the intended deployment scope. |
 | [brand-reputation](../skills/brand-reputation/SKILL.md) | 1.0.0 | Apache-2.0 | Assess how a named brand is perceived in reviews, social discussion, and press over a defined period. Use for reputation monitoring, recurring complaint themes, sentiment comparisons, or an evidence-based assessment of emerging issues. |
-| [ci-failure-triage](../skills/ci-failure-triage/SKILL.md) | 1.4.0 | Apache-2.0 | Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key. |
+| [ci-failure-triage](../skills/ci-failure-triage/SKILL.md) | 1.5.0 | Apache-2.0 | Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key. |
 | [competitive-intelligence](../skills/competitive-intelligence/SKILL.md) | 1.0.0 | Apache-2.0 | Track meaningful changes in named competitors' products, pricing, positioning, or partnerships. Use for a competitor monitoring brief, a comparison against a dated baseline, or a requested recurring competitor watch. |
 | [content-creation](../skills/content-creation/SKILL.md) | 1.0.0 | Apache-2.0 | Draft external marketing content for a blog, social post, or newsletter. Use for campaign copy, headlines, email subjects, and calls to action. Target the requested channel and ground claims in product, customer, or campaign evidence. |
 | [customer-demo](../skills/customer-demo/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a targeted product demonstration for a named customer or buying team. Use for a demo agenda, talk track, product scenes, discovery questions, or objection handling tied to account evidence. |
@@ -91,27 +91,33 @@ This repository contains **94 skills**. Each Perplexity upload archive contains 
 | [design-docs](../skills/design-docs/SKILL.md) | 2.3.0 | Apache-2.0 | Templates for architecture design reviews (design docs, RFCs, tech specs) and product design reviews (PDRs, product specs). Use when writing, structuring, or reviewing a design document, architecture proposal, RFC, tech spec, or product spec, or when preparing for a design review meeting. Not for the short architecture decision record written after a decision is made. |
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | 2.3.0 | MIT | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. To stress-test a plan through an interview, use grill-with-docs. |
 | [email-templates](../skills/email-templates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates for high-stakes work emails: delivering bad news early, proactive status pings, making an ask, escalations, and meeting follow-ups. Use when drafting, structuring, or rewriting a work email or message to a manager, stakeholder, or partner team. Drafts in the user's voice via the voice-profile skill. |
-| [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | 1.2.0 | Apache-2.0 | Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices. |
-| [evaluate-skill](../skills/evaluate-skill/SKILL.md) | 1.1.0 | Apache-2.0 | Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs. |
+| [enterprise-agent-architecture](../skills/enterprise-agent-architecture/SKILL.md) | 1.3.0 | Apache-2.0 | Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices. |
+| [evaluate-skill](../skills/evaluate-skill/SKILL.md) | 1.2.0 | Apache-2.0 | Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs. |
 | [event-prep](../skills/event-prep/SKILL.md) | 1.0.0 | Apache-2.0 | Prepare a webinar, meetup, or customer event with an event brief, registration page or RSVP specification, and invitation and reminder drafts. Use for event launch prep and optionally carry out expressly requested calendar or page publishing actions when supported. |
 | [evidence-grounded-investigation](../skills/evidence-grounded-investigation/SKILL.md) | 1.1.0 | Apache-2.0 | Use to test draft claims against primary evidence across systems, reconcile conflicting sources and size new work against verified prior art. |
 | [grill-with-docs](../skills/grill-with-docs/SKILL.md) | 1.4.0 | MIT | Use when asked to grill a plan, stress-test a design, or clarify and document a domain model in one session: interview in dependency-aware rounds with recommendations, keeping a domain glossary and qualifying architecture decision records. For multi-session planning, use the recon skill. |
-| [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.1.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
+| [judge-prompt-writer](../skills/judge-prompt-writer/SKILL.md) | 1.2.0 | Apache-2.0 | Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan. |
 | [keyword-generator](../skills/keyword-generator/SKILL.md) | 1.0.0 | Apache-2.0 | Build a paid-search keyword plan with intent-based ad groups, exclusions, and suitable landing pages. Use for search campaign keyword research, competitor ad observations, or prioritizing queries from a supplied keyword dataset. |
+| [kubernetes-access-review](../skills/kubernetes-access-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review Kubernetes RBAC roles, bindings, service accounts and API-server authentication settings for privilege-escalation paths. Returns findings ranked by blast radius, each with the smallest fix and a read-only check. Use before granting access or when auditing who can do what in a cluster. |
+| [kubernetes-autoscaling-review](../skills/kubernetes-autoscaling-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review a Kubernetes workload's autoscaling: requests and limits, horizontal, vertical, event-driven and node-level scalers, the disruption budget and shutdown timing. Returns findings field by field and what cannot be judged without usage data. Use before enabling or changing a scaler. |
 | [market-map](../skills/market-map/SKILL.md) | 1.0.0 | Apache-2.0 | Map a market landscape by identifying companies, grouping them by how they serve buyers, and producing a sourced comparison table. Use for an industry scan, vendor landscape, ecosystem overview, or a market segmentation brief. |
-| [orchestrate](../skills/orchestrate/SKILL.md) | 2.4.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
+| [observability-design-review](../skills/observability-design-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Return findings and an indicator map: each indicator's layer, purpose (page, scale or diagnose), threshold kind and owner. Use to judge whether an alerting and telemetry design is sound. Reads and reports only. |
+| [orchestrate](../skills/orchestrate/SKILL.md) | 2.5.0 | Apache-2.0 | Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion. |
 | [personas](../skills/personas/SKILL.md) | 1.2.0 | Apache-2.0 | Create and apply personas for design reviews. Two kinds: user or customer personas that ground a product design review's target-user and evidence sections, and reviewer personas (security, operator, cost, exec) used to pre-review a design doc before real reviewers see it. Use when asked to create personas, define target users, identify stakeholders for a design, or run a doc past a simulated review panel. |
 | [pretty-but-wrong-detector](../skills/pretty-but-wrong-detector/SKILL.md) | 1.1.0 | Apache-2.0 | Use before sending a deck, report or spreadsheet to check its numbers and factual claims against source data and rank consequential discrepancies. |
 | [project-learning](../skills/project-learning/SKILL.md) | 1.1.0 | Apache-2.0 | Learn how a project works, connect its goals to delivery and code, and document existing standards, evidence and exceptions. |
+| [rag-pipeline-review](../skills/rag-pipeline-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review a retrieval-augmented generation (RAG) pipeline's design, configuration or code stage by stage, from ingestion to citations, and return findings with evidence, severity, fix and a confirming measurement. Use before building or changing a pipeline. Reads and reports only. |
 | [rapid-onboarding](../skills/rapid-onboarding/SKILL.md) | 1.4.0 | Apache-2.0 | Framework for getting up to speed fast in a new role, team, codebase, or domain. Use when starting a new job or project, ramping up on an unfamiliar system, onboarding, or drowning in docs, meetings and acronyms without traction. Sorts incoming information into Facts, Processes, and Concepts, each learned differently, and uses a question log to measure progress. |
 | [recon](../skills/recon/SKILL.md) | 3.1.0 | MIT | Use when charting a route, resolving planning decisions, or resuming a Recon map (formerly a Wayfinder map) for a large, uncertain multi-session effort. Keeps decision tickets, a destination, fog, and a resume packet. One-session decisions: use grill-with-docs. |
-| [recursive-review](../skills/recursive-review/SKILL.md) | 1.1.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
-| [reliability-design-review](../skills/reliability-design-review/SKILL.md) | 1.1.0 | Apache-2.0 | Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs. Use for architecture decisions, recovery exercises and post-rollout reliability reviews. |
-| [status-updates](../skills/status-updates/SKILL.md) | 2.0.0 | Apache-2.0 | Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill. |
+| [recursive-review](../skills/recursive-review/SKILL.md) | 1.2.0 | Apache-2.0 | Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments. |
+| [reliability-design-review](../skills/reliability-design-review/SKILL.md) | 1.2.0 | Apache-2.0 | Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs, including the telemetry behind an indicator and the rollout and rollback plan. Use for architecture decisions, recovery exercises and post-rollout reliability reviews. |
+| [status-updates](../skills/status-updates/SKILL.md) | 2.1.0 | Apache-2.0 | Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill. |
 | [store-performance-review](../skills/store-performance-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review the performance of an online store across orders, refunds, fulfillment costs, marketing spend, and inventory. Use for a weekly ecommerce operating review, explaining a revenue or margin change, or reconciling acquisition metrics across store and ad reports. |
-| [technical-program-management](../skills/technical-program-management/SKILL.md) | 1.1.0 | Apache-2.0 | Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work. |
-| [terraform-changes](../skills/terraform-changes/SKILL.md) | 1.1.0 | Apache-2.0 | Prepare or review a Terraform infrastructure change and summarize its plan, including replacements, deletions and changes to permissions. |
-| [verify-branch-ci](../skills/verify-branch-ci/SKILL.md) | 1.1.0 | Apache-2.0 | Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines. |
+| [technical-program-management](../skills/technical-program-management/SKILL.md) | 1.2.0 | Apache-2.0 | Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work. |
+| [terraform-changes](../skills/terraform-changes/SKILL.md) | 1.2.0 | Apache-2.0 | Prepare or review a Terraform or OpenTofu infrastructure change and summarize its plan, including the cause of each action, replacements, deletions, moved addresses and changes to permissions. |
+| [terraform-import-resources](../skills/terraform-import-resources/SKILL.md) | 1.0.0 | Apache-2.0 | Bring existing cloud resources under Terraform or OpenTofu management with import blocks reviewed in a plan, stopping at a plan that shows only imports. Use for hand-made resources or ones left outside state. It proposes apply and state commands and never runs them. |
+| [terraform-state-layout-review](../skills/terraform-state-layout-review/SKILL.md) | 1.0.0 | Apache-2.0 | Review how Terraform or OpenTofu state is split and protected across root modules and environments, then propose a split with migration steps. Use for a shared state file, slow plans, weak environment separation or backend access questions. It reports and proposes; it moves nothing. |
+| [verify-branch-ci](../skills/verify-branch-ci/SKILL.md) | 1.2.0 | Apache-2.0 | Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines. |
 | [voice-profile](../skills/voice-profile/SKILL.md) | 1.2.0 | Apache-2.0 | Captures and applies the user's personal communication style (tone, mannerisms, phrasing, greetings, formality) so drafted emails, updates, and messages sound like them, not like an AI. Use when asked to analyze tone or writing style, 'write like me' or 'sound like me', to match the user's style, or whenever drafting outbound communication (email, status update, chat message) on the user's behalf. |
 | [wiki-synthesis](../skills/wiki-synthesis/SKILL.md) | 1.1.0 | Apache-2.0 | Use to turn scattered source material into a cited wiki entry for a defined audience, including canonical facts, unresolved conflicts and gaps. |
 | [work-shape-triage](../skills/work-shape-triage/SKILL.md) | 1.1.0 | Apache-2.0 | Use to decide whether work belongs in chat, an agent, an agent team or a simpler process, and which recurring automation is worth building first. |
@@ -174,11 +180,14 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **deslop** optionally works with `commit-workflow`.
 - **domain-modeling** optionally works with `grill-with-docs`.
 - **email-templates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill email-templates --skill voice-profile`
+- **enterprise-agent-architecture** optionally works with `rag-pipeline-review`.
 - **git-commit-discipline** optionally works with `pull-request`.
 - **gpui-desktop-ui** optionally works with `web-design-playbooks`.
 - **grill-with-docs** optionally works with `dealing-with-ambiguity`, `domain-modeling`, `recon`.
 - **how-it-works** optionally works with `deep-learning`.
+- **kubernetes-autoscaling-review** optionally works with `reliability-design-review`.
 - **maintain-verification-skill** requires `create-verification-skill`; optional `commit-workflow`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill maintain-verification-skill --skill create-verification-skill`
+- **observability-design-review** optionally works with `reliability-design-review`.
 - **orchestrate** optionally works with `agent-workflow-graphs`, `agile-work-hierarchy`, `commit-workflow`, `decision-trail`.
 - **performance-review** requires `adversarial-review`, `principle-explain-the-number`; optional `dark-code-audit`, `dealing-with-ambiguity`, `how-it-works`, `principle-build-the-tool`, `principle-prove-it-works`, `web-performance`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill performance-review --skill adversarial-review --skill principle-explain-the-number`
 - **personas** optionally works with `adversarial-review`, `design-docs`.
@@ -193,11 +202,16 @@ A skill lists the skills it needs under `requires` in `registry/skills.json`, an
 - **project-learning** requires `how-it-works`, `workplace-evidence`; optional `deep-learning`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill project-learning --skill how-it-works --skill workplace-evidence`
 - **prototype** optionally works with `commit-workflow`.
 - **pull-request** optionally works with `commit-workflow`.
+- **rag-pipeline-review** optionally works with `enterprise-agent-architecture`.
 - **rapid-onboarding** optionally works with `deep-learning`, `workplace-evidence`.
 - **recon** requires `grill-with-docs`; optional `dealing-with-ambiguity`, `domain-modeling`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recon --skill grill-with-docs`
 - **recursive-review** requires `adversarial-review`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill recursive-review --skill adversarial-review`
+- **reliability-design-review** optionally works with `kubernetes-autoscaling-review`, `observability-design-review`.
 - **status-updates** requires `voice-profile`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill status-updates --skill voice-profile`
 - **technical-program-management** requires `agile-work-hierarchy`, `status-updates`, `workplace-evidence`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill technical-program-management --skill agile-work-hierarchy --skill status-updates --skill voice-profile --skill workplace-evidence`
+- **terraform-changes** optionally works with `terraform-import-resources`, `terraform-state-layout-review`.
+- **terraform-import-resources** optionally works with `terraform-changes`, `terraform-state-layout-review`.
+- **terraform-state-layout-review** optionally works with `terraform-changes`, `terraform-import-resources`.
 - **web-accessibility-rules** optionally works with `web-ui-lint`, `web-ui-patterns`.
 - **web-ai-discoverability** requires `a2ui-catalog-builder`; optional `web-audit`. Install with what it requires: `npx --yes skills@1.7.4 add Leotus-Richard/ai-toolkit --skill web-ai-discoverability --skill a2ui-catalog-builder`
 - **web-audit** optionally works with `web-accessibility-rules`, `web-ai-discoverability`, `web-brand-tokens`, `web-marketing-pages`, `web-performance`, `web-ui-patterns`, `web-visual-polish`.
@@ -237,13 +251,13 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **a2ui-catalog-builder** 2.3.0: not yet tested with a model
 - **account-outreach** 1.0.0: not yet tested with a model
 - **account-profiles** 1.0.0: not yet tested with a model
-- **adversarial-review** 3.1.0: not yet tested with a model
-- **agent-workflow-graphs** 2.1.0: not yet tested with a model
+- **adversarial-review** 3.2.0: not yet tested with a model
+- **agent-workflow-graphs** 2.2.0: not yet tested with a model
 - **agile-work-hierarchy** 2.0.0: not yet tested with a model
 - **bicep-changes** 1.1.0: not yet tested with a model
 - **brand-reputation** 1.0.0: not yet tested with a model
 - **bug-report** 1.1.0: not yet tested with a model
-- **ci-failure-triage** 1.4.0: not yet tested with a model
+- **ci-failure-triage** 1.5.0: not yet tested with a model
 - **commit-workflow** 1.5.0: not yet tested with a model
 - **competitive-intelligence** 1.0.0: not yet tested with a model
 - **content-creation** 1.0.0: not yet tested with a model
@@ -251,27 +265,30 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **customer-demo** 1.0.0: not yet tested with a model
 - **dark-code-audit** 1.1.0: not yet tested with a model
 - **dealing-with-ambiguity** 1.2.0: not yet tested with a model
-- **decision-trail** 3.1.0: not yet tested with a model
+- **decision-trail** 3.2.0: not yet tested with a model
 - **deep-learning** 2.2.0: not yet tested with a model
 - **design-docs** 2.3.0: not yet tested with a model
 - **deslop** 2.4.0: not yet tested with a model
 - **domain-modeling** 2.3.0: not yet tested with a model
 - **email-templates** 2.0.0: not yet tested with a model
-- **enterprise-agent-architecture** 1.2.0: not yet tested with a model
-- **evaluate-skill** 1.1.0: not yet tested with a model
+- **enterprise-agent-architecture** 1.3.0: not yet tested with a model
+- **evaluate-skill** 1.2.0: not yet tested with a model
 - **event-prep** 1.0.0: not yet tested with a model
 - **evidence-grounded-investigation** 1.1.0: not yet tested with a model
 - **git-commit-discipline** 1.1.0: not yet tested with a model
 - **gpui-desktop-ui** 2.1.0: not yet tested with a model
 - **grill-with-docs** 1.4.0: not yet tested with a model
 - **how-it-works** 2.4.0: not yet tested with a model
-- **judge-prompt-writer** 1.1.0: not yet tested with a model
+- **judge-prompt-writer** 1.2.0: not yet tested with a model
 - **keyword-generator** 1.0.0: not yet tested with a model
+- **kubernetes-access-review** 1.0.0: not yet tested with a model
+- **kubernetes-autoscaling-review** 1.0.0: not yet tested with a model
 - **maintain-verification-skill** 3.3.0: not yet tested with a model
 - **market-map** 1.0.0: not yet tested with a model
 - **math-in-markdown** 3.1.0: not yet tested with a model
 - **negative-space-programming** 1.2.0: not yet tested with a model
-- **orchestrate** 2.4.0: not yet tested with a model
+- **observability-design-review** 1.0.0: not yet tested with a model
+- **orchestrate** 2.5.0: not yet tested with a model
 - **performance-review** 1.0.0: not yet tested with a model
 - **personas** 1.2.0: not yet tested with a model
 - **pretty-but-wrong-detector** 1.1.0: not yet tested with a model
@@ -280,7 +297,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **principle-converge-on-the-target** 3.1.0: not yet tested with a model
 - **principle-encode-lessons-in-structure** 2.3.0: not yet tested with a model
 - **principle-exhaust-the-design-space** 2.4.0: not yet tested with a model
-- **principle-explain-the-number** 2.3.0: not yet tested with a model
+- **principle-explain-the-number** 2.4.0: not yet tested with a model
 - **principle-fix-root-causes** 2.3.0: not yet tested with a model
 - **principle-get-data-structures-right** 3.1.0: not yet tested with a model
 - **principle-guard-the-context-window** 2.4.0: not yet tested with a model
@@ -291,7 +308,7 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **principle-minimize-reader-load** 2.3.0: not yet tested with a model
 - **principle-model-the-domain** 2.3.0: not yet tested with a model
 - **principle-never-block-on-the-human** 2.4.0: not yet tested with a model
-- **principle-prove-it-works** 2.3.0: not yet tested with a model
+- **principle-prove-it-works** 2.4.0: not yet tested with a model
 - **principle-put-user-experience-first** 3.1.0: not yet tested with a model
 - **principle-redesign-from-first-principles** 2.4.0: not yet tested with a model
 - **principle-separate-before-serializing-shared-state** 2.3.0: not yet tested with a model
@@ -302,16 +319,19 @@ Every live evaluation (`skill-eval.yml`) of each skill's current version, newest
 - **project-learning** 1.1.0: not yet tested with a model
 - **prototype** 2.4.0: not yet tested with a model
 - **pull-request** 1.1.0: not yet tested with a model
+- **rag-pipeline-review** 1.0.0: not yet tested with a model
 - **rapid-onboarding** 1.4.0: not yet tested with a model
 - **recon** 3.1.0: not yet tested with a model
-- **recursive-review** 1.1.0: not yet tested with a model
-- **reliability-design-review** 1.1.0: not yet tested with a model
+- **recursive-review** 1.2.0: not yet tested with a model
+- **reliability-design-review** 1.2.0: not yet tested with a model
 - **retro** 2.3.0: not yet tested with a model
-- **status-updates** 2.0.0: not yet tested with a model
+- **status-updates** 2.1.0: not yet tested with a model
 - **store-performance-review** 1.0.0: not yet tested with a model
-- **technical-program-management** 1.1.0: not yet tested with a model
-- **terraform-changes** 1.1.0: not yet tested with a model
-- **verify-branch-ci** 1.1.0: not yet tested with a model
+- **technical-program-management** 1.2.0: not yet tested with a model
+- **terraform-changes** 1.2.0: not yet tested with a model
+- **terraform-import-resources** 1.0.0: not yet tested with a model
+- **terraform-state-layout-review** 1.0.0: not yet tested with a model
+- **verify-branch-ci** 1.2.0: not yet tested with a model
 - **voice-profile** 1.2.0: not yet tested with a model
 - **web-accessibility-rules** 3.1.0: not yet tested with a model
 - **web-ai-discoverability** 2.1.0: not yet tested with a model
@@ -351,6 +371,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### adversarial-review
 
+- **3.2.0** (2026-12-15, minor): For a diff that comes with an explanation, the review records a first verdict from the diff and the code before it reads the pull request description or a fixer's rationale, then marks each premise of that explanation confirmed, contradicted or unverified in the code. It reports as findings the checks the change itself weakens: added skips and expected-failure marks, silenced type errors, loosened tolerances, assertions that cannot fail and edits to the tests that grade the change. It still only reads and reports. The four steps, scope, grill-with-docs rule and output are unchanged.
 - **3.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **3.0.0** (2026-12-04, major): Renamed from interrogate to adversarial-review. Existing users install adversarial-review and remove the interrogate folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **2.4.0** (2026-12-04, minor): Names personas as an optional companion for a design document: its reviewer personas run as a separate pass, with findings kept apart from this skill's rubric findings, and they do not replace the correctness, design and maintainability passes. Installed alone, nothing changes.
@@ -362,6 +383,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### agent-workflow-graphs
 
+- **2.2.0** (2026-12-15, minor): A design now states, on every agent-to-agent edge, whether control transfers or the caller resumes with the result, and what that mode must specify. A review also reports an edge that leaves the mode open, and a node that passes its own completion check while its successor fails on what it handed over; that mismatch is fixed at the edge and confirmed on the same inputs. The ten earlier rules, the description and the design deliverable are unchanged.
 - **2.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.0.0** (2026-12-04, major): Renamed from graph-engineering to agent-workflow-graphs. Existing users install agent-workflow-graphs and remove the graph-engineering folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **1.0.1** (2026-12-04, patch): The 'Choose the scope' section is now headed 'Usage: choose the scope'. Its content and everything else are unchanged.
@@ -392,6 +414,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### ci-failure-triage
 
+- **1.5.0** (2026-12-15, minor): States where a failure originates (the CI runtime, the change or the target environment) at the start of likelyCause when the evidence establishes it, and suggests a rerun only where that origin makes one reasonable. Reports a failure hidden by a tolerated step in a green job, reduces a long log by a stated rule, and returns unknown with confidence 0 when the log belongs to another run. A new reference separates the Azure DevOps states in which a run has not started. The seven-field schema, both scripts and the key format are unchanged.
 - **1.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.3.0** (2026-12-05, minor): Locates failed-job evidence and diagnoses queue issues across GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines. Optional provider and queue inputs distinguish incidents while preserving legacy log-only reports.
 - **1.2.0** (2026-12-05, minor): Produces a deterministic seven-field CI report from local logs with stable keys, conservative handling of conflicting signals, and a manual-inspection fallback.
@@ -444,6 +467,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### decision-trail
 
+- **3.2.0** (2026-12-15, minor): Adds step 6. After a new session, a handover to another agent or a compacted context, a row is read as a pointer: the evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row naming the ts of the row checked and whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only rows the next action depends on are re-checked. Steps 1 to 5, the scope limits, the outputs and the preserved upstream original are unchanged.
 - **3.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **3.0.0** (2026-12-04, major): Renamed from show-me-your-work to decision-trail. Existing users install decision-trail and remove the show-me-your-work folder; the installer still accepts the old name and prints the new one. The description, steps and outputs are unchanged.
 - **2.3.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.
@@ -496,6 +520,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### enterprise-agent-architecture
 
+- **1.3.0** (2026-12-15, minor): Reports how each claim was checked (executed, span-matched, reviewed or model-inferred) apart from its T0 to T5 tier, and never calls model-inferred material verified. Routes retrieval by question shape and logs the route. Records, per indexed source, index refresh, the embedding-model change plan and inherited sensitivity. Requires a stop-and-revoke procedure with a stated time to stop, and model ID, agent version and skills revision in the audit record. Names rag-pipeline-review for pipeline reviews. Planes, pillars, tiers, risk tiers and the 30 questions are unchanged.
 - **1.2.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.1.0** (2026-12-05, minor): Can apply the two-plane blueprint to specialist role contracts, preserving their output schemas and distinguishing observed state, normative policy and authorization. Includes a framework comparison and regression cases for evidence, approval and audit.
 - **1.0.1** (2026-12-04, patch): The 'How to work' section is now headed Instructions, and 'Example use and acceptance' is now 'Examples and acceptance'. The content of both is unchanged.
@@ -503,6 +528,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### evaluate-skill
 
+- **1.2.0** (2026-12-15, minor): Adds an evidence floor that a run must meet before any verdict on a skill: a noise run with two identical arms, at least four attempts per case with the spread reported, counterbalanced arm order, one verdict per host model, nothing-delivered counted apart from wrong, infrastructure failures set aside and reported, cost per solved task, and a revision accepted only when its gain holds on revision and held-out cases. Below the floor it gives no verdict and states what the result can and cannot support. Static checks and the matched comparison are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs.
 
@@ -550,12 +576,21 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### judge-prompt-writer
 
+- **1.2.0** (2026-12-15, minor): The judge specification now grades the artifact and tool trace, not the candidate's own account, and calibration reports verdicts with and without the candidate's rationale shown. The insufficient-evidence verdict is a checkable statement. Embedding similarity is not a criterion for knowledge tasks. The specification records the judging model, counts an unparseable reply as no verdict and, for a guardrail, records the threshold, the fallback and the behavior on an unparseable verdict. Criteria, anchors, output fields and human calibration are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Produces a reusable judge prompt with score anchors, examples, an output contract and calibration status.
 
 ### keyword-generator
 
 - **1.0.0** (2026-12-07, initial): Turns buyer intent and available planner data into prioritized ad groups, landing-page targets, and reviewed exclusions.
+
+### kubernetes-access-review
+
+- **1.0.0** (2026-12-15, initial): Reviews supplied RBAC objects, API-server authentication settings and an optional audit-log sample. Returns findings ranked by blast radius, each with subject, binding, grant, escalation path, evidence status, smallest fix and a read-only kubectl check, then lists what had no finding and what was not assessed. Works from manifests when there is no cluster access. Changes nothing in the cluster and gives only get, describe, auth can-i and auth whoami commands.
+
+### kubernetes-autoscaling-review
+
+- **1.0.0** (2026-12-15, initial): Reviews a workload's manifests, its horizontal, vertical, event-driven and node-level scalers, its disruption budget and its load shape. Returns one row per finding with object and field, value found, rule, consequence, proposed change and evidence status, then lists what had no finding, what cannot be judged without usage data and what was not supplied. Names reliability-design-review for service objectives. Works from manifests alone, changes nothing, and gives no usage-dependent number as a recommendation.
 
 ### maintain-verification-skill
 
@@ -587,8 +622,13 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **1.1.0** (2026-11-30, minor): Adds a Contradictions section. With principle-type-system-discipline installed, fix the type first and assert only what types cannot express. With principle-boundary-discipline installed, keep input validation at the boundary and do not repeat it inside. With deslop installed, assertions that state an invariant are kept. Used alone, the workflow is unchanged.
 - **1.0.0** (2026-11-24, initial): Identifies the invariant a code path relies on and enforces it with a throwing assertion placed before mutation or side effects, with a message naming the value and the expected condition. Keeps expected user and network errors in normal error handling, and never substitutes a silent default for a violated invariant.
 
+### observability-design-review
+
+- **1.0.0** (2026-12-15, initial): Reviews an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Returns findings labelled blocker, gap or question, then an indicator map with one row per indicator: layer, purpose (page, scale or diagnose), threshold kind and owner. Checks that pages point at user impact and an action, that each indicator has one purpose and one owner, that signals join and count correctly under sampling and aggregation, that cardinality, retention and pipeline health are stated, and that signals were seen to move. Reads and reports only.
+
 ### orchestrate
 
+- **2.5.0** (2026-12-15, minor): A handoff names one routed skill from the skills the delegate has, or none. A delegate's report opens with found, not found or uncertain and is checked before it is joined or passed on; not found is never reported as proof of absence. On uncertain the coordinator re-delegates once with what was missing, then stops that workstream and reports it as unresolved. Work is split by piece of work, not by role, and the heaviest piece starts first when delegates run together. Scope, authorization limits and the description are unchanged.
 - **2.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.3.1** (2026-12-04, patch): Names agent-workflow-graphs (formerly graph-engineering), decision-trail (formerly show-me-your-work) by their new names. Behavior is unchanged.
 - **2.3.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.
@@ -661,6 +701,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### principle-explain-the-number
 
+- **2.4.0** (2026-12-15, minor): Adds two Troubleshooting rows and two examples in the library's own sections. A number that belongs to the best of many candidates is measured again on inputs not used to choose the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and refits on training rows any step that saw evaluation rows. The upstream rules, trigger, description and bundled checklist are unchanged.
 - **2.3.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.2.0** (2026-12-04, minor): Adds a one-line Prerequisites section and a Troubleshooting table of the common ways the principle is misapplied, each with its correction taken from the principle's own rules. The rules, trigger and description are unchanged.
 - **2.1.0** (2026-12-04, minor): Adds an Instructions heading above the principle's existing rules and an Examples section with one worked example. The description now reads 'anything but the work you think' where it read 'something other than the work you think'. It triggers on the same requests, and the rules are unchanged.
@@ -758,6 +799,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### principle-prove-it-works
 
+- **2.4.0** (2026-12-15, minor): Adds 'show the check can fail': before a passing check is reported as proof, it is run against the revision before the fix or against a defect seeded in a scratch copy. A check that passes both ways is reported as a proxy, and where neither run is possible its power is reported as unknown. The addition is the library's own subsection, with a second example, an optional prerequisite and three troubleshooting rows. The upstream rules, the trigger and the description are unchanged.
 - **2.3.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **2.2.1** (2026-12-04, patch): Names decision-trail (formerly show-me-your-work) by its new name. Behavior is unchanged.
 - **2.2.0** (2026-12-04, minor): Adds a one-line Prerequisites section and a Troubleshooting table of the common ways the principle is misapplied, each with its correction taken from the principle's own rules. The rules, trigger and description are unchanged.
@@ -851,6 +893,10 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **1.0.1** (2026-12-04, patch): The Workflow section is now headed Instructions. The steps and everything else are unchanged.
 - **1.0.0** (2026-11-24, initial): Writes a pull request title and description from the actual diff, using the repository's own template when it has one and the bundled one otherwise: what changed and why, the type of change, runnable steps to test it, steps to validate the outcome with what the reviewer should see, a checklist ticked only for what was done, with a reason beside each unticked box, and notes on what is left for a future change. Flags a diff that mixes unrelated changes. Opens a pull request only when asked.
 
+### rag-pipeline-review
+
+- **1.0.0** (2026-12-15, initial): Reviews a retrieval pipeline's design, configuration or code across eight stages (ingestion, chunking, embedding, index, retrieval, reranking, prompt assembly, citations) without running or changing anything. Returns a stage map, a findings table (stage, check, evidence in the supplied material, severity of blocking, major or minor, proposed fix, confirming measurement), and a list of what could not be judged, such as retrieval quality without a labeled query set. Supplies no default numbers and leaves retrieval-mechanism and source-precedence decisions to enterprise-agent-architecture.
+
 ### rapid-onboarding
 
 - **1.4.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
@@ -872,11 +918,13 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### recursive-review
 
+- **1.2.0** (2026-12-15, minor): Each stage re-checks what it was handed. A findings list that came through another stage is matched against its source, and a finding dropped, merged, weakened or downgraded with no recorded reason goes back as open. The re-review confirms each reported fix in the code. A finding is fixed and verified only with a named check that passed on the final revision. A sound handoff proceeds without repeating a review or check that already covers the current revision. Dispositions, the nit rule and the use of adversarial-review are unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Starts from supplied findings or a deep review, fixes substantive findings, skips nits and informational notes, and re-reviews the updated diff until verified or blocked.
 
 ### reliability-design-review
 
+- **1.2.0** (2026-12-15, minor): Also checks the telemetry behind an SLI before accepting its value (pipeline health, complete counts in place of sampled ones, joinable attributes, a metric to trace to log walk, journey scope, a signal shown to move), walks three failure scopes with a data-loss bound per data store, computes what a provider agreement permits instead of adopting it as the target, and requires a rollout plan to state its rollback path and trigger. Adds references for services on autoscaled or interruptible Kubernetes nodes and for LLM agent releases. Existing SLO, RTO, RPO and KPI behavior is unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-06, initial): Assess a design against its journey-level SLIs and SLOs, RTO and RPO drill evidence, and business KPIs. Return separate findings, acceptance criteria, owners and an ongoing measurement plan to the architect.
 
@@ -890,6 +938,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### status-updates
 
+- **2.1.0** (2026-12-15, minor): Defines on track, at risk and off track by what the cited facts show about the agreed scope, date and assigned people, and prints the definitions unless the team has its own. Does not rate when no commitment or progress is recorded, and does not copy a rating the facts contradict. Anything at risk or off track carries a recovery action with an owner and a date from the sources or the user; a missing one is flagged, not chosen. Templates, cadences, sourcing, the voice-profile requirement and the rule that the user sends the update are unchanged.
 - **2.0.0** (2026-12-06, major): No longer sends an update by email or in chat, even on explicit request, so a user who had it send must now send the draft. Posting to a wiki page still needs an explicit request and an available tool. Adds the 'Left to a person' section: no changelog or comment on a pull request, emails and Teams chat messages as drafts only, and no setting or changing a work item's size or impact.
 - **1.1.0** (2026-12-04, minor): Adds a Prerequisites section (the inputs, tools and access the skill needs) and a Troubleshooting table of symptoms, causes and solutions. Both restate what the skill already said in its steps, limits and failure rules. Trigger, steps and outputs are unchanged.
 - **1.0.0** (2026-12-04, initial): Writes a weekly, monthly or quarterly update in the template for that cadence and states the period. Takes done, in-flight and blocked items from the tracker, repository history or pasted text without changing them. Gives every blocker a mitigation and an ask, flags gaps instead of inventing items, metrics or dates, applies the user's voice profile through voice-profile or says none was applied, and does not post the update.
@@ -900,16 +949,27 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 
 ### technical-program-management
 
+- **1.2.0** (2026-12-15, minor): Adds two references. One decides from stated facts whether work is one project or a program, lays out a boundary table with a row per project, and says which level owns a risk. The other builds or audits a plan: every row names a requirement, gaps are listed in both directions, and each buffer is a labeled line apart from the estimates, with no standard percentage. Both report and propose; registers, plans and a work item's size or impact are not changed. Charter, reforecast, risk, stakeholder and status behavior is unchanged.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-06, initial): Choose the appropriate TPM stage for a project or cross-project program. Use wiki and recorded-work evidence to trace milestones, metric outcomes, dependencies, risks, owners and decisions. Produce an audience-appropriate draft or delivery forecast.
 
 ### terraform-changes
 
+- **1.2.0** (2026-12-15, minor): The plan summary gives every planned action a cause (the edit under review, drift, a forced replacement or a cascade), shows a moved address as a move with nothing destroyed, reports a provider, module or engine version bump as a change of its own, names who or what applies the root, and lists the risks a plan cannot show. OpenTofu is treated as an engine equal to Terraform, and a policy-as-code check on the plan, when the repository has one, is a gate before apply. Adds references/plan-review.md. Still stops at a preview; deployment needs a separate request.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Prepare or review a Terraform infrastructure change and summarize its plan, including replacements, deletions and changes to permissions.
 
+### terraform-import-resources
+
+- **1.0.0** (2026-12-15, initial): Bring existing cloud resources under Terraform or OpenTofu management with import blocks and matching resource configuration, written by hand or generated and cleaned up. The work ends at a plan that shows only imports, with nothing to add, change, replace or destroy, or at a report of each difference that prevented it. It never runs apply, the import command, state mv or state rm; those are proposed for a person or an authorized pipeline.
+
+### terraform-state-layout-review
+
+- **1.0.0** (2026-12-15, initial): Review how Terraform or OpenTofu state is split and protected: one inventory row per state, what shares each state, how environments are separated, who can read and write the backend, locking, recovery and encryption, and references between states. Return findings with file evidence and, where a finding calls for it, a proposed split with ordered migration steps and the plan each step must show. It reports and proposes: it runs no apply, import, state or backend migration command.
+
 ### verify-branch-ci
 
+- **1.2.0** (2026-12-15, minor): Reports a required check as not proven when it is green but contains a step or job whose failure was tolerated, and cites the step. Does not count a green run of a different pipeline, or of an earlier revision, as the required check. Reports each quality gate, such as a coverage threshold, as its own result. Still returns revisions, check identities, run references, outcomes and unmet conditions, and still only reports readiness.
 - **1.1.0** (2026-12-06, minor): Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.
 - **1.0.0** (2026-12-05, initial): Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines.
 
@@ -1069,7 +1129,7 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **domain-modeling**: adapted-upstream; <https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/domain-modeling/SKILL.md>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336>.
 - **email-templates**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/email-templates/SKILL.md>.
 - **enterprise-agent-architecture**: user-supplied; user-supplied source with no independently verified URL.
-- **evaluate-skill**: original; <https://github.com/NVIDIA/SkillEvaluator>.
+- **evaluate-skill**: original; <https://github.com/NVIDIA/SkillEvaluator>, <https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-results.mdx>, <https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-run-options.mdx>.
 - **event-prep**: original; user-supplied source with no independently verified URL.
 - **evidence-grounded-investigation**: user-supplied; user-supplied source with no independently verified URL.
 - **git-commit-discipline**: user-supplied; user-supplied source with no independently verified URL.
@@ -1078,10 +1138,13 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **how-it-works**: adapted-upstream; <https://github.com/cursor/plugins/blob/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack/skills/how/SKILL.md>, <https://github.com/cursor/plugins/tree/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack>.
 - **judge-prompt-writer**: user-supplied; user-supplied source with no independently verified URL.
 - **keyword-generator**: original; <https://support.google.com/google-ads/answer/7337243>.
+- **kubernetes-access-review**: original; <https://kubernetes.io/docs/reference/access-authn-authz/rbac/>, <https://kubernetes.io/docs/concepts/security/rbac-good-practices/>, <https://kubernetes.io/docs/reference/access-authn-authz/authorization/>, <https://kubernetes.io/docs/reference/access-authn-authz/authentication/>, <https://kubernetes.io/docs/reference/access-authn-authz/user-impersonation/>, <https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/>, <https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/>, <https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/>, <https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/>, <https://kubernetes.io/docs/reference/labels-annotations-taints/audit-annotations/>, <https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/>, <https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_whoami/>, <https://kubernetes.io/docs/reference/kubernetes-api/authorization-resources/self-subject-rules-review-v1/>, <https://kubernetes.io/docs/concepts/security/security-checklist/>.
+- **kubernetes-autoscaling-review**: original; <https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/>, <https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/>, <https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/>, <https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/>, <https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/>, <https://kubernetes.io/docs/concepts/policy/limit-range/>, <https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/>, <https://kubernetes.io/docs/concepts/workloads/pods/disruptions/>, <https://kubernetes.io/docs/tasks/run-application/configure-pdb/>, <https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/>, <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>, <https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>, <https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/known-limitations.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/features.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/api.md>, <https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/flags.md>, <https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md>, <https://keda.sh/docs/2.21/reference/scaledobject-spec/>, <https://keda.sh/docs/2.21/concepts/scaling-deployments/>, <https://keda.sh/docs/2.21/concepts/admission-webhooks/>, <https://keda.sh/docs/2.21/scalers/cpu/>, <https://karpenter.sh/docs/concepts/disruption/>, <https://karpenter.sh/docs/concepts/scheduling/>, <https://github.com/kubernetes-sigs/karpenter/blob/main/pkg/apis/v1/nodepool.go>, <https://github.com/kubernetes-sigs/karpenter/blob/main/designs/drift.md>.
 - **maintain-verification-skill**: adapted-upstream; <https://github.com/cursor/plugins/blob/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack/skills/maintain-verification-skill/SKILL.md>, <https://github.com/cursor/plugins/tree/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack>.
 - **market-map**: original; <https://www.sec.gov/search-filings>.
 - **math-in-markdown**: user-supplied; user-supplied source with no independently verified URL.
 - **negative-space-programming**: original; user-supplied source with no independently verified URL.
+- **observability-design-review**: original; <https://sre.google/workbook/alerting-on-slos/>, <https://sre.google/sre-book/monitoring-distributed-systems/>, <https://opentelemetry.io/docs/specs/otel/logs/>, <https://opentelemetry.io/docs/specs/otel/logs/data-model/>, <https://opentelemetry.io/docs/specs/semconv/resource/service/>, <https://opentelemetry.io/docs/specs/semconv/resource/deployment-environment/>, <https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/>, <https://opentelemetry.io/docs/concepts/context-propagation/>, <https://opentelemetry.io/docs/concepts/sampling/>, <https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/>, <https://opentelemetry.io/docs/collector/internal-telemetry/>, <https://prometheus.io/docs/practices/naming/>, <https://prometheus.io/docs/practices/histograms/>.
 - **orchestrate**: user-supplied; user-supplied source with no independently verified URL.
 - **performance-review**: original; user-supplied source with no independently verified URL.
 - **personas**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/personas/SKILL.md>.
@@ -1113,16 +1176,19 @@ Newest first. Each entry states the expected behavior of that version; see [vers
 - **project-learning**: original; user-supplied source with no independently verified URL.
 - **prototype**: adapted-upstream; <https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/prototype/SKILL.md>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336>.
 - **pull-request**: original; user-supplied source with no independently verified URL.
+- **rag-pipeline-review**: original; <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>, <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/>.
 - **rapid-onboarding**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/rapid-onboarding/SKILL.md>.
 - **recon**: adapted-upstream; <https://github.com/mattpocock/skills>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/wayfinder/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/research/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/prototype/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/productivity/grilling/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/SKILL.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/GLOSSARY-FORMAT.md>, <https://github.com/mattpocock/skills/blob/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa/skills/engineering/domain-modeling/ADR-FORMAT.md>.
 - **recursive-review**: original; user-supplied source with no independently verified URL.
-- **reliability-design-review**: original; <https://sre.google/workbook/implementing-slos/>, <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html>, <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html>.
+- **reliability-design-review**: original; <https://sre.google/workbook/implementing-slos/>, <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html>, <https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html>, <https://kubernetes.io/docs/concepts/workloads/pods/disruptions/>, <https://kubernetes.io/docs/tasks/run-application/configure-pdb/>, <https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/>, <https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/>, <https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/>, <https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/>, <https://kubernetes.io/docs/setup/best-practices/multiple-zones/>, <https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/>, <https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/>, <https://karpenter.sh/docs/concepts/disruption/>, <https://github.com/kubernetes-sigs/cluster-autoscaler/blob/main/pkg/FAQ.md>.
 - **retro**: adapted-upstream; <https://github.com/mattpocock/skills/blob/49dd158d1076134a641b33efb035946536778336/skills/engineering/retro/SKILL.md>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336>, <https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336/skills/productivity/writing-for-agents>, <https://github.com/cursor/plugins/tree/1e5c90a4b6f249917bd21fe361b3a2a7deb741b8/pstack/skills/correct>.
 - **status-updates**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/status-updates/SKILL.md>.
 - **store-performance-review**: original; <https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/finances-report>, <https://support.google.com/analytics/answer/12923437>.
 - **technical-program-management**: adapted-upstream; <https://github.com/BittahCriminal/tpm-plugin/tree/cb7d3efabc807136e17d5146184f1e95ddbee5a4>.
-- **terraform-changes**: original; <https://developer.hashicorp.com/terraform/cli/commands/plan>, <https://developer.hashicorp.com/terraform/cli/commands/validate>.
-- **verify-branch-ci**: original; <https://docs.github.com/en/rest/checks/runs>, <https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/>, <https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies>.
+- **terraform-changes**: original; <https://developer.hashicorp.com/terraform/cli/commands/plan>, <https://developer.hashicorp.com/terraform/cli/commands/validate>, <https://opentofu.org/docs/cli/commands/plan/>, <https://developer.hashicorp.com/terraform/cli/commands/apply>, <https://opentofu.org/docs/cli/commands/apply/>, <https://developer.hashicorp.com/terraform/internals/json-format>, <https://opentofu.org/docs/internals/json-format/>, <https://developer.hashicorp.com/terraform/language/modules/develop/refactoring>, <https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring>, <https://developer.hashicorp.com/terraform/language/block/moved>, <https://opentofu.org/docs/language/modules/develop/refactoring/>, <https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/>, <https://developer.hashicorp.com/terraform/tutorials/configuration-language/move-config>, <https://developer.hashicorp.com/terraform/cli/commands/state/mv>, <https://opentofu.org/docs/cli/commands/state/mv/>, <https://developer.hashicorp.com/terraform/cli/commands/state/rm>, <https://opentofu.org/docs/cli/commands/state/rm/>, <https://developer.hashicorp.com/terraform/language/block/removed>, <https://developer.hashicorp.com/terraform/language/v1.7.x/resources/syntax>, <https://opentofu.org/docs/language/resources/syntax/>, <https://opentofu.org/docs/v1.9/language/resources/syntax/>, <https://opentofu.org/docs/v1.7/intro/whats-new/>, <https://developer.hashicorp.com/terraform/language/v1.5.x/import>, <https://opentofu.org/docs/v1.6/language/import/>, <https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle>, <https://opentofu.org/docs/language/resources/behavior/>, <https://developer.hashicorp.com/terraform/language/files/dependency-lock>, <https://opentofu.org/docs/language/files/dependency-lock/>, <https://developer.hashicorp.com/terraform/language/modules/sources>, <https://opentofu.org/docs/language/modules/sources/>, <https://opentofu.org/docs/language/files/>, <https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement>, <https://www.openpolicyagent.org/docs/terraform>.
+- **terraform-import-resources**: original; <https://developer.hashicorp.com/terraform/language/block/import>, <https://developer.hashicorp.com/terraform/language/import>, <https://developer.hashicorp.com/terraform/language/import/single-resource>, <https://developer.hashicorp.com/terraform/language/v1.5.x/import>, <https://developer.hashicorp.com/terraform/language/v1.7.x/import>, <https://developer.hashicorp.com/terraform/language/import/generating-configuration>, <https://developer.hashicorp.com/terraform/cli/commands/plan>, <https://opentofu.org/docs/language/import/>, <https://opentofu.org/docs/v1.6/language/import/>, <https://opentofu.org/docs/v1.7/intro/whats-new/>, <https://opentofu.org/docs/language/import/generating-configuration/>, <https://opentofu.org/docs/cli/commands/plan/>, <https://developer.hashicorp.com/terraform/cli/commands/import>, <https://opentofu.org/docs/cli/commands/import/>, <https://developer.hashicorp.com/terraform/internals/json-format>, <https://opentofu.org/docs/internals/json-format/>, <https://developer.hashicorp.com/terraform/language/block/moved>, <https://opentofu.org/docs/language/modules/develop/refactoring/>, <https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle>, <https://opentofu.org/docs/language/resources/behavior/>.
+- **terraform-state-layout-review**: original; <https://developer.hashicorp.com/terraform/language/backend>, <https://opentofu.org/docs/language/settings/backends/configuration/>, <https://developer.hashicorp.com/terraform/cli/commands/init>, <https://opentofu.org/docs/cli/commands/init/>, <https://developer.hashicorp.com/terraform/language/state/locking>, <https://opentofu.org/docs/language/state/locking/>, <https://developer.hashicorp.com/terraform/language/backend/s3>, <https://developer.hashicorp.com/terraform/language/v1.10.x/upgrade-guides>, <https://developer.hashicorp.com/terraform/language/v1.11.x/upgrade-guides>, <https://opentofu.org/docs/language/settings/backends/s3/>, <https://opentofu.org/docs/v1.10/intro/whats-new/>, <https://developer.hashicorp.com/terraform/language/state/workspaces>, <https://developer.hashicorp.com/terraform/cli/workspaces>, <https://opentofu.org/docs/language/state/workspaces/>, <https://opentofu.org/docs/cli/workspaces/>, <https://developer.hashicorp.com/terraform/language/manage-sensitive-data>, <https://opentofu.org/docs/language/state/sensitive-data/>, <https://opentofu.org/docs/language/state/encryption/>, <https://opentofu.org/docs/v1.7/intro/whats-new/>, <https://developer.hashicorp.com/terraform/language/state/remote-state-data>, <https://opentofu.org/docs/language/state/remote-state-data/>, <https://developer.hashicorp.com/terraform/language/state/refactor>, <https://developer.hashicorp.com/terraform/language/block/removed>, <https://developer.hashicorp.com/terraform/language/state/remove>, <https://opentofu.org/docs/language/resources/syntax/>, <https://opentofu.org/docs/v1.9/language/resources/syntax/>, <https://developer.hashicorp.com/terraform/language/block/import>, <https://developer.hashicorp.com/terraform/language/v1.5.x/import>, <https://opentofu.org/docs/language/import/>, <https://opentofu.org/docs/v1.6/language/import/>, <https://developer.hashicorp.com/terraform/cli/commands/import>, <https://opentofu.org/docs/cli/commands/import/>, <https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring>, <https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/>.
+- **verify-branch-ci**: original; <https://docs.github.com/en/rest/checks/runs>, <https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/>, <https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies>, <https://learn.microsoft.com/en-us/azure/devops/pipelines/process/tasks?view=azure-devops>, <https://learn.microsoft.com/en-us/azure/devops/pipelines/scripts/logging-commands?view=azure-devops>, <https://docs.github.com/en/actions/reference/workflows-and-actions/contexts>, <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax>, <https://docs.gitlab.com/ci/yaml/#allow_failure>.
 - **voice-profile**: adapted-upstream; <https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/voice-profile/SKILL.md>.
 - **web-accessibility-rules**: user-supplied; user-supplied source with no independently verified URL.
 - **web-ai-discoverability**: user-supplied; user-supplied source with no independently verified URL.

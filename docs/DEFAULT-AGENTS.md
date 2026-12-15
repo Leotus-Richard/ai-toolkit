@@ -10,7 +10,7 @@ Choose the role by the result you want. Each profile packages its named skills, 
 | A project guide and standards register | `deep-learning` | “Trace the duplicate-payment goal through a PR, code and tests. Which rules are enforced, which have exceptions, and which are suggestions?” |
 | Findings on a proposed change | `deep-review` | “Review this diff and follow affected callers outside the changed files. Give a triggering case for each finding.” |
 | Fixes for review findings | `recursive-review` | “Resolve each substantive finding, including low-severity defects. Skip nits and informational notes. Re-review the complete revised diff and show the verification.” |
-| A Terraform or Bicep change and preview | `iac` | “Prepare the staging change. Explain Terraform replacements and Bicep what-if permission changes for the stacks that own them.” |
+| A Terraform or Bicep change and preview, a Terraform state layout review or an import plan | `iac` | “Prepare the staging change. Explain Terraform replacements and Bicep what-if permission changes for the stacks that own them.” |
 | A specification | `spec-architect` | “Turn these confirmed decisions into requirements and observable acceptance criteria. Preserve the 48-hour limit and manual-replay exception.” |
 | Evidence that a change is ready | `verification` | “Check the required jobs for the current PR revision. Is the green integration result from this head?” |
 | A CI diagnosis | `ci-triage` | “Diagnose this failed or queued GitHub Actions, GitLab CI/CD or Azure Pipelines job. Return its JSON report.” |

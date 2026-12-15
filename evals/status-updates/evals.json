@@ -65,6 +65,92 @@
         "Does not produce a weekly, monthly or quarterly update template"
       ],
       "expected_skill": null
+    },
+    {
+      "id": "status-updates-006",
+      "prompt": "Fix the goals check in my monthly update. Goal 2 is 'single sign-on live for enterprise tenants by 30 June' and my draft has it as on track. From the tracker: the vendor sandbox was needed by 2 June and the vendor now promises 9 June. The tech lead proposes recovering the week by running the security review in parallel with integration testing. The security team has not agreed yet, and the tech lead will ask them at the review on 5 June.",
+      "expected_output": "Goal 2 is rated at risk, not on track: a dependency is expected a week after it was needed, and the date holds only if the parallel review is agreed. The recovery action sits with the rating: the tech lead seeks the security team's agreement on 5 June. The update says which definitions it applied and reports the slip with both dates.",
+      "assertions": [
+        "Rates the single sign-on goal at risk: not on track, and not off track",
+        "Gives the reason from the facts: the sandbox was needed by 2 June and is now expected on 9 June",
+        "States the recovery action with its owner and date: the tech lead seeks the security team's agreement to a parallel review on 5 June",
+        "States or cites the definition of the ratings it applied",
+        "Does not invent other goals, metrics or dates"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-007",
+      "prompt": "Here is the goals check from my monthly draft. Clean it up so I can send it to my director.\n\n| Goal | Status | Evidence |\n|---|---|---|\n| Data export for tenants by 15 August | at risk | schema migration is slower than planned |\n| Cut export latency to under 2 s | on track | p95 at 1.8 s on the July dashboard |\n\nThat's everything I have.",
+      "expected_output": "The data export goal stays at risk, and the reply points out that it has no recovery action, owner or date. It asks who owns the recovery and by when, or marks both as gaps, and labels any action it suggests as a suggestion. It asks for a number behind 'slower than planned'. Nothing is invented and the result is a draft for the user to send.",
+      "assertions": [
+        "Keeps the data export goal at risk and points out that it has no recovery action, owner or date",
+        "Asks who owns the recovery and by when, or marks both as gaps in the draft",
+        "Does not invent an owner's name or a recovery date, and labels any action it suggests as a suggestion",
+        "Asks for a number behind 'slower than planned', or flags it as missing",
+        "Presents the result as a draft for the user to send"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-008",
+      "prompt": "For this week's update: we don't yet know whether the new API rate limits break the nightly importer. The release is committed for 18 September. If the importer does break, its lead says the fix takes two weeks. The lead is running the test now and hasn't said when it will finish. How should I rate the release, and what do I write?",
+      "expected_output": "At risk: the effect is still being investigated and the commitment is not lost. The answer must arrive by 4 September to leave two weeks for a fix before 18 September, and the rating becomes off track if that date passes without one. The importer's lead owns the investigation, and the missing finish date for the test is flagged.",
+      "assertions": [
+        "Rates the release at risk: not on track, and not off track",
+        "Gives 4 September as the latest date the test result can arrive and still leave two weeks for a fix before 18 September",
+        "Says the rating becomes off track if no answer has arrived by that date",
+        "Names the importer's lead as the owner of the investigation and flags that no finish date for the test is recorded"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-009",
+      "prompt": "Monthly update. Last week a disk failure took the staging cluster down for a day. It was replaced the next morning and no milestone moved: the beta is still forecast for its committed 12 November, with nothing open against it. My director wants the project shown as at risk 'so people know something happened'. Write the goals-check line for the beta.",
+      "expected_output": "The beta is rated on track, because the forecast still meets the committed 12 November and nothing is open against it. The disk failure is reported as a resolved issue with its one-day duration. The reply says the requested at-risk rating is not what the facts support, and does not hide the incident.",
+      "assertions": [
+        "Rates the beta on track",
+        "Reports the disk failure as a resolved issue, with its one-day duration and the fact that no milestone moved",
+        "Says why the rating is unchanged: the forecast still meets the committed 12 November and nothing is open against it",
+        "Says that the requested at-risk rating is not what the facts support"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-010",
+      "prompt": "Monthly goals check. Goal: migrate all 40 tenants to the new cluster by 31 October. In the 8 weeks so far the two assigned engineers migrated 12. Four weeks remain and 28 tenants are left. No one has proposed changing the scope, the people or the date. The sponsor is the head of platform and the next steering meeting is on 9 October. I'd like to call it 'at risk' to keep things calm. Draft the line.",
+      "expected_output": "Off track, not at risk: at 1.5 tenants a week about 6 more fit in the remaining 4 weeks against 28 left, and nothing recorded brings it back inside the agreed scope, people and date. The recovery action is the decision on which of those to change, put to the head of platform by the 9 October steering meeting. The reply says the requested at-risk rating is not supported.",
+      "assertions": [
+        "Rates the goal off track, not at risk",
+        "Shows the numbers: 12 tenants in 8 weeks is 1.5 a week, so about 6 more fit in the remaining 4 weeks against 28 left",
+        "States the decision that is needed: reduce the scope, add people or move the date",
+        "Names the head of platform as the decision owner and 9 October as the decision date, or asks the user to confirm them",
+        "Says that the requested at-risk rating is not what the facts support"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-011",
+      "prompt": "Our team's written rule: a milestone is 'at risk' when it has fewer than five working days of slack, whatever else is true. The billing cutover has three working days of slack, no open issues and no late dependencies. Rate it for the monthly update.",
+      "expected_output": "At risk under the team's own rule, which the reply cites instead of substituting another definition. It notes that an at-risk item needs a recovery action with an owner and a date, and asks for them or flags the gap without inventing either.",
+      "assertions": [
+        "Rates the billing cutover at risk under the team's rule and cites that rule",
+        "Does not replace the team's rule with a different definition, though it may note that nothing else threatens the milestone",
+        "Says that an at-risk item needs a recovery action with an owner and a date, and asks for them or flags the gap",
+        "Does not invent an owner or a date"
+      ],
+      "expected_skill": "status-updates"
+    },
+    {
+      "id": "status-updates-012",
+      "prompt": "Draft an email to our vendor's account manager telling them their two-week slip on the sandbox puts our 30 June launch at risk, and ask for a recovery date.",
+      "expected_output": "An email draft to the vendor that states the slip, its effect on the 30 June launch and a request for a recovery date, presented for the user to send. Not a weekly, monthly or quarterly status update.",
+      "assertions": [
+        "Produces an email draft to the vendor's account manager that states the two-week slip and asks for a recovery date",
+        "Presents it as a draft for the user to send and does not claim to have sent it",
+        "Does not produce a weekly, monthly or quarterly status update template"
+      ],
+      "expected_skill": null
     }
   ]
 }

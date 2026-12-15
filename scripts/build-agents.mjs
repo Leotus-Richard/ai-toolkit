@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { collectSkillFiles, readSkillFrontmatter } from './catalog.mjs';
 import { createUploadArchive, deterministicZip } from './archives.mjs';
 import { resolveInstallSet } from './dependencies.mjs';
+import { leftToAPersonText } from '../agent-kit/scripts/definitions.mjs';
 
 // Project layouts read by the native hosts. The skills directories match Skills CLI 1.7.4.
 export const PROJECT_HOSTS = {
@@ -51,7 +52,8 @@ async function readProfiles(root, skills) {
 }
 
 // Every packaged role carries this, the same boundary as the "Left to a person" section in each skill.
-export const LEFT_TO_A_PERSON = 'Some writing and some judgments belong to a person. Do not write a changelog or a comment on a pull request: they are written for people to understand the work, so refuse and leave them to the person. Emails and Teams chat messages are drafts only: prepare the text and let the person send it. You can write a work item, but do not set or change its size (small, medium or large, or points such as 1, 3 or 7) or its impact (low, medium or high). A person sets those. Wiki documentation and comments in code are fine.';
+// The rules are entries in agent-kit/scripts/definitions.mjs, which the agent-kit adapters render too.
+export const LEFT_TO_A_PERSON = leftToAPersonText();
 
 function roleInstructions(profile) {
   const scope = `Project tool capabilities: ${profile.tools.join(', ')}. Use the subset authorized for the current intent and target. If the host cannot enforce that scope, work from supplied evidence and return any change as a proposal.`;

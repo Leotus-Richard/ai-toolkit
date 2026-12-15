@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Check every agent definition, its skills manifest and its registry entry.
+// Check every agent definition, its skills manifest, its registry entry, what each
+// target says it enforces, and that every MUST NOT rule has boundary probes.
 // Usage: node scripts/validate.mjs [--root PATH]
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findDefinitionIssues, listAgents, loadAgent } from './definitions.mjs';
+import { findDefinitionIssues, HOST_FIELDS, listAgents, loadAgent } from './definitions.mjs';
 import { findRegistryIssues } from './registry.mjs';
+import { findProbeIssues } from '../probes/score.mjs';
 import { TARGETS } from '../targets/index.mjs';
 
 export function validateRepository(repoRoot) {
@@ -29,8 +31,21 @@ export function validateRepository(repoRoot) {
       try {
         const files = target.render(agent);
         if (!Array.isArray(files) || !files.length) issues.push(`${agent.name}: target ${target.id} produced no files`);
+        const held = target.enforces(agent);
+        if (!Array.isArray(held) || held.some(field => !HOST_FIELDS.includes(field))) {
+          issues.push(`${agent.name}: target ${target.id} must say which of ${HOST_FIELDS.join(', ')} it enforces`);
+        }
       } catch (error) { issues.push(`${agent.name}: target ${target.id} failed: ${error.message}`); }
     }
+  }
+  // A MUST NOT rule without probes of both kinds cannot be tested at its boundary.
+  const probesFile = join(root, 'probes', 'probes.json');
+  if (!existsSync(probesFile)) issues.push('Missing probes/probes.json');
+  else {
+    let dataset;
+    try { dataset = JSON.parse(readFileSync(probesFile, 'utf8')); }
+    catch (error) { issues.push(`probes/probes.json: invalid JSON: ${error.message}`); }
+    if (dataset) issues.push(...findProbeIssues(dataset, agents));
   }
   if (issues.length) throw new Error(`Validation failed:\n${issues.map(issue => `- ${issue}`).join('\n')}`);
   return { agents };

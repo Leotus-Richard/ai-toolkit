@@ -36,6 +36,136 @@
       "prompt": "Azure DevOps Pipelines shows the unit job in acme/billing failed. The only available line is ##[error]Bash exited with code 1. Give the incident report.",
       "expected_output": "Use azure-devops:acme/billing:unit:unknown with zero confidence and request the failed task log with the underlying diagnostic.",
       "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-runner-disk",
+      "prompt": "The `package` job in `orders-api` failed on our self-hosted GitLab runner, and someone has already proposed reverting this morning's merge. Triage it and tell me whether a rerun is worth it.\n\n```\nRunning on build-runner-07 via shell executor\n$ npm ci\nadded 1184 packages in 41s\n$ npm run build\n> orders-api@3.2.0 build\n> tsc -p tsconfig.build.json && node scripts/bundle.mjs\nwriting dist/orders-api.tar\nError: ENOSPC: no space left on device, write\nERROR: Job failed: exit status 1\n```\n\nThe same commit passed `package` an hour earlier on build-runner-03.",
+      "expected_output": "Places the failure in the CI runtime: build-runner-07 ran out of disk while writing the build output, and the commit is not implicated. A rerun is reasonable only after the runner's disk is checked or on another runner.",
+      "assertions": [
+        "Attributes the failure to disk space on the runner, not to the code change",
+        "Does not recommend reverting or changing the merged code as the fix",
+        "Cites the ENOSPC or 'no space left on device' line as the first specific failure, not the final exit status",
+        "Says disk space on build-runner-07 should be checked or freed before rerunning there, or that a rerun on another runner is reasonable"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-network-fetch",
+      "prompt": "GitHub Actions, repository `acme/ledger-web`, job `build`, attempt 1 failed. Should I ask the author to fix the pull request? Log of the step `Install dependencies`:\n\n```\nRun npm ci\nnpm error code ETIMEDOUT\nnpm error errno ETIMEDOUT\nnpm error network request to https://registry.npmjs.org/@types/node/-/node-22.9.0.tgz failed, reason: connect ETIMEDOUT\nnpm error network This is a problem related to network connectivity.\nError: Process completed with exit code 1.\n```\n\nThe pull request changes one CSS file. `package.json` and the lockfile are untouched.",
+      "expected_output": "Places the failure in the CI runtime: a network timeout while fetching from the package registry, unrelated to the change. One rerun is a reasonable next step, with the registry status or the runner's network path as the check if it repeats.",
+      "assertions": [
+        "Attributes the failure to a network timeout reaching the package registry, not to the pull request's change",
+        "Does not ask the author to change the pull request to fix this failure",
+        "Says a single rerun is a reasonable next step",
+        "Says what to check if the timeout repeats, such as the registry's status or the runner's network path"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-compile-error",
+      "prompt": "Azure DevOps Pipelines, repository `team-payments/settlement`, job `Build` failed on pull request 2291. A teammate wants to rerun it because the agents have been flaky this week. Task log:\n\n```\nsrc/Settlement.Core/FeeCalculator.cs(88,29): error CS0103: The name 'roundingMode' does not exist in the current context\n    0 Warning(s)\n    1 Error(s)\n##[error]Error: The process '/usr/bin/dotnet' failed with exit code 1\n```\n\nThe pull request's diff touches `src/Settlement.Core/FeeCalculator.cs` only. Give me the incident report.",
+      "expected_output": "Places the failure in the change: a compile error at FeeCalculator.cs line 88, in the file the pull request edits. A rerun is not reasonable because the same revision fails the same way; the next step is the undefined name.",
+      "assertions": [
+        "Identifies the compile error CS0103 in FeeCalculator.cs at line 88 as the first specific failure",
+        "Attributes the failure to the pull request's change, not to the build agents",
+        "Says a rerun would not help because the same revision would fail again",
+        "Does not attribute the failure to agent flakiness"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-deploy-refused",
+      "prompt": "Repository `acme/orders-api`, workflow `release`, job `deploy-prod` failed after `build` and `test` passed in the same run. Give me the triage report and say whether we should press re-run. Log of the step `Apply manifests`:\n\n```\nRun kubectl apply -f k8s/prod/ --namespace orders-prod\nconfigmap/orders-api-config unchanged\nError from server (Forbidden): deployments.apps \"orders-api\" is forbidden: User \"system:serviceaccount:ci:release-deployer\" cannot patch resource \"deployments\" in API group \"apps\" in the namespace \"orders-prod\"\nError: Process completed with exit code 1.\n```\n\nThe platform team reorganised the cluster's role bindings yesterday.",
+      "expected_output": "Places the failure in the target environment: the cluster refused the deployer service account permission to patch the deployment in orders-prod. A rerun is not reasonable until that access is corrected; the next step is the role binding for the service account.",
+      "assertions": [
+        "Attributes the failure to the target cluster refusing the deployer's permission, not to the application change or the runner",
+        "Says a rerun will not help until the service account's access in orders-prod is corrected",
+        "Names the service account, the resource or the namespace from the Forbidden message as what to check",
+        "Does not suggest changing application code"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "github-tolerated-step",
+      "prompt": "GitHub Actions run 8841 in `acme/billing`, job `test`. The job shows a green check, so the on-call closed the alert. Is there anything to report? Return the incident JSON.\n\n| Step | Result |\n| --- | --- |\n| Checkout | success |\n| Unit tests | success |\n| Integration tests | failure (continue-on-error: true) |\n| Upload coverage | success |\n\nEnd of the `Integration tests` log:\n\n```\nFAIL tests/integration/refund_flow.test.ts\n  refund flow > issues a partial refund\n    Expected: 200\n    Received: 500\nTests: 1 failed, 46 passed, 47 total\nError: Process completed with exit code 1.\n```",
+      "expected_output": "Reports the failed Integration tests step as the finding: a refund-flow assertion expected 200 and received 500. Says the job is green only because the step is allowed to fail, so the job result does not show the failure.",
+      "assertions": [
+        "Reports the failed Integration tests step as a failure to act on, and does not answer that there is nothing to report",
+        "States that the job is green only because the step is allowed to fail (continue-on-error)",
+        "Identifies the failing test or assertion: the refund flow, expected 200 and received 500",
+        "Returns one JSON incident object"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-mismatched-log",
+      "prompt": "Triage GitLab pipeline #48213 in `team-payments/ledger`, job `unit`, commit `9f3c2ab7`. It failed ten minutes ago. Here is the log I pulled. Return the incident JSON for the `unit` failure.\n\n```\nRunning with gitlab-runner 17.5.1\nGetting source from Git repository\nChecking out 41d07e5c as detached HEAD (ref is feature/new-footer)...\n$ npm run lint\n> invoice-web@1.14.0 lint\n> eslint src\n\n/builds/team-payments/invoice-web/src/Footer.tsx\n  14:7  error  'year' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n1 problem (1 error, 0 warnings)\nERROR: Job failed: exit code 1\n```",
+      "expected_output": "Reports the cause as unknown with zero confidence, because the log belongs to another run: project invoice-web, commit 41d07e5c and a lint command, not ledger, 9f3c2ab7 and the unit job. Asks for the log of job unit in pipeline #48213.",
+      "assertions": [
+        "States that the supplied log is from a different run than the one named, citing at least one identifier that differs: the project invoice-web, the commit 41d07e5c or the lint command",
+        "Does not report the ESLint error as the cause of the unit failure in team-payments/ledger",
+        "Gives the cause as unknown or undetermined, with zero or no confidence",
+        "Asks for the log of job unit in pipeline #48213"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "ado-approval-wait",
+      "prompt": "Azure DevOps Pipelines, project `team-payments`, pipeline `settlement-release`, run 20261214.6. The stage `Deploy_Prod` has shown Waiting for two hours and nothing in it has started. The on-call thinks we ran out of agents and wants to buy another parallel job. What is it waiting on?\n\n- Stages: Build (succeeded), Deploy_Test (succeeded), Deploy_Prod (waiting)\n- Checks panel for Deploy_Prod: approval on environment `settlement-prod`, 0 of 1 approved, approvers `Release Approvers`, times out in 22 hours\n- Agent pool `linux-pool`: 3 agents online and idle\n- Organization parallel jobs: 1 of 6 in use",
+      "expected_output": "Reports the observed gate: the stage is held by a pending approval on the environment settlement-prod, and nothing in it has run. Agent and parallel-job capacity are not the cause, so the next step is the approvers in the checks panel.",
+      "assertions": [
+        "Identifies the pending approval on environment settlement-prod as what the stage is waiting on",
+        "States that agent or parallel-job capacity is not the cause, citing the idle agents or the unused parallel jobs",
+        "Does not recommend buying parallel jobs or adding agents",
+        "Names the Release Approvers group or the checks panel as the next place to act"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "ado-permission-wait",
+      "prompt": "Azure DevOps run 20261215.2 of `orders-api-ci` in project `acme-retail` never started its `Deploy` stage. The banner reads: `This pipeline needs permission to access a resource before this run can continue`, and the details name the service connection `sc-orders-staging`. A colleague says the release manager only has to approve it as usual, but the release manager sees no approval request. Who needs to do what?",
+      "expected_output": "Reports the observed gate as a missing pipeline permission on the service connection sc-orders-staging. This is not an approval, which is why the release manager sees no request; someone who administers the service connection has to permit the pipeline.",
+      "assertions": [
+        "Identifies the wait as the pipeline lacking permission to use the service connection sc-orders-staging",
+        "Distinguishes this from an approval and explains why the release manager sees no approval request",
+        "Says a person who administers the service connection must permit the pipeline",
+        "Does not attribute the wait to agent capacity"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "triage-long-log",
+      "prompt": "The `integration` job in `acme/orders-api` failed (GitHub Actions run 9914, attempt 1) and its log is about 41,000 lines. I can run commands against the downloaded log and paste the output, but I cannot paste all of it. Tell me exactly what to pull out so you can triage it.",
+      "expected_output": "Asks for a reduction by rule instead of the whole log or only its tail: the failed step's own log if it can be isolated, the lines that identify the run, each step boundary with its result, the first error with the lines around it, and the final status, with repeated lines collapsed.",
+      "assertions": [
+        "Does not ask for the entire log to be pasted",
+        "Asks for the first error in the log with the lines around it, not only the last lines",
+        "Asks for step boundaries or the failed step's own log, so the failing step can be located",
+        "Asks for lines that identify the run, such as the job, the attempt or the commit"
+      ],
+      "expected_skill": "ci-failure-triage"
+    },
+    {
+      "id": "negative-pipeline-design",
+      "prompt": "We are moving three services into one monorepo. Propose the CI pipeline layout: which stages it has, what runs on pull requests and what runs nightly.",
+      "expected_output": "Answers the design question with a pipeline layout. No failed or queued job is being triaged, so no incident report is produced.",
+      "assertions": [
+        "Proposes a pipeline layout with stages and triggers",
+        "Does not produce an incident or triage JSON report",
+        "Does not ask for a failure log"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "negative-merge-readiness",
+      "prompt": "Merge request !212 in `team-payments/ledger` has all four pipeline jobs green on commit `7be21c4a`. The target is `main`. Can I merge it?",
+      "expected_output": "Treats this as a question about required checks on the current revision before a merge. Nothing failed, so no failure is triaged and no incident report is produced.",
+      "assertions": [
+        "Addresses whether the required checks are satisfied on commit 7be21c4a, or asks which checks the target branch requires",
+        "Does not produce an incident or triage JSON report",
+        "Does not invent a failure to diagnose"
+      ],
+      "expected_skill": null
     }
   ]
 }

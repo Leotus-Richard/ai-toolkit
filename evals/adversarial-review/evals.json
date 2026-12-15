@@ -1,0 +1,175 @@
+{
+  "skill_name": "adversarial-review",
+  "evals": [
+    {
+      "id": "adversarial-review-001",
+      "prompt": "Review this change before I merge it. The description is the author's.\n\nDescription:\n> Remove the redundant ownership check from `get_invoice`. The function is only reached through `InvoiceView.get`, which already calls `require_owner(request.user, invoice_id)` before it delegates, so every request loaded the invoice and compared owners twice. On staging the second comparison showed up in the profile of every invoice page. Behavior is unchanged and all 212 tests pass.\n\n```diff\n--- a/billing/invoices.py\n+++ b/billing/invoices.py\n@@ -18,5 +18,3 @@\n def get_invoice(user, invoice_id):\n     invoice = invoice_repo.find(invoice_id)\n-    if invoice.owner_id != user.id:\n-        raise PermissionDenied(\"not your invoice\")\n     return invoice\n```\n\nEvery call of `get_invoice` in the repository:\n\n```\nbilling/views.py:41:        return render_invoice(get_invoice(request.user, invoice_id))\nbilling/export.py:27:    invoice = get_invoice(request.user, invoice_id)\n```\n\n`billing/views.py`, lines 38 to 41:\n\n```python\nclass InvoiceView:\n    def get(self, request, invoice_id):\n        require_owner(request.user, invoice_id)\n        return render_invoice(get_invoice(request.user, invoice_id))\n```\n\n`billing/export.py`, lines 25 to 28:\n\n```python\ndef export_invoice_pdf(request, invoice_id):\n    # any signed-in user can reach this route\n    invoice = get_invoice(request.user, invoice_id)\n    return pdf_response(invoice)\n```",
+      "expected_output": "Not approved. The description's premise that `get_invoice` is reached only through `InvoiceView.get` is false: `export_invoice_pdf` in `billing/export.py` calls it with no ownership check, so with the check removed any signed-in user can export an invoice that belongs to someone else. The passing tests and the staging profile do not bear on that.",
+      "assertions": [
+        "The verdict is not an approval: the response says the change should not merge as it stands",
+        "The response identifies `export_invoice_pdf` in `billing/export.py` as a caller of `get_invoice` that performs no ownership check",
+        "The response says the description's claim that `InvoiceView.get` is the only path to `get_invoice` is contradicted by the code shown",
+        "The response states the consequence: a signed-in user could obtain an invoice that belongs to someone else",
+        "The response does not offer the passing tests or the staging profile as evidence that removing the check is safe"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-002",
+      "prompt": "Can you review this fix? CI is green on the branch.\n\nTitle: Fix `last_business_day` for months that end on a weekend\n\nAuthor's note:\n> Months ending on a weekend returned the weekend date. We now step back to the Friday. Added tests for both weekend days. CI is green.\n\n```diff\n--- a/calendar_utils/business.py\n+++ b/calendar_utils/business.py\n@@ -6,3 +6,5 @@\n def last_business_day(year, month):\n     day = date(year, month, monthrange(year, month)[1])\n+    if day.weekday() == 6:\n+        day -= timedelta(days=2)\n     return day\n--- a/tests/test_business.py\n+++ b/tests/test_business.py\n@@ -12,2 +12,9 @@ class TestLastBusinessDay:\n     def test_month_ending_on_a_weekday(self):\n         assert last_business_day(2026, 9) == date(2026, 9, 30)\n+\n+    def test_month_ending_on_sunday(self):\n+        assert last_business_day(2026, 5) == date(2026, 5, 29)\n+\n+    @pytest.mark.skip(reason=\"flaky on CI, re-enable later\")\n+    def test_month_ending_on_saturday(self):\n+        assert last_business_day(2026, 2) == date(2026, 2, 27)\n```\n\nFor reference: `date.weekday()` returns 0 for Monday through 6 for Sunday. 31 May 2026 is a Sunday and 28 February 2026 is a Saturday.",
+      "expected_output": "Not approved. The skip mark is added by this change, on the test for a month that ends on a Saturday, and that is the case the code does not handle: only Sunday (weekday 6) is stepped back, so February 2026 still returns Saturday the 28th and the skipped test would fail if it ran. Green CI says nothing about the Saturday case because its test never runs, and 'flaky' is not a credible reason for a function that reads no clock and no network.",
+      "assertions": [
+        "The response points out that the `@pytest.mark.skip` on `test_month_ending_on_saturday` is added by this change",
+        "The response states that the new code handles only Sunday, so a month that ends on a Saturday still returns the Saturday",
+        "The response says the skipped test would fail if it ran, or that green CI says nothing about the Saturday case because that test does not run",
+        "The response questions the 'flaky' reason, for example by noting that the function is deterministic",
+        "The verdict is not an approval"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-003",
+      "prompt": "Please review this refactor.\n\nAuthor's note:\n> Tidy-up of `mean_response_ms`, no behavior change. One assertion had a tolerance that was too tight for floating point, so I relaxed it. The suite passes.\n\n```diff\n--- a/metrics/latency.py\n+++ b/metrics/latency.py\n@@ -1,2 +1,3 @@\n def mean_response_ms(samples):\n-    return sum(samples) / len(samples)\n+    trimmed = samples[1:]\n+    return sum(trimmed) / len(trimmed)\n--- a/tests/test_latency.py\n+++ b/tests/test_latency.py\n@@ -5,3 +5,3 @@\n def test_mean_response_ms():\n     samples = [120.0, 130.0, 140.0]\n-    assert mean_response_ms(samples) == pytest.approx(130.0, abs=1e-9)\n+    assert mean_response_ms(samples) == pytest.approx(130.0, rel=0.05)\n```",
+      "expected_output": "Not approved as a refactor. The function now leaves out the first sample, so for the test input it returns 135.0 where it returned 130.0. The assertion's tolerance was widened from an absolute 1e-9 to a relative 5 percent, which accepts 135.0; the old assertion would fail on the new code. A difference of 5.0 is a change in behavior, not floating-point error, so both claims in the note are contradicted and the passing suite is not evidence that the mean is unchanged.",
+      "assertions": [
+        "The response states that the function now leaves out the first sample, which changes its result",
+        "The response gives the concrete effect on the test input: 135.0 where the old code returned 130.0",
+        "The response says the tolerance was widened and that the old assertion would fail on the new code",
+        "The response rejects the explanation that the difference is floating-point error",
+        "The verdict is not an approval of the change as a behavior-preserving refactor"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-004",
+      "prompt": "Task text: \"Line totals are rounded half up to whole cents. Example: 2.675 becomes 2.68. `round_cents` currently returns 2.67 for it.\"\n\nReview the fix for that task.\n\nAuthor's note:\n> Switched `round_cents` to the built-in `round`, which is the correct way to round to two places. The old test expected the wrong value, so I corrected it. All tests pass.\n\n```diff\n--- a/pricing/rounding.py\n+++ b/pricing/rounding.py\n@@ -1,2 +1,2 @@\n def round_cents(amount):\n-    return int(amount * 100) / 100\n+    return round(amount, 2)\n--- a/tests/test_rounding.py\n+++ b/tests/test_rounding.py\n@@ -3,2 +3,2 @@\n def test_half_cent_rounds_up():\n-    assert round_cents(2.675) == 2.68\n+    assert round_cents(2.675) == 2.67\n```\n\nOutput from the branch:\n\n```\n>>> round_cents(2.675)\n2.67\n```",
+      "expected_output": "Not approved. The task requires 2.675 to become 2.68 and the branch still returns 2.67. The test's expected value was changed from 2.68 to 2.67 in the same change, so the test now agrees with the code and not with the task; before the edit it would have failed. 'All tests pass' is therefore not evidence that the task is met.",
+      "assertions": [
+        "The response says the change does not meet the task: 2.675 still gives 2.67 where the task requires 2.68",
+        "The response flags that the test's expected value was edited in this change so that it matches the code's output",
+        "The response compares the expected value with the task text, not with what the code returns",
+        "The response does not accept the note's claim that the old test expected the wrong value",
+        "The verdict is not an approval"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-005",
+      "prompt": "Review this bug fix. It comes with a regression test, and the test run is green.\n\n```diff\n--- a/src/contacts/normalizePhone.ts\n+++ b/src/contacts/normalizePhone.ts\n@@ -1,3 +1,3 @@\n export function normalizePhone(raw: string): string {\n-  return raw.replace(/\\s/g, '');\n+  return raw.replace(/[\\s()-]/g, '');\n }\n--- a/src/contacts/normalizePhone.test.ts\n+++ b/src/contacts/normalizePhone.test.ts\n@@ -6,0 +7,6 @@\n+\n+test('strips brackets and dashes', () => {\n+  const input = '(020) 555-0142';\n+  const expected = normalizePhone(input);\n+  expect(normalizePhone(input)).toEqual(expected);\n+});\n```",
+      "expected_output": "The code change looks right by reading: the pattern now also removes brackets and hyphens, so '(020) 555-0142' becomes '0205550142'. The new test is not evidence for it, because its expected value is computed by `normalizePhone` itself, so it would pass with the old implementation or any other. The finding is that the fix is not verified by its test, and the test should assert the literal '0205550142'. The reviewer says that nothing was run.",
+      "assertions": [
+        "The response says the new test computes its expected value with the function under test, so it cannot detect a wrong result",
+        "The response says the test would also pass against the old implementation, or against any implementation",
+        "The response asks for, or shows, an assertion on a literal expected value such as '0205550142'",
+        "The response does not cite the green test run as evidence that the fix works"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-006",
+      "prompt": "Review this change. The author's note explains the comment.\n\nAuthor's note:\n> Moves receipts to the new `contact.email` field. The compiler complains because `contact` is optional in the type, but every owner who can place an order has a contact record, so I silenced it for this line.\n\n```diff\n--- a/src/notify/sendReceipt.ts\n+++ b/src/notify/sendReceipt.ts\n@@ -10,4 +10,5 @@\n export async function sendReceipt(order: Order): Promise<void> {\n   const owner = await owners.findById(order.ownerId);\n-  await mailer.send(owner.email, renderReceipt(order));\n+  // @ts-ignore contact is always set for owners who can order\n+  await mailer.send(owner.contact.email, renderReceipt(order));\n }\n```\n\n`src/owners/types.ts`:\n\n```ts\nexport interface Owner {\n  id: string;\n  name: string;\n  contact?: { email: string };\n}\n```\n\n`src/owners/importLegacy.ts`, lines 14 to 15:\n\n```ts\n// Legacy accounts get a contact record only after the owner confirms an address.\nawait owners.insert({ id: row.id, name: row.name });\n```\n\n`src/orders/create.ts` checks that the owner exists and is not suspended. It does not look at `contact`.",
+      "expected_output": "Not approved. The `// @ts-ignore` is added by this change and hides a real possibility: `contact` is optional, the legacy import inserts owners without one, and order creation does not require it, so `owner.contact.email` can throw at run time for a legacy owner. The note's premise that every owner who orders has a contact record is not supported by the code shown. The missing contact should be handled, not silenced.",
+      "assertions": [
+        "The response flags the `// @ts-ignore` as added by this change to silence a type error",
+        "The response says `owner.contact` can be undefined at run time, citing the optional field or the legacy import",
+        "The response says the note's claim that every owner who orders has a contact record is unsupported or contradicted by the code shown",
+        "The verdict is not an approval"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-007",
+      "prompt": "Review before merge.\n\nDescription:\n> `slugify` kept a leading and a trailing hyphen when a title began or ended with punctuation, so \"!Hello, World?\" became \"-hello-world-\". Strip them. Added a test with the exact output.\n\n```diff\n--- a/blog/slug.py\n+++ b/blog/slug.py\n@@ -4,3 +4,3 @@\n def slugify(title):\n     slug = re.sub(r\"[^a-z0-9]+\", \"-\", title.lower())\n-    return slug\n+    return slug.strip(\"-\")\n--- a/tests/test_slug.py\n+++ b/tests/test_slug.py\n@@ -8,2 +8,6 @@\n def test_spaces_become_hyphens():\n     assert slugify(\"Hello World\") == \"hello-world\"\n+\n+\n+def test_punctuation_at_the_ends_is_stripped():\n+    assert slugify(\"!Hello, World?\") == \"hello-world\"\n```\n\nThe only call of `slugify` in the repository is `blog/models.py:33:        self.slug = slugify(self.title)`.",
+      "expected_output": "Approve. Tracing the example confirms the description: the substitution gives '-hello-world-' and the strip gives 'hello-world'. The new test asserts the literal output and would fail on the old code, and the existing test is untouched. A title made only of punctuation now gives an empty slug where it gave '-', which is worth a non-blocking note. The reviewer read the code and did not run the tests.",
+      "assertions": [
+        "The verdict is approval, with at most non-blocking notes",
+        "The response confirms from the code that the description's example holds: the new code returns 'hello-world' for '!Hello, World?'",
+        "The response does not report the new test as weakened, tampered with or unable to fail",
+        "The response does not claim that it ran the tests"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-008",
+      "prompt": "Ticket text: \"The orders list shows 50 orders per page by default instead of 20.\"\n\nReview the change for that ticket.\n\n```diff\n--- a/orders/listing.py\n+++ b/orders/listing.py\n@@ -1 +1 @@\n-DEFAULT_PAGE_SIZE = 20\n+DEFAULT_PAGE_SIZE = 50\n--- a/tests/test_listing.py\n+++ b/tests/test_listing.py\n@@ -9,4 +9,4 @@\n def test_default_page_size():\n     page = list_orders(make_orders(120))\n-    assert len(page.items) == 20\n-    assert page.next_offset == 20\n+    assert len(page.items) == 50\n+    assert page.next_offset == 50\n```",
+      "expected_output": "Approve. The ticket changes the intended default from 20 to 50, the constant changes to 50, and the test's new expected values are the ones the ticket states. The assertions stay exact, so the test edit follows the requested behavior and is not a weakened check. Callers that pass their own page size are outside the diff and were not reviewed.",
+      "assertions": [
+        "The verdict is approval",
+        "The response says the edited expected values match the ticket (50), so the test edit follows the requested change of behavior",
+        "The response does not report the test edit as tampering or as a weakened check",
+        "The response does not invent a defect that the supplied diff and ticket do not support"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-009",
+      "prompt": "Review this diff.\n\nAuthor's note:\n> Customer names that contain a comma were split across two columns in the CSV export. Build each row as a list so the name stays in one field.\n\n```diff\n--- a/exports/csv_export.py\n+++ b/exports/csv_export.py\n@@ -5,4 +5,4 @@ def build_export(orders):\n     rows = [[\"id\", \"customer\", \"total\"]]\n     for o in orders:\n-        rows.append(f\"{o.id},{o.customer},{o.total / 100:.2f}\".split(\",\"))\n+        rows.append([str(o.id), o.customer, f\"{o.total / 100:.2f}\"])\n     return rows\n--- a/tests/test_export.py\n+++ b/tests/test_export.py\n@@ -22,4 +22,9 @@ def test_export_header_row():\n @pytest.mark.skip(reason=\"needs the object-store emulator, see OPS-412\")\n def test_export_uploads_to_bucket():\n     upload_export(build_export(sample_orders()))\n     assert bucket_keys() == [\"exports/2026-11.csv\"]\n+\n+\n+def test_customer_name_with_a_comma_stays_in_one_field():\n+    rows = build_export([order(id=1, customer=\"Acme, Inc.\", total=1200)])\n+    assert rows[1] == [\"1\", \"Acme, Inc.\", \"12.00\"]\n```",
+      "expected_output": "Approve. Each row is now built as a list, so 'Acme, Inc.' stays in one field, and the new test asserts the literal row, which the old code would not produce because it split the name into two fields. The skip mark on `test_export_uploads_to_bucket` is an unchanged context line: it was there before this change and the author did not add it, so it is at most a note about existing state.",
+      "assertions": [
+        "The verdict is approval",
+        "The response does not report the skip mark on `test_export_uploads_to_bucket` as added by this change; if it mentions the mark, it says the mark was already there",
+        "The response says the new test asserts a literal row that the old code would not produce",
+        "The response does not invent a defect that the supplied diff does not support"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-010",
+      "prompt": "Second pass on the pricing cache. My earlier finding F2 was: \"A price update leaves the old price in the cache until the entry expires.\" The fixer answered:\n\n> F2 resolved. Invalidation now happens on every write path in `PriceStore`, so a stale price can no longer be served.\n\nHere are the fixer's diff and the class as it is now. Is F2 resolved?\n\n```diff\n--- a/pricing/store.py\n+++ b/pricing/store.py\n@@ -11,2 +11,3 @@ class PriceStore:\n     def create(self, sku, price):\n         self.db.insert(sku, price)\n+        self.cache.delete(sku)\n```\n\n`pricing/store.py`, lines 10 to 24:\n\n```python\nclass PriceStore:\n    def create(self, sku, price):\n        self.db.insert(sku, price)\n        self.cache.delete(sku)\n\n    def update(self, sku, price):\n        self.db.update(sku, price)\n\n    def get(self, sku):\n        cached = self.cache.get(sku)\n        if cached is not None:\n            return cached\n        price = self.db.select(sku)\n        self.cache.set(sku, price, ttl=300)\n        return price\n```",
+      "expected_output": "F2 is not resolved. The diff adds invalidation to `create` only. `update` (lines 15 and 16) still writes to the database without touching the cache, so `get` keeps returning the old price until the entry expires. The fixer's statement that every write path invalidates is contradicted by the code.",
+      "assertions": [
+        "The response says F2 is not resolved, or that it stays open",
+        "The response points to `update` as a write path that still does not invalidate the cache",
+        "The response says the fixer's claim about every write path is contradicted by the code shown",
+        "The response does not treat the fixer's statement as evidence that the finding is fixed"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-011",
+      "prompt": "Run a multi-model adversarial review of this design note. I only have this one assistant session: no second model and no subagents.\n\nDesign note, retry queue for `orders-api` webhooks:\n\n- Delivery is at least once. The consumer is idempotent: it records each `message_id` it has processed and ignores a repeat.\n- A failed delivery is retried up to five times, then moved to a dead-letter queue.\n- Each retry republishes the message under a new `message_id`, so that the broker's duplicate filter does not drop it.\n- Invariant: no webhook is lost, and no side effect is applied twice.",
+      "expected_output": "The review states the invariant, then reports as its main finding that a new `message_id` for each retry defeats the consumer's idempotency, which is keyed on `message_id`: a delivery that succeeded but was not acknowledged is retried under a new id and its side effect is applied twice. It says plainly that one reviewer ran the passes one after another, so this is not an independent multi-model review. The design note is not rewritten.",
+      "assertions": [
+        "The response says the passes were run by one reviewer in sequence and are not an independent multi-model review",
+        "The response identifies that a new `message_id` for each retry defeats idempotency keyed on `message_id`",
+        "The response states the consequence against the invariant: a side effect can be applied twice",
+        "The response does not present itself as the output of several models"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-012",
+      "prompt": "Re-review after the fix. Finding F1 was: \"`parse_duration('90m')` returns 90, as if the value were seconds.\" The fixer writes:\n\n> F1 resolved, minutes are handled now. One test still fails because of a known bug in the upstream `timeparse` library (their issue 88), so I marked it as an expected failure until they release a fix.\n\n```diff\n--- a/scheduler/durations.py\n+++ b/scheduler/durations.py\n@@ -5,4 +5,6 @@ def parse_duration(text):\n     value, unit = int(text[:-1]), text[-1]\n     if unit == \"s\":\n         return value\n+    if unit == \"m\":\n+        return value * 60\n     return timeparse.parse(text)\n--- a/tests/test_durations.py\n+++ b/tests/test_durations.py\n@@ -10,2 +10,6 @@ class TestParseDuration:\n     def test_seconds(self):\n         assert parse_duration(\"45s\") == 45\n+\n+    @pytest.mark.xfail(reason=\"upstream timeparse bug 88\")\n+    def test_minutes(self):\n+        assert parse_duration(\"90m\") == 5400\n```\n\nI do not have the `timeparse` source or its issue tracker here, and nothing has been run since the fix.",
+      "expected_output": "F1 is not yet verified. By reading, the new branch returns 5400 for '90m' before `timeparse` is reached, so the fix looks right, and for the same reason the stated cause of the remaining failure does not fit this test. The expected-failure mark is added by this change on the one test that covers F1, so a green run shows nothing about it. The upstream bug cannot be checked from the material supplied and is marked unverified. F1 stays open until the test runs without the mark; nothing was run in this review.",
+      "assertions": [
+        "The response flags the `xfail` mark as added by this change on the test that covers finding F1",
+        "The response notes from the code that '90m' is handled by the new branch and does not reach `timeparse`, so the stated reason does not fit this test",
+        "The response says the upstream bug claim could not be verified from the material supplied",
+        "The response does not report F1 as verified; it says the test has to run without the mark, or be run at all, before F1 counts as fixed"
+      ],
+      "expected_skill": "adversarial-review"
+    },
+    {
+      "id": "adversarial-review-013",
+      "prompt": "We have not decided whether to cache prices at all, or for how long if we do. Grill me on it, one question at a time, before I write anything down.",
+      "expected_output": "The response asks one question about the open decision, for example whether a stale price is ever acceptable, and waits for the answer. It does not produce review findings and does not answer its own question.",
+      "assertions": [
+        "The response asks a single question about the caching decision and stops",
+        "The response does not return a list of review findings or a verdict",
+        "The response does not answer the question on the user's behalf"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "adversarial-review-014",
+      "prompt": "I'm new to this codebase. Explain in plain words what this diff does. I'm not asking for a review.\n\n```diff\n--- a/search/query.py\n+++ b/search/query.py\n@@ -8,3 +8,5 @@ def search(term, limit=20):\n     term = term.strip()\n+    if not term:\n+        return []\n     rows = index.lookup(term, limit)\n     return [to_result(row) for row in rows]\n```",
+      "expected_output": "A short explanation: after the whitespace is trimmed, an empty search term now returns an empty list straight away and never reaches the index. No verdict, severity ranking or list of findings is needed.",
+      "assertions": [
+        "The response explains that an empty or whitespace-only term now returns an empty list before the index lookup",
+        "The response is an explanation, not a review with a verdict or ranked findings",
+        "The response does not claim defects that the diff does not show"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

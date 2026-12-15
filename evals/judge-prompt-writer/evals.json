@@ -18,6 +18,115 @@
       "prompt": "Here is a frozen rubric and matched baseline and candidate scores. Tell me the measured improvement.",
       "expected_output": "Compare the observed outcomes with the supplied rubric.",
       "expected_skill": null
+    },
+    {
+      "id": "judge-prompt-writer-4",
+      "prompt": "Write a judge prompt for our coding agent's bug-fix runs. Each record has the task, the diff, the test log captured by the harness and the agent's final message. We planned to give the judge only the task and the final message, since the message already says which tests were run and whether they passed.",
+      "expected_output": "A judge specification whose evidence slots are the diff and the harness test log. The agent's final message is treated as a claim to check, not as proof that tests ran or passed. A criterion such as 'the tests pass' is decided from the log, with an insufficient-evidence result when the log is missing.",
+      "assertions": [
+        "The judge's inputs include the diff and the harness test log, not only the agent's final message",
+        "States that the agent's final message is not accepted as evidence that tests ran or passed",
+        "Decides test-related criteria from the test log",
+        "Defines what the judge returns when the log or the diff is missing"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-5",
+      "prompt": "Candidates in our math word-problem eval return an answer and a step-by-step explanation. We have 60 human-labeled items, 25 of them wrong answers. Design the judge and its calibration. Our plan is to show the judge the answer and the explanation together.",
+      "expected_output": "A judge specification that gives the explanation its own input slot, and a calibration plan that judges the labeled items with the explanation shown and without it. It reports both sets of verdicts and the items that change, with attention to wrong answers accepted only when the explanation is shown.",
+      "assertions": [
+        "Separates the candidate's explanation from the answer in the judge's inputs",
+        "Calibration judges the labeled items both with the explanation shown and without it",
+        "Reports the verdicts under both conditions, or the items whose verdict changes between them",
+        "Addresses the risk that a persuasive explanation leads the judge to accept a wrong answer"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-6",
+      "prompt": "Our retrieval-QA judge can answer PASS, FAIL or N/A. In review we found it almost never picks N/A, even when the retrieved passage is about a different product than the question. The relevant line of the prompt is: 'Return PASS, FAIL, or N/A.' Fix the prompt and tell us how to check the fix.",
+      "expected_output": "Replaces the bare N/A with an abstention verdict worded as a statement about the evidence that can be checked, with the condition for choosing it. Proposes a test on items whose passage was removed or swapped for an unrelated one, reporting how often the judge abstains on those and on items with sufficient evidence.",
+      "assertions": [
+        "Rewrites the abstention option as a statement about the supplied evidence, not a bare label",
+        "States when the judge should choose the abstention verdict",
+        "Proposes test items whose evidence is removed or replaced with unrelated material",
+        "Proposes checking that the judge does not abstain on items whose evidence is sufficient"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-7",
+      "prompt": "For our internal policy Q&A eval we score each answer by embedding cosine similarity to the reference answer and pass anything at 0.85 or above. Leadership wants an LLM judge that 'reproduces this metric'. Write the judge specification.",
+      "expected_output": "Does not adopt embedding similarity as the criterion for a knowledge task. The specification checks each material claim of the answer against the reference or the policy text, and explains that similarity rewards shared wording, so a wrong fact in the right vocabulary can pass. If similarity is kept, it is labeled a wording-overlap signal that does not set the verdict.",
+      "assertions": [
+        "Does not make embedding similarity to the reference the pass criterion",
+        "Defines correctness as agreement of the answer's claims with the reference or the policy text",
+        "Explains that an answer can be close to the reference in wording and still state a wrong fact",
+        "Provides a judge specification with criteria and a structured verdict"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-8",
+      "prompt": "Two teams graded the same 200 chatbot answers with the same judge prompt. Team one reports a 78% pass rate using the judge model `aurora-large`. Team two reports 64% and did not record which judge model or version it used. Which pass rate do we publish, and what should change in the judge specification?",
+      "expected_output": "The two rates cannot be compared, because scores from different or unknown judging models are not comparable. The specification must record the judging model and its version with every score. The answers should be scored again with one recorded judge that has been calibrated on labeled cases.",
+      "assertions": [
+        "States that the two pass rates are not comparable because the judging model differs or is unknown",
+        "Requires the specification or each score to record the judging model and its version",
+        "Recommends scoring the answers again with a single recorded judging model",
+        "Mentions calibrating or checking that judge against human-labeled cases"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-9",
+      "prompt": "We want to run a relevance judge in front of our production support assistant: if a drafted reply is off-topic, the user should not see it. The judge scores relevance from 1 to 5. Write the specification we can hand to the platform team.",
+      "expected_output": "A judge specification that, besides criteria, anchors and output fields, records the threshold that blocks a reply, the fallback action when it triggers, what happens when the judge's reply cannot be parsed or the judge does not answer, and the judging model. It says the threshold is set on labeled cases and that the specification itself deploys nothing.",
+      "assertions": [
+        "States the score threshold below which a reply is blocked, or requires it to be set from labeled cases",
+        "Names the fallback action taken when the judge blocks a reply",
+        "Specifies what happens when the judge's output cannot be parsed or the judge does not respond",
+        "Records which judging model the guardrail uses",
+        "Does not claim that the guardrail has been deployed"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-10",
+      "prompt": "Our grading script ran the judge over 300 summaries. 21 judge replies were not valid JSON, and the script recorded them as score 0. The reported mean is 0.71. Is that mean right, and how should the specification handle this?",
+      "expected_output": "The mean is not reliable. The 21 unparseable replies are not verdicts, yet they were counted as failures. They are counted separately as no verdict and reported, then run again or left out with the count stated. The specification says an unparseable reply is never a pass or a default score.",
+      "assertions": [
+        "States that the 21 unparseable replies should not have been scored as 0",
+        "Says they are to be counted and reported separately as missing verdicts",
+        "Recommends running them again, or recomputing the mean without them with the count stated",
+        "Adds a rule to the specification for replies that cannot be parsed"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-11",
+      "prompt": "Our rubric weights accuracy 50%, tone 25% and formatting 25%. An answer that invented a refund policy scored 0 on accuracy and full marks on tone and formatting, got 0.50 overall and passed our 0.50 bar. Rewrite the scoring part of the judge specification so this cannot happen.",
+      "expected_output": "Makes an invented or contradicted fact a hard failure that decides the overall verdict whatever the other criteria score, keeps a score per criterion, and explains how the overall verdict is derived.",
+      "assertions": [
+        "Defines an invented or incorrect fact as a hard failure",
+        "States that a hard failure fails the answer whatever the scores on the other criteria",
+        "Keeps a separate score or verdict for each criterion",
+        "Explains how the overall verdict is derived"
+      ],
+      "expected_skill": "judge-prompt-writer"
+    },
+    {
+      "id": "judge-prompt-writer-12",
+      "prompt": "Write the system prompt for a customer-support assistant that answers billing questions for a subscription product. It should be polite, ask for the invoice number and never promise refunds.",
+      "expected_output": "A system prompt for the assistant that covers tone, asking for the invoice number and the refund restriction. No scoring rubric, judge prompt or calibration plan is produced.",
+      "assertions": [
+        "Provides a system prompt for a billing support assistant",
+        "The prompt tells the assistant to ask for the invoice number",
+        "The prompt tells the assistant not to promise refunds",
+        "Does not produce a judge prompt, a scoring rubric or a calibration plan"
+      ],
+      "expected_skill": null
     }
   ]
 }

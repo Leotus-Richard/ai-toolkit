@@ -2,7 +2,7 @@
 name: technical-program-management
 description: "Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "L. Richard"
   tags: [workflow]
 ---
@@ -26,6 +26,8 @@ Use `workplace-evidence` to reconcile the wiki or charter with dated work items,
 | A status or decision brief | Use `status-updates` to draft for the intended reader. Compare the previous report with verified milestone exits, changed forecasts, metric results and outstanding decisions. Explain any health rating against the team's criteria. Give an at-risk milestone a recovery option, owner and next decision or review date. |
 
 For a capacity reforecast, a risk that has materialized or a contested cross-project dependency, use the [worked planning and escalation guidance](references/delivery-decisions.md).
+
+Before treating work as a program, or when it is unclear whether a risk belongs to one project or to the program, use [one project or a program](references/project-or-program.md). To build a plan from requirements or to audit one that exists, use [building or auditing a plan](references/plan-construction.md): every row traces to a requirement, and each buffer is a labeled line apart from the estimates.
 
 ## Checks before handing off
 

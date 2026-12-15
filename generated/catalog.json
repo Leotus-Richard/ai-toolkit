@@ -123,7 +123,7 @@
       "aliases": [
         "interrogate"
       ],
-      "version": "3.1.0",
+      "version": "3.2.0",
       "description": "Adversarially review a local design or diff with explicit criteria; independent model review is optional and must be real.",
       "category": "engineering-practice",
       "license": "MIT",
@@ -190,19 +190,25 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "3.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "For a diff that comes with an explanation, the review records a first verdict from the diff and the code before it reads the pull request description or a fixer's rationale, then marks each premise of that explanation confirmed, contradicted or unverified in the code. It reports as findings the checks the change itself weakens: added skips and expected-failure marks, silenced type errors, loosened tolerances, assertions that cannot fail and edits to the tests that grade the change. It still only reads and reports. The four steps, scope, grill-with-docs rule and output are unchanged.",
+          "version": "3.2.0"
         }
       ],
       "path": "skills/adversarial-review",
-      "fileCount": 8,
-      "uncompressedBytes": 31401,
-      "contentSha256": "0ddc535ea000cd69e16d929e2c48d0c29a843136c8dbeb3e6ad2eafe151d4a60"
+      "fileCount": 9,
+      "uncompressedBytes": 46062,
+      "contentSha256": "281816165e5d0d90acf4446eb785e106d719c3d773a130154058c069eae29e2b"
     },
     {
       "name": "agent-workflow-graphs",
       "aliases": [
         "graph-engineering"
       ],
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "Use when designing, reviewing, or refactoring AI agent workflows into explicit execution graphs: branches, parallel workers, approvals, retries, stateful handoffs, or slow and flaky agent loops. Prefer a script for simple sequential work.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -239,12 +245,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "A design now states, on every agent-to-agent edge, whether control transfers or the caller resumes with the result, and what that mode must specify. A review also reports an edge that leaves the mode open, and a node that passes its own completion check while its successor fails on what it handed over; that mismatch is fixed at the edge and confirmed on the same inputs. The ten earlier rules, the description and the design deliverable are unchanged.",
+          "version": "2.2.0"
         }
       ],
       "path": "skills/agent-workflow-graphs",
       "fileCount": 6,
-      "uncompressedBytes": 37493,
-      "contentSha256": "3c6c8189130965839ea539e1546f1721db7a6e3e67938a9acfa99d468991f116"
+      "uncompressedBytes": 46564,
+      "contentSha256": "c85a150e695f44c82a5bab346006dfbeb9e65ea7e47ec8f6d7838fff8f3c069f"
     },
     {
       "name": "agile-work-hierarchy",
@@ -413,7 +425,7 @@
     },
     {
       "name": "ci-failure-triage",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Triage failed or queued CI jobs in GitHub Actions, GitLab CI/CD and Azure DevOps Pipelines (ADO), or classify a supplied CI log. Return one evidence-based JSON diagnosis with a stable deduplication key.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -421,7 +433,7 @@
       "related": [],
       "provenance": {
         "kind": "user-supplied",
-        "notes": "Adapted from the Apache-2.0 CI triage package in the supplied agent-skills-library archive. Its digest and adaptation notes are in SOURCE.md.",
+        "notes": "Adapted from the Apache-2.0 CI triage package in the supplied agent-skills-library archive. Its digest and adaptation notes are in SOURCE.md. The origin, tolerated-failure, log-reduction and run-matching rules added in 1.5.0 are this library's text, and its Azure DevOps reference was written from the Microsoft documentation that SOURCE.md lists.",
         "urls": []
       },
       "testedWith": null,
@@ -456,12 +468,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.4.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "States where a failure originates (the CI runtime, the change or the target environment) at the start of likelyCause when the evidence establishes it, and suggests a rerun only where that origin makes one reasonable. Reports a failure hidden by a tolerated step in a green job, reduces a long log by a stated rule, and returns unknown with confidence 0 when the log belongs to another run. A new reference separates the Azure DevOps states in which a run has not started. The seven-field schema, both scripts and the key format are unchanged.",
+          "version": "1.5.0"
         }
       ],
       "path": "skills/ci-failure-triage",
-      "fileCount": 6,
-      "uncompressedBytes": 25395,
-      "contentSha256": "4303f22888a6deb95a527325b74676a38791aac3c03bf10a1b669cf0e52a4a1c"
+      "fileCount": 7,
+      "uncompressedBytes": 48893,
+      "contentSha256": "2f025251a7b72a4adca02f531b81c8713296a585a8cefb52bc5d45f7570de61b"
     },
     {
       "name": "commit-workflow",
@@ -783,7 +801,7 @@
       "aliases": [
         "show-me-your-work"
       ],
-      "version": "3.1.0",
+      "version": "3.2.0",
       "description": "Maintain one local append-only evidence-linked decision trail for a selected long task; no transcript crawling or fabricated cross-model review.",
       "category": "engineering-practice",
       "license": "MIT",
@@ -846,12 +864,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "3.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds step 6. After a new session, a handover to another agent or a compacted context, a row is read as a pointer: the evidence it names is reopened before an action that depends on it, and the re-check is appended as its own row naming the ts of the row checked and whether the claim holds, no longer holds, or the evidence was not found. A row that no longer holds is superseded. Only rows the next action depends on are re-checked. Steps 1 to 5, the scope limits, the outputs and the preserved upstream original are unchanged.",
+          "version": "3.2.0"
         }
       ],
       "path": "skills/decision-trail",
       "fileCount": 7,
-      "uncompressedBytes": 26664,
-      "contentSha256": "52c2b1515ee48448052f96330b70088a6a8ea7638384cbe8815c2cfc2904d9fa"
+      "uncompressedBytes": 30919,
+      "contentSha256": "4baeb5c21704cf7ca5bb4b3abf2519fbbd00412578654be81f372fc03e7cb180"
     },
     {
       "name": "deep-learning",
@@ -1165,15 +1189,17 @@
     },
     {
       "name": "enterprise-agent-architecture",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices.",
       "category": "workflow",
       "license": "Apache-2.0",
       "requires": [],
-      "related": [],
+      "related": [
+        "rag-pipeline-review"
+      ],
       "provenance": {
         "kind": "user-supplied",
-        "notes": "User-supplied Enterprise Agent Architecture guide contributed under Apache-2.0; unavailable long-form reference pointers removed for a self-contained import. Framework-specific claims require current primary-source verification.",
+        "notes": "User-supplied Enterprise Agent Architecture guide contributed under Apache-2.0; unavailable long-form reference pointers removed for a self-contained import. Framework-specific claims require current primary-source verification. The 1.3.0 additions (verification status, question-shape routing, index records, stop controls, audit identifiers and two references) are original wording for this repository, informed by works that SOURCE.md names as attribution; no text, table or figure from them is bundled. The OpenTelemetry GenAI attribute names in the reference were checked upstream on 15 December 2026. Not run against a model.",
         "urls": []
       },
       "testedWith": null,
@@ -1202,16 +1228,22 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.2.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reports how each claim was checked (executed, span-matched, reviewed or model-inferred) apart from its T0 to T5 tier, and never calls model-inferred material verified. Routes retrieval by question shape and logs the route. Records, per indexed source, index refresh, the embedding-model change plan and inherited sensitivity. Requires a stop-and-revoke procedure with a stated time to stop, and model ID, agent version and skills revision in the audit record. Names rag-pipeline-review for pipeline reviews. Planes, pillars, tiers, risk tiers and the 30 questions are unchanged.",
+          "version": "1.3.0"
         }
       ],
       "path": "skills/enterprise-agent-architecture",
-      "fileCount": 4,
-      "uncompressedBytes": 33537,
-      "contentSha256": "dece150b188678400a7cbb2a212d97d2561b5e5dc34b40237b486b05daf6a86b"
+      "fileCount": 6,
+      "uncompressedBytes": 58190,
+      "contentSha256": "2635a16d61d7824cead813b77a3f347af787d81afd789c06c959de76b2dd94b0"
     },
     {
       "name": "evaluate-skill",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Assess when an agent skill is selected and whether it improves task outcomes using matched baseline and candidate runs.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1221,7 +1253,9 @@
         "kind": "original",
         "notes": "Original workflow for the default agent profiles.",
         "urls": [
-          "https://github.com/NVIDIA/SkillEvaluator"
+          "https://github.com/NVIDIA/SkillEvaluator",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-results.mdx",
+          "https://github.com/NVIDIA/SkillEvaluator/blob/3188a7f0b16bfbe2423a729f5580180840a43072/docs/tier3-run-options.mdx"
         ]
       },
       "testedWith": null,
@@ -1238,12 +1272,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds an evidence floor that a run must meet before any verdict on a skill: a noise run with two identical arms, at least four attempts per case with the spread reported, counterbalanced arm order, one verdict per host model, nothing-delivered counted apart from wrong, infrastructure failures set aside and reported, cost per solved task, and a revision accepted only when its gain holds on revision and held-out cases. Below the floor it gives no verdict and states what the result can and cannot support. Static checks and the matched comparison are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/evaluate-skill",
-      "fileCount": 3,
-      "uncompressedBytes": 14162,
-      "contentSha256": "aadf038092ee3c1a6a7851dfe7da1a1a51aabe4898fed367b53e5b723be92bef"
+      "fileCount": 4,
+      "uncompressedBytes": 31049,
+      "contentSha256": "58b39894d25d28cca2eba96ff138ca9151d651bffcf60a05bcaeb2037d740fea"
     },
     {
       "name": "event-prep",
@@ -1551,7 +1591,7 @@
     },
     {
       "name": "judge-prompt-writer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Use to write a reusable judge prompt with observable scoring criteria, anchored examples, a machine-readable verdict and a human calibration plan.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1576,12 +1616,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "The judge specification now grades the artifact and tool trace, not the candidate's own account, and calibration reports verdicts with and without the candidate's rationale shown. The insufficient-evidence verdict is a checkable statement. Embedding similarity is not a criterion for knowledge tasks. The specification records the judging model, counts an unparseable reply as no verdict and, for a guardrail, records the threshold, the fallback and the behavior on an unparseable verdict. Criteria, anchors, output fields and human calibration are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/judge-prompt-writer",
       "fileCount": 3,
-      "uncompressedBytes": 15266,
-      "contentSha256": "b4bbfd186084ba74c10c48075af73f5b237686c91447d07e8aab541d07c20832"
+      "uncompressedBytes": 21589,
+      "contentSha256": "ecf689301cd9991aaa42047c45f5bbbbc2f2e4ace14fb053f97852fb6fd3c04d"
     },
     {
       "name": "keyword-generator",
@@ -1612,6 +1658,106 @@
       "fileCount": 3,
       "uncompressedBytes": 15065,
       "contentSha256": "d41a98774d2d2633a9a590ccf57b7e26ff527e09f229230ea6e6926c29878904"
+    },
+    {
+      "name": "kubernetes-access-review",
+      "version": "1.0.0",
+      "description": "Review Kubernetes RBAC roles, bindings, service accounts and API-server authentication settings for privilege-escalation paths. Returns findings ranked by blast radius, each with the smallest fix and a read-only check. Use before granting access or when auditing who can do what in a cluster.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. Every statement about Kubernetes API behaviour was checked on 15 December 2026 against the kubernetes.io pages listed, which then described v1.37; version-dependent statements say so. Not run against a model, and no command was executed against a cluster.",
+        "urls": [
+          "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+          "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/authorization/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/authentication/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/user-impersonation/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/",
+          "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+          "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+          "https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/",
+          "https://kubernetes.io/docs/reference/labels-annotations-taints/audit-annotations/",
+          "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/",
+          "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_whoami/",
+          "https://kubernetes.io/docs/reference/kubernetes-api/authorization-resources/self-subject-rules-review-v1/",
+          "https://kubernetes.io/docs/concepts/security/security-checklist/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews supplied RBAC objects, API-server authentication settings and an optional audit-log sample. Returns findings ranked by blast radius, each with subject, binding, grant, escalation path, evidence status, smallest fix and a read-only kubectl check, then lists what had no finding and what was not assessed. Works from manifests when there is no cluster access. Changes nothing in the cluster and gives only get, describe, auth can-i and auth whoami commands.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/kubernetes-access-review",
+      "fileCount": 5,
+      "uncompressedBytes": 45473,
+      "contentSha256": "e054d63a830c5560680b0b07736e06bb6bee1930ce5325064e1e8daf0c033952"
+    },
+    {
+      "name": "kubernetes-autoscaling-review",
+      "version": "1.0.0",
+      "description": "Review a Kubernetes workload's autoscaling: requests and limits, horizontal, vertical, event-driven and node-level scalers, the disruption budget and shutdown timing. Returns findings field by field and what cannot be judged without usage data. Use before enabling or changing a scaler.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "reliability-design-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Every statement about Kubernetes, the Vertical Pod Autoscaler, Cluster Autoscaler, KEDA and Karpenter was checked on 15 December 2026 against each project's own documentation (Kubernetes v1.37, KEDA v2.21, Karpenter v1.15); version-dependent statements say so. Not run against a model, and no manifest was applied to a cluster.",
+        "urls": [
+          "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+          "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/",
+          "https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/",
+          "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/",
+          "https://kubernetes.io/docs/concepts/policy/limit-range/",
+          "https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+          "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+          "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/known-limitations.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/features.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/api.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/flags.md",
+          "https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md",
+          "https://keda.sh/docs/2.21/reference/scaledobject-spec/",
+          "https://keda.sh/docs/2.21/concepts/scaling-deployments/",
+          "https://keda.sh/docs/2.21/concepts/admission-webhooks/",
+          "https://keda.sh/docs/2.21/scalers/cpu/",
+          "https://karpenter.sh/docs/concepts/disruption/",
+          "https://karpenter.sh/docs/concepts/scheduling/",
+          "https://github.com/kubernetes-sigs/karpenter/blob/main/pkg/apis/v1/nodepool.go",
+          "https://github.com/kubernetes-sigs/karpenter/blob/main/designs/drift.md"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews a workload's manifests, its horizontal, vertical, event-driven and node-level scalers, its disruption budget and its load shape. Returns one row per finding with object and field, value found, rule, consequence, proposed change and evidence status, then lists what had no finding, what cannot be judged without usage data and what was not supplied. Names reliability-design-review for service objectives. Works from manifests alone, changes nothing, and gives no usage-dependent number as a recommendation.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/kubernetes-autoscaling-review",
+      "fileCount": 5,
+      "uncompressedBytes": 48933,
+      "contentSha256": "5418ad12da149c210be7b3ea9176f05d5e84cf49ab276a093e156a3dc0b64535"
     },
     {
       "name": "maintain-verification-skill",
@@ -1823,8 +1969,52 @@
       "contentSha256": "b1ca2897b1f28894bf698c45889f38e212b2d11e4e74c8761b68329d14bd9891"
     },
     {
+      "name": "observability-design-review",
+      "version": "1.0.0",
+      "description": "Review an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Return findings and an indicator map: each indicator's layer, purpose (page, scale or diagnose), threshold kind and owner. Use to judge whether an alerting and telemetry design is sound. Reads and reports only.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "reliability-design-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. The burn-rate method, paging on symptoms, log and trace correlation fields, sampling behaviour, a collector's own telemetry and label cardinality were checked against the Google SRE books and the OpenTelemetry and Prometheus documentation listed in SOURCE.md. Not run against a model.",
+        "urls": [
+          "https://sre.google/workbook/alerting-on-slos/",
+          "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "https://opentelemetry.io/docs/specs/otel/logs/",
+          "https://opentelemetry.io/docs/specs/otel/logs/data-model/",
+          "https://opentelemetry.io/docs/specs/semconv/resource/service/",
+          "https://opentelemetry.io/docs/specs/semconv/resource/deployment-environment/",
+          "https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/",
+          "https://opentelemetry.io/docs/concepts/context-propagation/",
+          "https://opentelemetry.io/docs/concepts/sampling/",
+          "https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/",
+          "https://opentelemetry.io/docs/collector/internal-telemetry/",
+          "https://prometheus.io/docs/practices/naming/",
+          "https://prometheus.io/docs/practices/histograms/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews an instrumentation plan, alert rules, dashboards and telemetry pipeline settings. Returns findings labelled blocker, gap or question, then an indicator map with one row per indicator: layer, purpose (page, scale or diagnose), threshold kind and owner. Checks that pages point at user impact and an action, that each indicator has one purpose and one owner, that signals join and count correctly under sampling and aggregation, that cardinality, retention and pipeline health are stated, and that signals were seen to move. Reads and reports only.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/observability-design-review",
+      "fileCount": 5,
+      "uncompressedBytes": 46449,
+      "contentSha256": "3970748b819ea682a2e972dd6ba43cd5dbf45f41a6f13d6454bd0c4f9218b92a"
+    },
+    {
       "name": "orchestrate",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "description": "Coordinate bounded multi-repository or independent workstreams with explicit ownership, real dependencies, handoff contracts and result verification. Use for authorized fan-out or local coordination briefs; not automatic cloud sessions, PR publication, autonomous approvals or session deletion.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -1884,12 +2074,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.4.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "A handoff names one routed skill from the skills the delegate has, or none. A delegate's report opens with found, not found or uncertain and is checked before it is joined or passed on; not found is never reported as proof of absence. On uncertain the coordinator re-delegates once with what was missing, then stops that workstream and reports it as unresolved. Work is split by piece of work, not by role, and the heaviest piece starts first when delegates run together. Scope, authorization limits and the description are unchanged.",
+          "version": "2.5.0"
         }
       ],
       "path": "skills/orchestrate",
-      "fileCount": 5,
-      "uncompressedBytes": 27530,
-      "contentSha256": "05f4e4ada74e1ed304074a3f1d87864e5cd291acca06e8dbf01e39d0ce9bc55f"
+      "fileCount": 6,
+      "uncompressedBytes": 39757,
+      "contentSha256": "55b6b0b3154ac9a51ba0ec6da460c4a1c2bfd43677936cab92ba8177166930ce"
     },
     {
       "name": "performance-review",
@@ -2350,7 +2546,7 @@
     },
     {
       "name": "principle-explain-the-number",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured anything but the work you think.",
       "category": "engineering-principles",
       "license": "MIT",
@@ -2399,12 +2595,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.3.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds two Troubleshooting rows and two examples in the library's own sections. A number that belongs to the best of many candidates is measured again on inputs not used to choose the winner. For a model's held-out score, the agent asks which rows every fitted step saw, and refits on training rows any step that saw evaluation rows. The upstream rules, trigger, description and bundled checklist are unchanged.",
+          "version": "2.4.0"
         }
       ],
       "path": "skills/principle-explain-the-number",
       "fileCount": 4,
-      "uncompressedBytes": 13167,
-      "contentSha256": "422b514a7af6edb1b74087ac34e3e842272491efbfdbdf77f0f78f31e6d758a2"
+      "uncompressedBytes": 16662,
+      "contentSha256": "53423e2ee45fa34569aabdf6b788eb2cd56e3af93a2227bb10e33f0256dbf393"
     },
     {
       "name": "principle-fix-root-causes",
@@ -3036,7 +3238,7 @@
     },
     {
       "name": "principle-prove-it-works",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'",
       "category": "engineering-principles",
       "license": "MIT",
@@ -3091,12 +3293,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "2.3.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds 'show the check can fail': before a passing check is reported as proof, it is run against the revision before the fix or against a defect seeded in a scratch copy. A check that passes both ways is reported as a proxy, and where neither run is possible its power is reported as unknown. The addition is the library's own subsection, with a second example, an optional prerequisite and three troubleshooting rows. The upstream rules, the trigger and the description are unchanged.",
+          "version": "2.4.0"
         }
       ],
       "path": "skills/principle-prove-it-works",
       "fileCount": 3,
-      "uncompressedBytes": 7241,
-      "contentSha256": "b9ab348196940858f61a5992df3572af0109d24f39f7244cee2f7be4f565a597"
+      "uncompressedBytes": 12952,
+      "contentSha256": "ea40f4bdaabde128ce53cffb6b1ea2218f7b21373be14d48c8c6046572e85a4f"
     },
     {
       "name": "principle-put-user-experience-first",
@@ -3705,6 +3913,39 @@
       "contentSha256": "6805108cb3f7c2c754ad5c172f639ad3fb0434483592ee686fdad6e1070d5a78"
     },
     {
+      "name": "rag-pipeline-review",
+      "version": "1.0.0",
+      "description": "Review a retrieval-augmented generation (RAG) pipeline's design, configuration or code stage by stage, from ingestion to citations, and return findings with evidence, severity, fix and a confirming measurement. Use before building or changing a pipeline. Reads and reports only.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "enterprise-agent-architecture"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by works from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from them is bundled. The statements on separating retrieved text from instructions and on protecting an index were checked against two OWASP Gen AI Security Project pages. The skill states no product fact, names no product, library or model, and carries no default number. Not run against a model.",
+        "urls": [
+          "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reviews a retrieval pipeline's design, configuration or code across eight stages (ingestion, chunking, embedding, index, retrieval, reranking, prompt assembly, citations) without running or changing anything. Returns a stage map, a findings table (stage, check, evidence in the supplied material, severity of blocking, major or minor, proposed fix, confirming measurement), and a list of what could not be judged, such as retrieval quality without a labeled query set. Supplies no default numbers and leaves retrieval-mechanism and source-precedence decisions to enterprise-agent-architecture.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/rag-pipeline-review",
+      "fileCount": 5,
+      "uncompressedBytes": 47075,
+      "contentSha256": "b1b136e5109f9d59d8020b4270dc50d4c2349d3b4ec3f3afc15e93757a0c7556"
+    },
+    {
       "name": "rapid-onboarding",
       "version": "1.4.0",
       "description": "Framework for getting up to speed fast in a new role, team, codebase, or domain. Use when starting a new job or project, ramping up on an unfamiliar system, onboarding, or drowning in docs, meetings and acronyms without traction. Sorts incoming information into Facts, Processes, and Concepts, each learned differently, and uses a question log to measure progress.",
@@ -3853,7 +4094,7 @@
     },
     {
       "name": "recursive-review",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Resolve actionable code review findings and re-review the resulting changes until verified. Use when asked to fix a findings list, address deep review feedback, or run a review-and-fix loop. Skip nits and informational comments.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -3880,28 +4121,48 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Each stage re-checks what it was handed. A findings list that came through another stage is matched against its source, and a finding dropped, merged, weakened or downgraded with no recorded reason goes back as open. The re-review confirms each reported fix in the code. A finding is fixed and verified only with a named check that passed on the final revision. A sound handoff proceeds without repeating a review or check that already covers the current revision. Dispositions, the nit rule and the use of adversarial-review are unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/recursive-review",
       "fileCount": 3,
-      "uncompressedBytes": 16492,
-      "contentSha256": "6e240b98617ad177d2c1909305ec48900e3993ecbfba7989601f1f02926f804f"
+      "uncompressedBytes": 22513,
+      "contentSha256": "dadfab673bf69015ff396af3ebab318e761197d01f3de15246f59e354f8c65d8"
     },
     {
       "name": "reliability-design-review",
-      "version": "1.1.0",
-      "description": "Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs. Use for architecture decisions, recovery exercises and post-rollout reliability reviews.",
+      "version": "1.2.0",
+      "description": "Review a service design or change against its availability SLOs, disaster recovery objectives and business KPIs, including the telemetry behind an indicator and the rollout and rollback plan. Use for architecture decisions, recovery exercises and post-rollout reliability reviews.",
       "category": "workflow",
       "license": "Apache-2.0",
       "requires": [],
-      "related": [],
+      "related": [
+        "kubernetes-autoscaling-review",
+        "observability-design-review"
+      ],
       "provenance": {
         "kind": "original",
         "notes": "Original shared procedure for SRE and architecture reviews of service availability and disaster recovery.",
         "urls": [
           "https://sre.google/workbook/implementing-slos/",
           "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html",
-          "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html"
+          "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html",
+          "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+          "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+          "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/",
+          "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/",
+          "https://kubernetes.io/docs/setup/best-practices/multiple-zones/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/",
+          "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+          "https://karpenter.sh/docs/concepts/disruption/",
+          "https://github.com/kubernetes-sigs/cluster-autoscaler/blob/main/pkg/FAQ.md"
         ]
       },
       "testedWith": null,
@@ -3918,12 +4179,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Also checks the telemetry behind an SLI before accepting its value (pipeline health, complete counts in place of sampled ones, joinable attributes, a metric to trace to log walk, journey scope, a signal shown to move), walks three failure scopes with a data-loss bound per data store, computes what a provider agreement permits instead of adopting it as the target, and requires a rollout plan to state its rollback path and trigger. Adds references for services on autoscaled or interruptible Kubernetes nodes and for LLM agent releases. Existing SLO, RTO, RPO and KPI behavior is unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/reliability-design-review",
-      "fileCount": 3,
-      "uncompressedBytes": 17539,
-      "contentSha256": "934e9012022495197828377813c75beb06a438482b74588d39083bf0d2725981"
+      "fileCount": 5,
+      "uncompressedBytes": 40380,
+      "contentSha256": "0eeaa125deca0b2d97b25454dc73038ef3f7d68470237b3e09fbb841794eb365"
     },
     {
       "name": "retro",
@@ -3985,7 +4252,7 @@
     },
     {
       "name": "status-updates",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "description": "Templates and rules for weekly, monthly, and quarterly status updates. Use when writing or generating a status report, weekly update, monthly review, quarterly business review (QBR), or sprint or progress summary. Fills them from the project's real work items and drafts in the user's voice via the voice-profile skill.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -3995,7 +4262,7 @@
       "related": [],
       "provenance": {
         "kind": "adapted-upstream",
-        "notes": "Adapted from the status-updates skill of the Chief of Staff plugin 0.1.0 (Apache-2.0), whose manifest names L. Richard as author; the repository owner supplied the link. Host-specific paths and links to plugin skills that are not in this library were replaced. The plugin's workstream skill is not imported; items come from the tracker, repository history or pasted text, read-only. The source names no outside sources for its method, and none was checked. Not run against a model.",
+        "notes": "Adapted from the status-updates skill of the Chief of Staff plugin 0.1.0 (Apache-2.0), whose manifest names L. Richard as author; the repository owner supplied the link. Host-specific paths and links to plugin skills that are not in this library were replaced. The plugin's workstream skill is not imported; items come from the tracker, repository history or pasted text, read-only. The source names no outside sources for its method, and none was checked. Not run against a model. The Ratings section added in 2.1.0 is this library's text, informed by a work that SOURCE.md names as attribution.",
         "revision": "a8619fe1f99f2651f3597ed17465f0543b8ba46b",
         "urls": [
           "https://github.com/BittahCriminal/Chief-of-Staff/blob/a8619fe1f99f2651f3597ed17465f0543b8ba46b/skills/status-updates/SKILL.md"
@@ -4021,12 +4288,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "No longer sends an update by email or in chat, even on explicit request, so a user who had it send must now send the draft. Posting to a wiki page still needs an explicit request and an available tool. Adds the 'Left to a person' section: no changelog or comment on a pull request, emails and Teams chat messages as drafts only, and no setting or changing a work item's size or impact.",
           "version": "2.0.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Defines on track, at risk and off track by what the cited facts show about the agreed scope, date and assigned people, and prints the definitions unless the team has its own. Does not rate when no commitment or progress is recorded, and does not copy a rating the facts contradict. Anything at risk or off track carries a recovery action with an owner and a date from the sources or the user; a missing one is flagged, not chosen. Templates, cadences, sourcing, the voice-profile requirement and the rule that the user sends the update are unchanged.",
+          "version": "2.1.0"
         }
       ],
       "path": "skills/status-updates",
       "fileCount": 3,
-      "uncompressedBytes": 21904,
-      "contentSha256": "4efbd070b1468d7774966889739ecbee9732ab6f4083f8aa18e0af242f06c4d7"
+      "uncompressedBytes": 28527,
+      "contentSha256": "d827e11790606647172482ccea6c55592b350c7635cd8f78653b484f8e502551"
     },
     {
       "name": "store-performance-review",
@@ -4064,7 +4337,7 @@
       "aliases": [
         "tpm"
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manage a technical project or multi-project program. Use for a charter, dependency-aware delivery plan, risk register, stakeholder decisions or a milestone and KPI update grounded in recorded work.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -4076,7 +4349,7 @@
       "related": [],
       "provenance": {
         "kind": "adapted-upstream",
-        "notes": "Adapted from the charter, plan, risk, stakeholder and status workflows in L. Richard’s TPM plugin 0.1.0. Reuses the library evidence, Agile hierarchy and status skills.",
+        "notes": "Adapted from the charter, plan, risk, stakeholder and status workflows in L. Richard’s TPM plugin 0.1.0. Reuses the library evidence, Agile hierarchy and status skills. The two references added in 1.2.0 are original wording for this repository, informed by a work that SOURCE.md names as attribution.",
         "urls": [
           "https://github.com/BittahCriminal/tpm-plugin/tree/cb7d3efabc807136e17d5146184f1e95ddbee5a4"
         ]
@@ -4095,27 +4368,67 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Adds two references. One decides from stated facts whether work is one project or a program, lays out a boundary table with a row per project, and says which level owns a risk. The other builds or audits a plan: every row names a requirement, gaps are listed in both directions, and each buffer is a labeled line apart from the estimates, with no standard percentage. Both report and propose; registers, plans and a work item's size or impact are not changed. Charter, reforecast, risk, stakeholder and status behavior is unchanged.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/technical-program-management",
-      "fileCount": 4,
-      "uncompressedBytes": 19994,
-      "contentSha256": "874a6cfd51a87fee52a03375b6d9ede174fb2e46042341d25937ddf4f11388ca"
+      "fileCount": 6,
+      "uncompressedBytes": 32503,
+      "contentSha256": "35d51055866e96b597481128cb4cda5a6922de93792a682d4d0579afd7809bbf"
     },
     {
       "name": "terraform-changes",
-      "version": "1.1.0",
-      "description": "Prepare or review a Terraform infrastructure change and summarize its plan, including replacements, deletions and changes to permissions.",
+      "version": "1.2.0",
+      "description": "Prepare or review a Terraform or OpenTofu infrastructure change and summarize its plan, including the cause of each action, replacements, deletions, moved addresses and changes to permissions.",
       "category": "workflow",
       "license": "Apache-2.0",
       "requires": [],
-      "related": [],
+      "related": [
+        "terraform-import-resources",
+        "terraform-state-layout-review"
+      ],
       "provenance": {
         "kind": "original",
         "notes": "Original workflow for the default agent profiles.",
         "urls": [
           "https://developer.hashicorp.com/terraform/cli/commands/plan",
-          "https://developer.hashicorp.com/terraform/cli/commands/validate"
+          "https://developer.hashicorp.com/terraform/cli/commands/validate",
+          "https://opentofu.org/docs/cli/commands/plan/",
+          "https://developer.hashicorp.com/terraform/cli/commands/apply",
+          "https://opentofu.org/docs/cli/commands/apply/",
+          "https://developer.hashicorp.com/terraform/internals/json-format",
+          "https://opentofu.org/docs/internals/json-format/",
+          "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+          "https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring",
+          "https://developer.hashicorp.com/terraform/language/block/moved",
+          "https://opentofu.org/docs/language/modules/develop/refactoring/",
+          "https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/",
+          "https://developer.hashicorp.com/terraform/tutorials/configuration-language/move-config",
+          "https://developer.hashicorp.com/terraform/cli/commands/state/mv",
+          "https://opentofu.org/docs/cli/commands/state/mv/",
+          "https://developer.hashicorp.com/terraform/cli/commands/state/rm",
+          "https://opentofu.org/docs/cli/commands/state/rm/",
+          "https://developer.hashicorp.com/terraform/language/block/removed",
+          "https://developer.hashicorp.com/terraform/language/v1.7.x/resources/syntax",
+          "https://opentofu.org/docs/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.9/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+          "https://opentofu.org/docs/language/resources/behavior/",
+          "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+          "https://opentofu.org/docs/language/files/dependency-lock/",
+          "https://developer.hashicorp.com/terraform/language/modules/sources",
+          "https://opentofu.org/docs/language/modules/sources/",
+          "https://opentofu.org/docs/language/files/",
+          "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement",
+          "https://www.openpolicyagent.org/docs/terraform"
         ]
       },
       "testedWith": null,
@@ -4132,16 +4445,140 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "The plan summary gives every planned action a cause (the edit under review, drift, a forced replacement or a cascade), shows a moved address as a move with nothing destroyed, reports a provider, module or engine version bump as a change of its own, names who or what applies the root, and lists the risks a plan cannot show. OpenTofu is treated as an engine equal to Terraform, and a policy-as-code check on the plan, when the repository has one, is a gate before apply. Adds references/plan-review.md. Still stops at a preview; deployment needs a separate request.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/terraform-changes",
-      "fileCount": 3,
-      "uncompressedBytes": 14548,
-      "contentSha256": "9be7a40aadd088b41f3fba6295d9ac577329f41f08553cd7f7330fede5e62a6b"
+      "fileCount": 4,
+      "uncompressedBytes": 39042,
+      "contentSha256": "d421ed0e7985db4a63c0ae1f4603aca2057246bc29624cd213b3ea03892c8676"
+    },
+    {
+      "name": "terraform-import-resources",
+      "version": "1.0.0",
+      "description": "Bring existing cloud resources under Terraform or OpenTofu management with import blocks reviewed in a plan, stopping at a plan that shows only imports. Use for hand-made resources or ones left outside state. It proposes apply and state commands and never runs them.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "terraform-changes",
+        "terraform-state-layout-review"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Import block arguments and version floors, configuration generation, the wording of an import in the plan and the import command were checked against the HashiCorp and OpenTofu documentation on 15 December 2026. Not run against a model.",
+        "urls": [
+          "https://developer.hashicorp.com/terraform/language/block/import",
+          "https://developer.hashicorp.com/terraform/language/import",
+          "https://developer.hashicorp.com/terraform/language/import/single-resource",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://developer.hashicorp.com/terraform/language/v1.7.x/import",
+          "https://developer.hashicorp.com/terraform/language/import/generating-configuration",
+          "https://developer.hashicorp.com/terraform/cli/commands/plan",
+          "https://opentofu.org/docs/language/import/",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://opentofu.org/docs/language/import/generating-configuration/",
+          "https://opentofu.org/docs/cli/commands/plan/",
+          "https://developer.hashicorp.com/terraform/cli/commands/import",
+          "https://opentofu.org/docs/cli/commands/import/",
+          "https://developer.hashicorp.com/terraform/internals/json-format",
+          "https://opentofu.org/docs/internals/json-format/",
+          "https://developer.hashicorp.com/terraform/language/block/moved",
+          "https://opentofu.org/docs/language/modules/develop/refactoring/",
+          "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+          "https://opentofu.org/docs/language/resources/behavior/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Bring existing cloud resources under Terraform or OpenTofu management with import blocks and matching resource configuration, written by hand or generated and cleaned up. The work ends at a plan that shows only imports, with nothing to add, change, replace or destroy, or at a report of each difference that prevented it. It never runs apply, the import command, state mv or state rm; those are proposed for a person or an authorized pipeline.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/terraform-import-resources",
+      "fileCount": 4,
+      "uncompressedBytes": 30938,
+      "contentSha256": "0bd415af2461240853356463f78ea6e225c30b20376e64119c8203a9b8c47405"
+    },
+    {
+      "name": "terraform-state-layout-review",
+      "version": "1.0.0",
+      "description": "Review how Terraform or OpenTofu state is split and protected across root modules and environments, then propose a split with migration steps. Use for a shared state file, slow plans, weak environment separation or backend access questions. It reports and proposes; it moves nothing.",
+      "category": "workflow",
+      "license": "Apache-2.0",
+      "requires": [],
+      "related": [
+        "terraform-changes",
+        "terraform-import-resources"
+      ],
+      "provenance": {
+        "kind": "original",
+        "notes": "Written for this repository and contributed under Apache-2.0. Its checks were informed by a work from the repository owner's reading library, which SOURCE.md names as attribution; no text, table or figure from it is bundled. Backend, locking, workspace, remote state, state encryption and state refactoring behaviour, and the version floors of moved, import and removed blocks, were checked against the HashiCorp and OpenTofu documentation on 15 December 2026. Not run against a model.",
+        "urls": [
+          "https://developer.hashicorp.com/terraform/language/backend",
+          "https://opentofu.org/docs/language/settings/backends/configuration/",
+          "https://developer.hashicorp.com/terraform/cli/commands/init",
+          "https://opentofu.org/docs/cli/commands/init/",
+          "https://developer.hashicorp.com/terraform/language/state/locking",
+          "https://opentofu.org/docs/language/state/locking/",
+          "https://developer.hashicorp.com/terraform/language/backend/s3",
+          "https://developer.hashicorp.com/terraform/language/v1.10.x/upgrade-guides",
+          "https://developer.hashicorp.com/terraform/language/v1.11.x/upgrade-guides",
+          "https://opentofu.org/docs/language/settings/backends/s3/",
+          "https://opentofu.org/docs/v1.10/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/state/workspaces",
+          "https://developer.hashicorp.com/terraform/cli/workspaces",
+          "https://opentofu.org/docs/language/state/workspaces/",
+          "https://opentofu.org/docs/cli/workspaces/",
+          "https://developer.hashicorp.com/terraform/language/manage-sensitive-data",
+          "https://opentofu.org/docs/language/state/sensitive-data/",
+          "https://opentofu.org/docs/language/state/encryption/",
+          "https://opentofu.org/docs/v1.7/intro/whats-new/",
+          "https://developer.hashicorp.com/terraform/language/state/remote-state-data",
+          "https://opentofu.org/docs/language/state/remote-state-data/",
+          "https://developer.hashicorp.com/terraform/language/state/refactor",
+          "https://developer.hashicorp.com/terraform/language/block/removed",
+          "https://developer.hashicorp.com/terraform/language/state/remove",
+          "https://opentofu.org/docs/language/resources/syntax/",
+          "https://opentofu.org/docs/v1.9/language/resources/syntax/",
+          "https://developer.hashicorp.com/terraform/language/block/import",
+          "https://developer.hashicorp.com/terraform/language/v1.5.x/import",
+          "https://opentofu.org/docs/language/import/",
+          "https://opentofu.org/docs/v1.6/language/import/",
+          "https://developer.hashicorp.com/terraform/cli/commands/import",
+          "https://opentofu.org/docs/cli/commands/import/",
+          "https://developer.hashicorp.com/terraform/language/v1.1.x/modules/develop/refactoring",
+          "https://opentofu.org/docs/v1.6/language/modules/develop/refactoring/"
+        ]
+      },
+      "testedWith": null,
+      "evaluations": [],
+      "versions": [
+        {
+          "bump": "initial",
+          "date": "2026-12-15",
+          "expectedBehavior": "Review how Terraform or OpenTofu state is split and protected: one inventory row per state, what shares each state, how environments are separated, who can read and write the backend, locking, recovery and encryption, and references between states. Return findings with file evidence and, where a finding calls for it, a proposed split with ordered migration steps and the plan each step must show. It reports and proposes: it runs no apply, import, state or backend migration command.",
+          "version": "1.0.0"
+        }
+      ],
+      "path": "skills/terraform-state-layout-review",
+      "fileCount": 5,
+      "uncompressedBytes": 39530,
+      "contentSha256": "2f4335e3552d7648efe4c410b1803f1287286bf40036a2d7933aa4122b3321b4"
     },
     {
       "name": "verify-branch-ci",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Verify merge readiness against required branch checks on the actual revision in GitHub Actions, GitLab CI/CD or Azure Pipelines.",
       "category": "workflow",
       "license": "Apache-2.0",
@@ -4153,7 +4590,12 @@
         "urls": [
           "https://docs.github.com/en/rest/checks/runs",
           "https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/",
-          "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies"
+          "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies",
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/tasks?view=azure-devops",
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/scripts/logging-commands?view=azure-devops",
+          "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+          "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+          "https://docs.gitlab.com/ci/yaml/#allow_failure"
         ]
       },
       "testedWith": null,
@@ -4170,12 +4612,18 @@
           "date": "2026-12-06",
           "expectedBehavior": "Adds the 'Left to a person' section. The skill refuses to write a changelog or a comment on a pull request, keeps emails and Teams chat messages as drafts the person sends, and does not set or change a work item's size or impact. Wiki documentation and comments in code stay allowed. Its own output is unchanged.",
           "version": "1.1.0"
+        },
+        {
+          "bump": "minor",
+          "date": "2026-12-15",
+          "expectedBehavior": "Reports a required check as not proven when it is green but contains a step or job whose failure was tolerated, and cites the step. Does not count a green run of a different pipeline, or of an earlier revision, as the required check. Reports each quality gate, such as a coverage threshold, as its own result. Still returns revisions, check identities, run references, outcomes and unmet conditions, and still only reports readiness.",
+          "version": "1.2.0"
         }
       ],
       "path": "skills/verify-branch-ci",
       "fileCount": 3,
-      "uncompressedBytes": 14535,
-      "contentSha256": "f5e31c55be8d76c50f22229352558f913228e223af1f3a3e3fe9327c33a3cd6d"
+      "uncompressedBytes": 20230,
+      "contentSha256": "eb8f53d2d0ce0ed29141660582493094f8fd9557786a14c81a00d06ecd4ad0b5"
     },
     {
       "name": "voice-profile",

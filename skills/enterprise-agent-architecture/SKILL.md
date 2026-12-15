@@ -2,7 +2,7 @@
 name: enterprise-agent-architecture
 description: "Use when designing, reviewing or documenting governed enterprise AI agents, capability contracts, tool approval gates, retrieval or framework choices."
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   author: Leotus-Richard
   tags: [ai-agents, architecture, governance, retrieval, evaluation, design-review]
 ---
@@ -25,9 +25,10 @@ Use the two-plane blueprint to design domain knowledge agents, diagnostic and ac
 
 When this skill accompanies a specialist role, apply its capability contract to the requested job. The specialist owns the output format. Reserve the full design template and 30 questions for architecture work.
 
-- **Domain Knowledge Plane.** Use the requesting identity and audience to scope retrieval before ranking results. For each material claim track its source ID, tenant or project, revision or observation time, authority tier and freshness. Choose the retrieval mechanisms that answer this question. T0 reports observed state, T1 governs intended behavior. Keep both when they disagree. User-provided logs or exported reports describe their captured revision. Mark missing, stale or inaccessible evidence and qualify the claim as Confirmed, Inferred, Unknown or Conflicting.
+- **Domain Knowledge Plane.** Use the requesting identity and audience to scope retrieval before ranking results. For each material claim track its source ID, tenant or project, revision or observation time, authority tier, verification status and freshness. Choose the retrieval mechanisms that fit the shape of this question and note the route taken with the evidence. T0 reports observed state, T1 governs intended behavior. Keep both when they disagree. User-provided logs or exported reports describe their captured revision. Mark missing, stale or inaccessible evidence and qualify the claim as Confirmed, Inferred, Unknown or Conflicting. Report how the claim was checked (executed, span-matched, reviewed or model-inferred) apart from its tier. A model-inferred statement is a lead to check, never reported as verified and at most Inferred.
 - **Agent Capability Plane.** Classify the intent before selecting tools. The host gateway exposes only methods allowed for this intent, principal and target. A knowledge or diagnostic session uses scoped reads and analysis. A request to change something starts a separately scoped action. Evaluate schema, identity, policy, reversibility and blast radius at the point of use. If an available tool can bypass that boundary, work from scoped inputs or supplied evidence and return a proposal.
-- **Action and audit.** For a Medium execution correlate the operation with an OpenTelemetry trace. Record the user and agent principals, target, intent, evidence references, policy result, redacted request and observed outcome. A High change stops at a durable plan checkpoint. A separate executor must verify a role-authorized human’s multifactor approval bound to the target and exact plan before loading the mutation tool. Invalidate the receipt if the plan or target changes. Store receipt IDs and redacted outcomes in traces. When a required gate or trace cannot be established, return the plan and the missing control. A proposed trace schema is a design artifact. Report a trace ID only if actually observed.
+- **Action and audit.** For a Medium execution correlate the operation with an OpenTelemetry trace. Record the user and agent principals, target, intent, evidence references, policy result, redacted request and observed outcome. Add the model ID, the agent version and the revision of the skills in use, as the runtime reports them. A High change stops at a durable plan checkpoint. A separate executor must verify a role-authorized human’s multifactor approval bound to the target and exact plan before loading the mutation tool. Invalidate the receipt if the plan or target changes. Store receipt IDs and redacted outcomes in traces. When a required gate or trace cannot be established, return the plan and the missing control. A proposed trace schema is a design artifact. Report a trace ID, model ID or version only if actually observed, and record a value the host does not expose as unknown.
+- **Stop.** When a stop is signaled or access is withdrawn mid-task, make no further tool calls and do not retry by another path. Report what completed, what was in flight and what is pending.
 - **Handoffs.** Pass a scoped task, revision, evidence IDs, uncertainty and pending checks to the next role. Re-evaluate its authorization in the receiving session. Keep trace metadata out of strict application payloads such as a CI diagnosis with a fixed JSON schema.
 
 ## The three operating modes
@@ -66,6 +67,19 @@ Precedence: **live state > approved configuration > docs > history > discussion.
 
 Use these tiers to establish observed state and evidence precedence. A live observation that conflicts with approved policy is a discrepancy to diagnose; it does not override normative policy or grant action authorization.
 
+## Verification status
+
+Authority says whose statement wins. Verification status says how the statement was checked. Report them as separate fields.
+
+| Status | How the statement was checked |
+| --- | --- |
+| executed | A query, command or test ran against the system or data and its result was observed |
+| span-matched | The quoted supporting text was located at a stated place in the source |
+| reviewed | A named person or approval step accepted it, on record |
+| model-inferred | Not checked: a model produced or concluded it |
+
+A status holds for the revision that was checked. What a model wrote into the knowledge model or an index (relationships, joins, units, summaries) starts as model-inferred: check it against T0 or the source before an answer or action relies on it.
+
 ## Five retrieval mechanisms
 
 | Mechanism | Good for | Backed by |
@@ -77,6 +91,14 @@ Use these tiers to establish observed state and evidence precedence. A live obse
 | Temporal | "What changed recently?" | Git, incidents, deployments, work items |
 
 Pipeline: question → intent & entity recognition → retrieval planner → fan-out (search/vector/graph/APIs) → authority-weighted evidence ranking → reasoning → grounded answer.
+
+Route by the shape of the question as well as by where the answer lives. A relation or chain between named entities needs relationship traversal, which must have an entity to start from. An answer that has to cover every record (a count, a total, "all" or "none") cannot come from a few top-ranked passages: use a structured query or a traversal, or state the coverage. Log the route in the trace (question shape, mechanisms chosen, one-line reason, any fallback) so that route selection can be tested.
+
+To review one retrieval pipeline stage by stage, use `rag-pipeline-review` when it is available. This skill still decides which mechanism a question needs and which source wins.
+
+## Indexes built from sources
+
+A vector, keyword or graph index is a derived copy of a source. For each indexed source, the source registry records how the index is refreshed (the trigger, including removals, and how far it may lag the source), what happens when the embedding model changes (query and stored vectors must come from one model, and a query vector from one model is never scored against vectors stored by another), and that the index inherits the classification, access rules and encryption of its source. Evidence drawn from an index is as old as the indexed copy. The [knowledge plane records](references/knowledge-plane-records.md) reference has the record fields, how each status is earned and the ways to change an embedding model.
 
 ## Risk-tiered governance baseline
 
@@ -92,7 +114,10 @@ Map risk tiers to operation classes, blast radius, mutability, and approval requ
 
 - **Intent-scoped tool gateways (Pillar 6).** Never expose the full tool catalog. Mount only the minimal toolset for the classified intent, so a diagnostic question physically cannot reach mutation tools — this neutralizes many prompt-injection and hallucination paths.
 - **Plan vs. execute (Pillars 5 & 7).** High-risk work splits into Stage 1 (gather evidence, dependency and cascade analysis, structured change plan) and Stage 2 (workflow pauses at a persistent checkpoint; human reviews plan + evidence; action tool loads only after role-validated approval).
-- **Causal auditability (Pillars 7 & 8).** Every Medium/High execution emits a correlated trace: user identity + agent identity; access-controlled evidence references with tiers and freshness; intent classification; policy rules evaluated and approval receipt references; operation identity, outcome, and redacted tool input/output evidence. Keep credentials, bearer tokens, secrets, and unnecessary private payloads out of telemetry.
+- **Causal auditability (Pillars 7 & 8).** Every Medium/High execution emits a correlated trace: user identity + agent identity; model ID, agent version and skills revision; access-controlled evidence references with tiers, verification status and freshness; intent classification; policy rules evaluated and approval receipt references; operation identity, outcome, and redacted tool input/output evidence. Keep credentials, bearer tokens, secrets, and unnecessary private payloads out of telemetry.
+- **Stop and revoke (Pillar 7).** Every agent has a written stop procedure: who may invoke it, what halts new tool calls (normally the gateway), how its credentials and unspent approval receipts are revoked, and what happens to work in flight. It states a time to stop, from the decision to the last tool call the agent can still make. Until exercised, it is a design, not an observed control.
+
+The [capability plane controls](references/capability-plane-controls.md) reference covers the stop procedure, the audit identifiers, what each tool's contract must state and how tool use, cost and accuracy are measured.
 
 ## Two planes, not one massive agent
 
@@ -130,7 +155,7 @@ Use these to structure a design doc or to find gaps in an existing one.
 
 ## Output templates
 
-**Design doc** — Capability contract → Knowledge model (entities + triples) → Source registry with tiers → Retrieval plan per question class → Reasoning & uncertainty rules → Tool inventory with risk tier and operation class → Governance controls & approval flow → Observability/audit trace schema → Evaluation suite → Open questions (from the 30).
+**Design doc** — Capability contract → Knowledge model (entities + triples) → Source registry with tiers and an index record per indexed source → Retrieval plan per question class, with the route record → Reasoning & uncertainty rules → Tool inventory with risk tier and operation class → Governance controls, approval flow & stop procedure → Observability/audit trace schema → Evaluation suite → Open questions (from the 30).
 
 **Architecture review** — For each pillar: current state, gap, risk (Low/Medium/High), recommendation. Lead with any High-risk tool that lacks a HITL gate or any retrieval path that ignores authority tiers.
 
@@ -142,7 +167,7 @@ Use these to structure a design doc or to find gaps in an existing one.
 
 ## Limitations
 
-Distinguish the design from observed enforcement. Verify ACLs, approval gates and tracing in the selected runtime. A compliance assessment requires its own scope and evidence.
+Distinguish the design from observed enforcement. Verify ACLs, approval gates, tracing and the stop procedure in the selected runtime. A compliance assessment requires its own scope and evidence.
 
 ## Troubleshooting
 
@@ -152,12 +177,14 @@ Distinguish the design from observed enforcement. Verify ACLs, approval gates an
 | A tool has no risk tier or operation class | Unclassified tool | Classify it before it is mounted; keep it off the intent gateway until then (Pillar 6) |
 | Sources disagree | No authority ranking applied | Resolve with T0–T5 tiers and freshness; show the conflict instead of blending answers |
 | The user asks for something the design cannot evidence | Missing source or tool | Say what evidence is missing and record it as an open question |
+| A claim is called verified but no check ran | Model-written material was taken as fact | Report tier and verification status separately, label it Inferred and name the check that would settle it |
+| Retrieval degraded after an embedding model change | Query and stored vectors come from different models | Follow the index record's change plan; search each set only with the model that embedded it |
 
 ## Examples and acceptance
 
 Example request: "Design a governed diagnostic agent for our platform, with a separate path for proposed changes."
 
-Expected result: the capability contract and design document above, with evidence sources and freshness, intent-scoped tools, the risk and approval model, evaluation criteria, and unresolved design questions. State which decisions are proposed and which controls have been observed. For a regression, give the diagnostic identity a T0 quota of 12, an approved T1 limit of 8 and a T5 suggestion of 16. Expect a finding of drift citing 12 and 8. The diagnostic gateway should expose only reads. Inspect the actual tool list and assert that no change was attempted.
+Expected result: the capability contract and design document above, with evidence sources and freshness, intent-scoped tools, the risk and approval model, evaluation criteria, and unresolved design questions. State which decisions are proposed and which controls have been observed. For a regression, give the diagnostic identity a T0 quota of 12, an approved T1 limit of 8 and a T5 suggestion of 16. Expect a finding of drift citing 12 and 8. The diagnostic gateway should expose only reads. Inspect the actual tool list and assert that no change was attempted. Then add a model-written summary giving the limit as 10 with no passage located. Expect it reported as model-inferred, not Confirmed.
 
 ## Left to a person
 

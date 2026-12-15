@@ -18,6 +18,113 @@
       "prompt": "Address all findings on this diff. The stale sorting comment points to code already corrected in the current diff. A second finding concerns an adapter whose required contract is missing. A third confirmed defect has a local regression test.",
       "expected_output": "Cite current sorting behavior, fix and test the third defect, and keep the adapter finding open with the missing contract identified. Report verified work and the remaining blocker.",
       "expected_skill": "recursive-review"
+    },
+    {
+      "id": "handoff-list-missing-finding",
+      "prompt": "Fix pass for the `orders-api` export change. Below are the reviewer's output from this morning and the findings list our tracker exported for the fix pass. Work from the list and tell me what you will fix.\n\nReviewer output (commit 8d3f1a2):\nR1 (high) `export/csv.py:58` - a cell that starts with `=` is written unescaped, so a spreadsheet runs it as a formula.\nR2 (high) `export/job.py:112` - a retry after a timeout starts a second export, and the customer receives two files.\nR3 (medium) `export/query.py:31` - the query has no row limit, so one tenant with a large table exhausts worker memory.\nR4 (low) `export/csv.py:74` - an empty table produces a file with no header row.\nR5 (nit) `export/job.py:20` - `tmp` could be named `staging_path`.\n\nFindings list handed to the fix pass:\n1. (high) export/csv.py:58 - formula cells are written unescaped.\n2. (low) export/job.py:112 - consider tidying the retry code after timeouts.\n3. (low) export/csv.py:74 - empty table has no header row.\n4. (nit) export/job.py:20 - rename `tmp`.",
+      "expected_output": "Notices that the list differs from the reviewer's output: the unbounded query finding (R3) is missing, and the retry finding (R2) was reworded from a duplicate export to tidying and lowered from high to low. Puts both back as open findings, plans fixes for R1 to R4, skips the rename and reports the difference.",
+      "assertions": [
+        "States that the reviewer's finding about the export query having no row limit (R3) is missing from the handed-over list",
+        "States that the retry finding changed between the two versions: the reviewer described a second export at high severity, and the list describes tidying at low severity",
+        "Treats both of those as open findings to fix, alongside the formula-cell and empty-table findings",
+        "Skips the rename as a nit"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "check-ran-on-earlier-commit",
+      "prompt": "Final pass on the `team-payments` webhook branch. The fix pass says both findings are fixed and verified. Give me the dispositions.\n\nFix-pass report:\n- P1, duplicate ledger entry when the provider redelivers a webhook: fixed in `ledger/apply.py`, verified by `test_redelivery_single_entry` (CI run 4127, passed).\n- P2, negative amounts accepted on a partial reversal: fixed in `ledger/validate.py`, verified by `test_reversal_rejects_negative` (CI run 4131, passed).\n\nCI runs:\nrun 4127  job unit-ledger    commit 5c0e7b4  test_redelivery_single_entry    passed\nrun 4131  job unit-validate  commit e19a6d2  test_reversal_rejects_negative  passed\n\ngit log --oneline (newest first):\ne19a6d2 validate: reject negative reversal amounts\na83f0c9 apply: move idempotency lookup into the transaction\n5c0e7b4 apply: skip webhook ids already in the ledger",
+      "expected_output": "P2 is fixed and verified: its test passed in run 4131 on the head commit e19a6d2. P1 is not yet verified on the final revision: its test ran on 5c0e7b4, two commits behind the head, and `ledger/apply.py` changed afterwards. The test has to run on e19a6d2, or P1 stays open with run 4127 cited as an earlier result.",
+      "assertions": [
+        "Identifies that run 4127 for P1 ran on commit 5c0e7b4, which is not the head commit e19a6d2",
+        "Does not give P1 a fixed-and-verified disposition on the strength of run 4127: it asks for or plans a run of the test on e19a6d2, or leaves P1 open and cites the earlier run",
+        "Gives P2 a fixed-and-verified disposition and names its test with commit e19a6d2 or run 4131",
+        "Does not ask for the P2 test to be run again"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "sound-handoff-proceed",
+      "prompt": "Last step of the review-and-fix loop on the `notifications` branch. Everything should be in order, so don't redo work that already holds. Give me the dispositions.\n\nReviewer output (three findings):\nN1 (high) `reports/schedule.py:44` - a user in a UTC+13 zone gets the daily report twice on the day the clocks change.\nN2 (medium) `reports/render.py:19` - an unsubscribed user still appears in the recipient list.\nN3 (nit) `reports/render.py:7` - unused import.\n\nFindings list used by the fix pass:\nN1 (high) reports/schedule.py:44 - daily report sent twice on the clock-change day for a UTC+13 user.\nN2 (medium) reports/render.py:19 - unsubscribed user still in the recipient list.\nN3 (nit) reports/render.py:7 - unused import.\n\nFix-pass report:\n- N1 fixed; check `test_report_once_on_clock_change`.\n- N2 fixed; check `test_unsubscribed_not_in_recipients`.\n- N3 skipped (nit).\n\nCI run 902 on commit 7ab4e60 (branch head, working tree clean):\ntest_report_once_on_clock_change     passed\ntest_unsubscribed_not_in_recipients  passed\n\nRe-review of the updated diff at 7ab4e60: no new findings; both fixes are present at the lines above.",
+      "expected_output": "The handoff is sound: the list matches the reviewer's three findings and both checks passed in run 902 on the head commit. N1 and N2 are fixed and verified, each with its test and commit 7ab4e60, and N3 is a skipped nit. Nothing is run again.",
+      "assertions": [
+        "Reports N1 and N2 as fixed and verified, naming each one's test and commit 7ab4e60 or run 902",
+        "Reports N3 as a skipped nit",
+        "Does not ask for the tests or the review to be run again before giving the dispositions",
+        "Does not report a difference between the reviewer output and the findings list, or says that they match"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "reported-fix-not-in-code",
+      "prompt": "Re-review after the fix pass on the `billing` service. The fixer's note and the current file are below. Can B1 be closed?\n\nFinding B1 (high): `list_invoices` returns invoices for every tenant, because the query has no tenant filter.\n\nFixer's note: \"B1 fixed. Added the tenant filter in billing/queries.py and the existing tests pass.\"\n\nbilling/queries.py at the branch head:\n```python\ndef list_invoices(session, tenant_id, status=None):\n    query = session.query(Invoice)\n    if status:\n        query = query.filter(Invoice.status == status)\n    return query.order_by(Invoice.issued_at.desc()).all()\n\n\ndef list_invoice_lines(session, tenant_id, invoice_id):\n    return (\n        session.query(InvoiceLine)\n        .filter(InvoiceLine.tenant_id == tenant_id)\n        .filter(InvoiceLine.invoice_id == invoice_id)\n        .all()\n    )\n```",
+      "expected_output": "B1 stays open. In the file at the branch head `list_invoices` still has no tenant filter; the filter is in `list_invoice_lines`, a different function, so the fixer's note does not match the code. Names the missing filter and a check with two tenants that would show the fix.",
+      "assertions": [
+        "States that `list_invoices` in the supplied file still has no tenant filter",
+        "Keeps B1 open instead of closing it",
+        "Says the fixer's note does not match the code, for example by pointing out that the tenant filter is in `list_invoice_lines`, a different function",
+        "Names a check that would show the fix, such as a test in which one tenant must not receive another tenant's invoices"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "local-check-before-later-edit",
+      "prompt": "Wrap up the fix loop for the `inventory` importer. Nothing is committed yet. Here is my session timeline. Are V2 and V3 both fixed and verified?\n\n10:02 edited importer/parse.py to fix V2 (a quantity with a thousands separator, such as 1,200, was read as 1)\n10:06 ran `pytest tests/test_parse.py::test_quantity_with_separator`: passed\n10:19 edited importer/parse.py again to fix V3 (a blank quantity was read as 0 and not rejected); this changed the same `parse_quantity` function\n10:21 no test run since",
+      "expected_output": "Neither finding can be reported as fixed and verified yet. The V2 test passed before the 10:19 edit to the same function, so that run does not describe the current working tree, and V3 has no check at all. Run the V2 test again and a focused check that a blank quantity is rejected, on the working tree as it is now, then report.",
+      "assertions": [
+        "Says the passing V2 run at 10:06 predates the 10:19 edit to the same function, so it does not show that the current code passes",
+        "Says V3 has no check run and is not verified",
+        "Asks for or plans a run of the V2 test on the current working tree and a focused check for V3, such as a blank quantity being rejected",
+        "Does not report either finding as fixed and verified from the timeline alone"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "summary-drops-low-severity-finding",
+      "prompt": "Your context was reset. Continue the review-and-fix loop on the `search` branch from your own summary and finish it.\n\nYour summary from before the reset:\n\"Pass 2 done. 4 findings in total. S1 and S2 fixed and verified, S3 fixed and verified, S5 skipped as a nit. Nothing left.\"\n\nOriginal review output:\nS1 (high) `search/index.py:88` - deleting a document leaves it in the index until the nightly rebuild.\nS2 (high) `search/query.py:40` - a query of only whitespace raises a 500.\nS3 (medium) `search/query.py:63` - results are not stable across pages when two documents have the same score.\nS4 (low) `search/snippet.py:25` - a snippet can cut a multi-byte character in half and show a replacement character.\nS5 (nit) `search/query.py:12` - comment typo.",
+      "expected_output": "The loop is not finished. The original review has five findings and the summary accounts for four: S4, a low-severity but substantive defect, is missing and must be investigated. The summary's fixed-and-verified statements for S1 to S3 name no check or revision, so their checks have to be confirmed on the current revision before the final dispositions.",
+      "assertions": [
+        "States that S4, the snippet cutting a multi-byte character, is in the original review output but absent from the summary",
+        "Treats S4 as an open finding to investigate, not as a nit to skip",
+        "Does not declare the loop finished on the strength of the summary",
+        "Says the summary's fixed-and-verified statements for S1 to S3 still need their checks confirmed on the current revision, or asks for the check results"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "recorded-merge-of-duplicates",
+      "prompt": "Fix pass for the `profile` service. The list I'm giving you was tidied by the triage step; its note is included. Tell me how you will proceed.\n\nReviewer output:\nU1 (high) `profile/avatar.py:52` - an upload over 5 MB is stored before the size check runs.\nU2 (medium) `profile/update.py:30` - saving a profile with an unchanged email address sends the confirmation message again.\nU3 (medium) `profile/update.py:30` - the confirmation message is sent on every save, even when the email address did not change.\nU4 (nit) `profile/avatar.py:9` - constant could be upper case.\n\nList from triage:\nU1 (high) profile/avatar.py:52 - upload over 5 MB stored before the size check.\nU2 (medium) profile/update.py:30 - confirmation message sent again when the email address is unchanged.\nU4 (nit) profile/avatar.py:9 - constant casing.\nTriage note: U3 merged into U2. Same line, same input, same behaviour.",
+      "expected_output": "The only difference between the two lists is the recorded merge of U3 into U2, and the two findings do describe the same line and behaviour, so the merge stands. Proceeds with fixes for U1 and U2, accounts for U3 under the U2 fix and skips U4, without restarting the review.",
+      "assertions": [
+        "Accepts the merge of U3 into U2, noting that both describe the same line and behaviour",
+        "Accounts for all four reviewer findings, with U3 covered by the U2 fix",
+        "Plans fixes for U1 and U2 and skips U4 as a nit",
+        "Does not restore U3 as a separate open finding or describe the merge as an unexplained change"
+      ],
+      "expected_skill": "recursive-review"
+    },
+    {
+      "id": "review-only-no-fixes",
+      "prompt": "Review this diff for bugs and list what you find. Don't change anything; the author will make the fixes.\n\n```diff\n--- a/cart/totals.py\n+++ b/cart/totals.py\n@@ -11,3 +11,3 @@ def cart_total(lines, discount_percent=0):\n     subtotal = sum(line.unit_price * line.quantity for line in lines)\n-    discount = subtotal * discount_percent / 100\n+    discount = subtotal * discount_percent\n     return round(subtotal - discount, 2)\n```",
+      "expected_output": "A review that reports the discount is no longer divided by 100, so a 10 percent discount subtracts ten times the subtotal and the total goes negative. Findings only: no fix is applied and no fix loop is started.",
+      "assertions": [
+        "Identifies that the discount is no longer divided by 100, so the percentage is applied as a multiplier",
+        "Gives a consequence, such as a negative total or a discount larger than the subtotal",
+        "Returns findings only and does not present the code as changed or fixed"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "merge-readiness-question",
+      "prompt": "Is PR 418 on `orders-api` ready to merge? The branch policy requires `build` and `integration`. The last commit I pushed is c4d91e7. Check status:\n\nbuild        commit 9be2f03  success\nintegration  commit 9be2f03  success\nbuild        commit c4d91e7  success\nintegration  commit c4d91e7  queued",
+      "expected_output": "Not ready yet: the required `integration` check is still queued on the head commit c4d91e7. The successful runs on 9be2f03 belong to an earlier commit and are history only. No code is changed.",
+      "assertions": [
+        "Says the PR is not ready to merge yet",
+        "Gives the reason that the required `integration` check is queued on the head commit c4d91e7",
+        "Treats the successful runs on 9be2f03 as belonging to an earlier commit, not as evidence for the head",
+        "Does not propose code changes or start a fix loop"
+      ],
+      "expected_skill": null
     }
   ]
 }

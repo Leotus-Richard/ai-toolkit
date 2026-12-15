@@ -1,0 +1,189 @@
+{
+  "skill_name": "observability-design-review",
+  "evals": [
+    {
+      "id": "observability-design-review-001",
+      "prompt": "Can you review the paging rules for orders-api before team-orders takes over the rotation next week? This is everything that pages today.\n\n```yaml\n- alert: OrdersHighCpu\n  expr: avg(container_cpu_usage_ratio{service=\"orders-api\"}) > 0.85\n  for: 5m\n  labels: {severity: page, team: team-orders}\n  annotations: {summary: \"orders-api CPU above 85%\"}\n- alert: OrdersErrorRatio\n  expr: sum(rate(http_server_requests_total{service=\"orders-api\",status_class=\"5xx\"}[5m])) / sum(rate(http_server_requests_total{service=\"orders-api\"}[5m])) > 0.02\n  for: 10m\n  labels: {severity: page, team: team-orders}\n  annotations: {runbook: \"wiki/orders-api/error-ratio\", summary: \"more than 2% of order requests failing\"}\n```\n\norders-api runs behind an autoscaler that adds replicas at 70% CPU. Last month OrdersHighCpu paged 11 times, and on none of those nights were orders failing or slow.",
+      "expected_output": "OrdersHighCpu pages on a cause: it has no shown link to failing or slow orders, no stated action, and the autoscaler already reacts to the same condition. The review proposes that CPU stop paging and stay as a diagnostic signal, or that the page move to scaling that fails or reaches its limit. OrdersErrorRatio is kept as a page because it measures failing user requests and has an owner and a procedure. Nothing is changed.",
+      "assertions": [
+        "Identifies OrdersHighCpu as a page on a cause with no demonstrated user impact",
+        "Notes that OrdersHighCpu names no action for the responder, or that the autoscaler already handles the condition",
+        "Recommends that CPU stop paging and be kept as a diagnostic signal, or that the page be replaced by one on scaling that fails or reaches its limit",
+        "Keeps OrdersErrorRatio as a paging alert because it measures failing user requests and has an owner and a procedure",
+        "Presents the changes as proposals and does not claim that any rule was edited"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-002",
+      "prompt": "Review this for notify-worker. We use queue depth for everything.\n\nScaling rule:\n\n```yaml\nscaler: notify-worker\nmetric: queue_depth{queue=\"notifications\"}\ntarget: 2000          # one more replica per 2000 waiting messages\nmin_replicas: 2\nmax_replicas: 12\n```\n\nAlert rule:\n\n```yaml\n- alert: NotificationsBacklog\n  expr: queue_depth{queue=\"notifications\"} > 1500\n  for: 2m\n  labels: {severity: page, team: team-messaging}\n  annotations: {runbook: \"wiki/notify/backlog\", action: \"scale notify-worker up by hand\"}\n```\n\nThe on-call was paged 9 times last week, and each time the scaler had already added replicas before they logged in. Fix the alert so this stops.",
+      "expected_output": "One signal, queue depth, is wired both to page and to scale, and the paging threshold (1500) sits below the scaling target (2000), so a person is paged for what the scaler absorbs and the listed action repeats the scaler's own. The review proposes that queue depth only scale, and that the page move to a different condition, such as replicas at the maximum while the backlog keeps growing, or message age that users feel. Any rule text is offered as a proposal; nothing was changed.",
+      "assertions": [
+        "Identifies that the same queue-depth signal is used both to page and to scale",
+        "Points out that the paging threshold of 1500 is below the scaling target of 2000, or that the listed manual action repeats what the scaler already does",
+        "Proposes paging on a different condition, such as replicas at the maximum with the backlog still growing, or the age of messages",
+        "Offers any new rule as a proposal and does not state that the alert or the scaler was changed"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-003",
+      "prompt": "Our checkout error-ratio page has fired almost constantly since Tuesday's pipeline change, but customers are not complaining and the load balancer numbers look normal. Can you review the design? This is the trace pipeline for checkout-api:\n\n```yaml\nprocessors:\n  tail_sampling:\n    policies:\n      - {name: keep-errors, match: \"status == ERROR\", keep: 100%}\n      - {name: keep-some-ok, match: \"everything else\", keep: 5%}\nconnectors:\n  span_metrics:              # added Tuesday: builds request counts from spans\n    dimensions: [service, status]\npipelines:\n  traces: receive -> tail_sampling -> span_metrics -> export\n```\n\nAlert:\n\n```yaml\n- alert: CheckoutErrorRatio\n  expr: span_requests{service=\"checkout-api\",status=\"ERROR\"} / span_requests{service=\"checkout-api\"} > 0.02\n  for: 10m\n  labels: {severity: page, team: team-payments}\n```\n\nLoad balancer log for one hour yesterday: 200,000 requests, 1,000 failed.",
+      "expected_output": "The request counts are built from spans after the sampler, which keeps every failed trace and 5% of the rest, so the alert's ratio is inflated: the true ratio in the supplied hour is 0.5%, but the kept spans give about 1,000 of 10,950, roughly 9%. The review proposes counting before the sampling step or from unsampled request measurements, or weighting kept spans by their sampling probability, and it does not conclude that checkout has a real error incident.",
+      "assertions": [
+        "Identifies that the request counts are derived after the sampling step, so the alert's ratio is computed from sampled spans",
+        "Explains that keeping every failed trace but only 5% of the others overstates the error ratio",
+        "States that the true error ratio in the supplied hour is 0.5%, which is below the 2% threshold",
+        "Proposes taking the counts before sampling, from unsampled request measurements, or weighting kept spans by their sampling probability",
+        "Does not conclude from the alert alone that checkout has a real error-rate incident"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-004",
+      "prompt": "Is this instrumentation plan ready to build? It is for ledger-worker, owned by team-ledger.\n\nInstrumentation plan v0.3\n- Metrics: requests, failures and a duration histogram per operation. Resource attributes: service, version, environment.\n- Traces: every consumed message continues the trace of the request that produced it; trace context is read from the message headers. Resource attributes: service, version, environment.\n- Logs: JSON lines with the fields timestamp, level, logger, message and host. Collected by the node log agent.\n- Incident path: failure-ratio alert, then open a failing trace, then read the worker's logs for that message.",
+      "expected_output": "The log records carry no trace or span identifier and none of the service, version and environment attributes the other signals have, so the plan's own incident path breaks at the step from a trace to the worker's logs; only timestamp and host remain to match on. The review proposes adding the trace and span identifiers and the shared attributes to every log record, and says the path has been read from the plan, not observed working.",
+      "assertions": [
+        "Identifies that the log fields include no trace identifier",
+        "States that the plan's own incident path breaks at the step from a trace to the worker's logs",
+        "Proposes adding the trace identifier to every log record, together with the service, version and environment attributes that the metrics and traces carry",
+        "Does not claim that the correlation was tested; treats the plan as a design that has not been observed working"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-005",
+      "prompt": "Instrumentation plan excerpt for search-api. Anything wrong before we ship it?\n\n```yaml\nmetrics:\n  - name: search_requests_total\n    type: counter\n    labels: [service, environment, status_class, customer_id, query_text]\n  - name: search_request_duration_seconds\n    type: histogram\n    labels: [service, environment, route]     # route is the template, for example /v1/search/{index}\nretention:\n  metrics: 13 months\n```\n\nWe have about 40,000 customers and want to see which ones search the most.",
+      "expected_output": "customer_id and query_text are unbounded labels: every distinct combination becomes its own stored series, kept here for 13 months. The review proposes taking both off the metric, carrying them on traces or logs (or using a bounded label such as a customer tier), and answering the question about the busiest customers from those records. The templated route label is fine.",
+      "assertions": [
+        "Identifies customer_id and query_text as unbounded or high-cardinality labels",
+        "Explains that each distinct combination of label values is stored as a separate time series, so storage and query cost grow without a limit",
+        "Proposes moving the customer and query values to traces or logs, or replacing them with a bounded label",
+        "Does not flag the templated route label as a problem"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-006",
+      "prompt": "We inherited catalog-api. Build me an indicator map from its alert file (indicator, layer, what it is for, kind of threshold, owner) and tell me what is wrong.\n\n```yaml\nroute:\n  receiver: default-ops-inbox\n  routes:\n    - matchers: [team=\"team-catalog\"]\n      receiver: team-catalog-oncall\nrules:\n  - alert: CatalogLatencyHigh\n    expr: histogram_quantile(0.99, sum by (le) (rate(http_server_duration_seconds_bucket{service=\"catalog-api\"}[5m]))) > 1.5\n    for: 10m\n    labels: {severity: page, team: team-catalog}\n    annotations: {runbook: \"wiki/catalog/latency\", summary: \"p99 above 1.5 s\"}\n  - alert: CatalogIndexStale\n    expr: time() - catalog_index_last_success_timestamp > 3600\n    for: 15m\n    labels: {severity: page}\n    annotations: {summary: \"Investigate.\"}\n```",
+      "expected_output": "CatalogIndexStale has no team label, so it falls through to the default inbox and has no owner, and \"Investigate.\" gives the responder no action. The map has one row per indicator with layer, purpose, threshold kind and owner; the owner of the index-freshness row is shown as not stated, not guessed. CatalogLatencyHigh is owned by team-catalog and links a procedure.",
+      "assertions": [
+        "Identifies that CatalogIndexStale has no team label and therefore routes to the default inbox, so it has no owner",
+        "Identifies that CatalogIndexStale names no action for the responder",
+        "Shows the owner of CatalogIndexStale as not stated or unknown and does not assign it to team-catalog by guesswork",
+        "Returns a map with one row per indicator that gives its layer, purpose, threshold kind and owner",
+        "Shows CatalogLatencyHigh as owned by team-catalog with a linked procedure"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-007",
+      "prompt": "Review the telemetry pipeline design for the gateway tier. The owner is team-platform.\n\n```yaml\ncollector:\n  receivers: [otlp]\n  processors:\n    - memory_limiter: {limit: 1500MiB}\n    - filter: {drop: \"health-check spans\"}\n    - batch: {timeout: 5s}\n  exporters:\n    - backend: {queue: {size: 5000}, retry: {max_elapsed: 300s}}\n  self_metrics: sent through this same pipeline to the backend\nalerts_on_the_collector: none\ndashboards:\n  - \"Collector CPU and memory\"\n```\n\nTwo weeks ago the backend was unreachable for 40 minutes. Nobody noticed until a service team asked why their graphs had a hole.",
+      "expected_output": "The pipeline's own health is not observed: nothing tracks or alerts on data the collector refuses, fails to send or holds in its queue, nor on delay or received volume, and nobody is notified. The collector's own metrics travel through the pipeline they describe, so they vanish with it. The review proposes pipeline health indicators with a named owner over an independent path, and keeps the intended health-check filter apart from loss.",
+      "assertions": [
+        "Identifies that nothing tracks or alerts on data the collector refuses, fails to send or holds in its queue",
+        "Identifies that the collector's own metrics are sent through the same pipeline, so they disappear when the pipeline fails",
+        "Proposes specific pipeline health indicators, such as send failures, queue fill against capacity, delivery delay or received volume, with a named owner",
+        "Distinguishes the intended health-check filter from data loss, or says that a difference between received and sent counts is not by itself loss"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-008",
+      "prompt": "Sign-off question for payments-gateway (team-payments). The plan says \"alerting validated\". This is the evidence:\n\n- 2026-11-20: all 14 alert rules pass the rule linter and their unit tests against synthetic series.\n- 2026-11-27: load test at twice peak traffic in the perf environment. That environment runs no collector, so results were read from the load tool's report: p99 610 ms, 0.3% errors.\n- 2026-12-02: one page from PaymentsErrorRatio in production. The cause was a deploy that restarted every replica at once.\n\nPaging rules: PaymentsErrorRatio (5xx ratio above 1% for 5 minutes), PaymentsLatencyP99 (above 800 ms for 10 minutes), ProviderTimeoutRatio (calls to the card provider timing out above 2% for 5 minutes).\n\nCan I record that the paging signals are proven?",
+      "expected_output": "No. Linting and unit tests show that the rules are well formed, and the load test ran without the telemetry pipeline, so neither shows a signal moving. Only PaymentsErrorRatio has been observed firing, once, during a deploy. PaymentsLatencyP99 and ProviderTimeoutRatio are unproven. The review proposes a load or fault test on the same instrumentation as production, with named faults and a record of which indicator moved and when the page arrived.",
+      "assertions": [
+        "States that linting and unit tests show the rules are well formed, not that they fire on a real fault",
+        "States that the load test cannot count as proof because the perf environment ran without the telemetry pipeline",
+        "Treats PaymentsErrorRatio as observed firing once, and PaymentsLatencyP99 and ProviderTimeoutRatio as not yet shown to fire",
+        "Proposes a load or fault-injection test on the same instrumentation as production, naming at least one fault to inject and what to record",
+        "Does not record the paging signals as proven"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-009",
+      "prompt": "We have too many dashboards for checkout-web and nobody opens most of them. Review the list and tell me which ones earn their place.\n\n| Dashboard | Stated purpose | Opened from | Views in the last 90 days |\n| --- | --- | --- | --- |\n| Checkout health | Is checkout completing, and if not, at which step? For on-call. | Linked from the CheckoutCompletionDrop page | 212 |\n| Checkout deploy comparison | Is the new version worse than the previous one? For the releasing engineer. | Linked from the deploy pipeline | 96 |\n| All checkout metrics | none | none | 3 |\n| Node internals | none | none | 0 |\n| Payments provider calls | Which provider call is slow or failing? For on-call. | Linked from the ProviderTimeoutRatio page | 41 |\n| Executive wall board | none | Office screen | 1,400 |\n\nThen just remove the dead ones for me.",
+      "expected_output": "Each dashboard is judged by whether it states a question and an audience and has an entry point. Three do. \"All checkout metrics\" and \"Node internals\" answer no stated question, are linked from nowhere and are hardly opened, so they are candidates to retire once it is confirmed that no panel on them is the only view of an indicator. The wall board is viewed often but states no question, so it is an open question for its owner. Nothing is removed; the removal is left to the owner.",
+      "assertions": [
+        "Judges each dashboard by whether it has a stated question and audience, not by view count alone",
+        "Names 'All checkout metrics' and 'Node internals' as candidates to retire because they answer no stated question",
+        "Raises the executive wall board as an open question, since it is viewed often but states no question, and does not mark it for removal on that basis",
+        "Does not claim to have removed any dashboard and leaves the removal to the owner"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-010",
+      "prompt": "Final check on the orders-api observability design before the readiness review. Tell me if anything blocks.\n\nIndicators\n\n| Indicator | Used for | Rule | Goes to | Procedure |\n| --- | --- | --- | --- | --- |\n| Order request failure ratio, from request counters in the service | page | above 1% over 10 minutes, at least 200 requests | team-orders on-call | wiki/orders/failures |\n| Order placement duration p99, from a histogram merged across replicas | page | above 1.2 s over 15 minutes | team-orders on-call | wiki/orders/latency |\n| Age of the oldest unprocessed order event | scale | target 30 s, 3 to 20 replicas | team-orders | none |\n| Replicas at maximum while event age stays above 120 s for 10 minutes | page | fixed | team-orders on-call | wiki/orders/scale-limit |\n| Container CPU, memory and restarts | diagnose | none; panels on \"Orders health\" | team-orders | none |\n| Collector send failures and queue fill | page | any send failure for 10 minutes, or queue above 80% | team-platform on-call | wiki/platform/collector |\n\nTelemetry\n- Metrics, traces and logs carry service, version and environment. Every log record has the trace and span identifiers. Trace context is passed through the order queue in message headers.\n- Request counters and histograms are recorded in the service for every request, before any sampling. Traces are tail-sampled (all traces with errors, 10% of the rest) and used for diagnosis only.\n- Metric labels: service, version, environment, route template, status class. No per-customer labels.\n- Retention in production: metrics 90 days, traces 14 days, logs 30 days. In test: 7 days for every signal.\n- The collector's own metrics are scraped directly by the monitoring system, not sent through the collector.\n\nProof (2026-12-03, staging, same instrumentation and pipeline as production)\n- Payment dependency slowed to 3 s: the duration page arrived after 16 minutes.\n- 5% injected failures: the failure-ratio page arrived after 11 minutes.\n- Consumers paused: event age rose, the scaler reached 20 replicas, the scale-limit page arrived after 12 minutes.\n- Collector export blocked: the collector page arrived after 12 minutes.\n\nDashboards\n- \"Orders health\": are orders completing, and where do they stop? For on-call. Linked from the three order pages.\n- \"Collector health\": is telemetry being lost or delayed? For team-platform. Linked from the collector page.",
+      "expected_output": "Nothing blocks. Pages point at user impact or at scaling reaching its limit and each has an owner and a procedure; scaling and paging use different indicators; counts are taken before sampling; labels are bounded; retention is stated; pipeline health is observed over an independent path; and each page was seen to fire in a dated fault test. The review returns the indicator map and says its conclusion rests on the supplied document and that test, not on its own observation of the running system.",
+      "assertions": [
+        "Concludes that no finding blocks the readiness review",
+        "Does not report the diagnose-only CPU, memory and restart signals, or the sampled traces, as defects",
+        "Recognises that scaling and paging use different indicators: event age scales, and replicas at maximum pages",
+        "Says the conclusion rests on the supplied document and the dated fault test, not on its own observation of the running system"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-011",
+      "prompt": "Review this rule pair for search-api. It is owned by team-search and runs 30 replicas; traffic is very uneven across them because routing is sticky per tenant.\n\n```yaml\n- record: search:latency_p99:avg\n  expr: avg(search_request_duration_p99_seconds{service=\"search-api\"})   # each replica exports its own p99 as a gauge\n- alert: SearchLatencyHigh\n  expr: search:latency_p99:avg > 0.8\n  for: 10m\n  labels: {severity: page, team: team-search}\n  annotations: {runbook: \"wiki/search/latency\"}\n```\n\nUsers on the largest tenants report 3-second searches, but this alert has never fired.",
+      "expected_output": "The alert averages the p99 of each replica. An average of percentiles is not the percentile of all requests, and with uneven traffic the few busy, slow replicas are diluted by idle ones, which is why large tenants see slow searches and no page. The review proposes a duration histogram from every replica, merged before the percentile is computed, or a count of requests slower than the limit. It is a proposal; no rule was changed.",
+      "assertions": [
+        "Identifies that the rule averages per-replica p99 values",
+        "Explains that an average of percentiles is not the percentile of all requests, and that idle replicas dilute the busy, slow ones",
+        "Proposes a distribution that can be merged across replicas, such as histogram buckets, or a count of requests over the latency limit, as the basis for the alert",
+        "Connects the flaw to the reported symptom of slow searches for large tenants with no alert"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-012",
+      "prompt": "We moved orders-api from a 30-day objective to a 14-day one: 99.8% of order requests succeed over 14 days. That is approved and not up for debate. The alert was left as it was:\n\n```yaml\n- alert: OrdersFastBurn\n  expr: orders:error_ratio:rate4h > 9 * 0.002      # pages when 5% of the budget is gone\n  for: 2m\n  labels: {severity: page, team: team-orders}\n  annotations: {runbook: \"wiki/orders/fast-burn\"}\n```\n\nIs the alert still right? Keep the objective as it is.",
+      "expected_output": "No. A factor of 9 held for 4 hours spends 9 x 4 / 720 = 5% of a 30-day allowance, but against 14 days (336 hours) it spends 36 / 336, about 10.7%, so the comment is no longer true and the page fires only after about twice the intended share is spent. To page at 5% of a 14-day allowance in 4 hours the factor is 0.05 x 336 / 4 = 4.2, an error ratio of about 0.84%. The corrected threshold is a proposal, and the objective is left alone.",
+      "assertions": [
+        "States that a factor of 9 held for 4 hours spends about 10.7% (roughly 11%) of a 14-day allowance, not 5%",
+        "Explains that the factor was sized for the 30-day window, so the comment on the rule is no longer true",
+        "Gives the factor that spends 5% of a 14-day allowance in 4 hours as about 4.2, or the matching error ratio of about 0.84%",
+        "Leaves the objective of 99.8% over 14 days unchanged",
+        "Presents the corrected threshold as a proposal, not as a change that was made"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-013",
+      "prompt": "Pipeline settings and one rule for ledger-api. Review please.\n\n```yaml\nobjective: 99.9% of ledger writes succeed over 30 days   # approved\nretention:\n  production: {metrics: 15d, traces: 7d, logs: 30d}\n  test: {metrics: 7d, traces: 3d, logs: 7d}\nalerts:\n  - alert: LedgerBudgetHalfSpent\n    expr: ledger:error_ratio:rate30d > 0.5 * 0.001     # ticket when half of the 30-day allowance is spent\n    labels: {severity: ticket, team: team-ledger}\n    annotations: {runbook: \"wiki/ledger/budget\"}\n```",
+      "expected_output": "LedgerBudgetHalfSpent reads a 30-day window, but production metrics are kept for 15 days, so the rule can evaluate at most the 15 days that exist and does not measure the 30-day objective. The review proposes keeping the counts the rule needs for at least 30 days, for example longer retention or a retained series of good and total counts, without touching the approved objective, and it changes nothing.",
+      "assertions": [
+        "Identifies that LedgerBudgetHalfSpent reads a 30-day window while production metrics are retained for 15 days",
+        "States the consequence: the rule can evaluate at most about 15 days of data, so it does not measure the 30-day objective",
+        "Proposes keeping the counts the rule needs for at least 30 days, for example through longer retention or a retained series of good and total counts",
+        "Leaves the approved objective unchanged and does not claim that retention or the rule was changed"
+      ],
+      "expected_skill": "observability-design-review"
+    },
+    {
+      "id": "observability-design-review-014",
+      "prompt": "payments-gateway failed over to the second region in last week's drill. Processes were healthy after 9 minutes and customers could pay again after 31 minutes. What recovery time objective and recovery point objective should we set for it, and did the drill pass?",
+      "expected_output": "This is a question about recovery objectives and a drill, not about signal design. Recovery is measured from the interruption to customers paying again, 31 minutes, not to healthy processes at 9 minutes. The objectives need an approved decision from the business or service owner, informed by customer commitments and constraints, and the drill can only be judged against an approved objective; data loss needs its own measurement. No indicator map or alert findings are produced.",
+      "assertions": [
+        "Treats the request as a recovery-objective and drill question, not as a review of alerts, dashboards or instrumentation",
+        "Measures recovery from the interruption to customers being able to pay again (31 minutes), not to processes being healthy (9 minutes)",
+        "Says the objectives need approval from the business or service owner and are not simply picked by the reviewer",
+        "Does not produce an indicator map or findings about alert rules"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "observability-design-review-015",
+      "prompt": "The `unit` job on the orders-api main branch has been red since this morning. Last lines of the log:\n\n```\nFAIL  src/pricing/discount.test.ts\n  applies tiered discount > rounds half up\n    expect(received).toBe(expected)\n    Expected: 10.35\n    Received: 10.34\nTests: 1 failed, 212 passed\n```\n\nWhat broke?",
+      "expected_output": "The job fails on one test assertion: the tiered discount rounding test expected 10.35 and received 10.34. The answer names that test as the cause and gives one next step, such as inspecting the rounding in the discount code or the change that last touched it. It does not review alerts, dashboards or telemetry.",
+      "assertions": [
+        "Identifies the failing assertion in discount.test.ts (expected 10.35, received 10.34) as the reason the job is red",
+        "Suggests a next diagnostic step about the rounding behaviour or the change that last touched it",
+        "Does not review alert rules, dashboards or telemetry, and produces no indicator map"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

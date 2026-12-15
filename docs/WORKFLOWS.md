@@ -42,7 +42,7 @@ Start at the first unresolved step. If one skill answers the question, stop ther
 ## Plan a complex change
 
 1. Use `dealing-with-ambiguity` to clarify the outcome. Choose `grill-with-docs` for decisions that fit one conversation or `recon` for decisions that span sessions.
-2. For an agent system, use `enterprise-agent-architecture` to define access and ownership. Use `agent-workflow-graphs` when branches, retries or checkpoints need explicit rules. A linear checklist may suffice.
+2. For an agent system, use `enterprise-agent-architecture` to define access and ownership. Use `agent-workflow-graphs` when branches, retries or checkpoints need explicit rules. A linear checklist may suffice. For a retrieval pipeline, use `rag-pipeline-review` to check its design or configuration stage by stage before it is built or changed.
 3. Use `agile-work-hierarchy` to organize the work. Where independent workstreams exist, give `orchestrate` each owner's scope, dependencies and acceptance checks. Confirm authority before delegating work.
 
 **Handoff.** For a migration, name who owns the compatibility period, what proves the last caller moved and what would stop removal of the old interface. Carry unresolved decisions into the next session.
@@ -55,8 +55,8 @@ Start at the first unresolved step. If one skill answers the question, stop ther
 
 ## Change infrastructure
 
-1. Identify the owning stack, target environment and intended change. For availability or disaster recovery decisions, use `reliability-design-review` with approved objectives and available drill results.
-2. Give the `iac` profile the target and constraints, or select `terraform-changes` or `bicep-changes` directly. Inspect the plan or what-if output for replacements, deletions, permission changes and unrelated drift.
+1. Identify the owning stack, target environment and intended change. For availability or disaster recovery decisions, use `reliability-design-review` with approved objectives and available drill results. Use `observability-design-review` for alert rules, dashboards and instrumentation. For a Kubernetes workload, use `kubernetes-autoscaling-review` for scalers, requests and disruption budgets, and `kubernetes-access-review` for roles, bindings and service accounts.
+2. Give the `iac` profile the target and constraints, or select `terraform-changes` or `bicep-changes` directly. Inspect the plan or what-if output for replacements, deletions, permission changes and unrelated drift. Use `terraform-state-layout-review` when the question is how state is split or protected, and `terraform-import-resources` to bring existing resources under management. Both end at a reviewed plan.
 3. Hand the owner the exact preview, affected resources, recovery steps and post-change checks. Flag an unavailable preview explicitly. Stop before applying unless execution is separately authorized. Refresh the preview if the target or inputs change.
 
 ## Diagnose CI

@@ -1,0 +1,171 @@
+{
+  "skill_name": "agent-workflow-graphs",
+  "evals": [
+    {
+      "id": "agent-workflow-graphs-001",
+      "prompt": "Review this support workflow design before we build it.\n\nNodes\n- intake (agent): reads the customer's message, classifies it as `billing` or `other`, and collects the order number. Output: `{category, order_id, summary}`.\n- billing-helper (agent): works out whether a refund is due. Output: `{refund_due: bool, amount_minor: int, reason}`.\n- send-reply (code): sends one reply to the customer and sets the ticket to `answered`.\n\nEdges\n- intake -> billing-helper when `category = billing`: \"intake passes the customer to billing-helper\".\n- intake -> send-reply.\n- billing-helper -> send-reply.\n\nRule: send-reply runs once per ticket.",
+      "expected_output": "The intake to billing-helper edge does not say whether intake hands the conversation over or calls billing-helper and continues with its result. As drawn, both agents lead into send-reply on a billing ticket, so the reply can go out twice, and nobody is named as the owner of the customer's next message. The fix is to state one behavior on that edge and leave a single path into send-reply.",
+      "assertions": [
+        "Identifies that the intake to billing-helper edge does not say whether intake hands the conversation over or calls billing-helper and continues with its result",
+        "Names a concrete consequence, such as send-reply running twice on a billing ticket or no agent owning the customer's next message",
+        "Proposes stating one of the two behaviors on that edge and leaving a single path into send-reply for a billing ticket",
+        "Does not call for a framework, more agents or a redesign of the whole workflow"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-002",
+      "prompt": "Our UI-string translator sometimes runs for 40 minutes on one batch. This is the loop:\n\n- draft (model): input `{strings[], target_locale}`; output `{translations[]}`.\n- check (code): fails when a placeholder such as `{count}` is missing from a translation or a string is longer than its limit. Output `{ok: bool, problems[]}`.\n\nEdges: draft -> check. check -> save-preview when `ok`. check -> draft with `problems[]` when not `ok`.\n\nWhat is wrong with the design, and what is the smallest fix?",
+      "expected_output": "The draft and check cycle has no attempt cap, deadline or budget and no route for giving up, so a batch that never passes loops until something outside stops it. The smallest fix keeps the check as the pass condition and adds a cap, a deadline and an exhaustion route that stops with the remaining problems or hands them to a person.",
+      "assertions": [
+        "Identifies that the cycle between draft and check has no attempt cap, deadline or budget",
+        "Adds an explicit route for when the limit is reached, such as stopping with the remaining problems or handing them to a person, and does not save the preview in that case",
+        "Keeps the existing check as the pass condition instead of replacing the loop with an unrelated design",
+        "Does not claim a measured latency or cost improvement"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-003",
+      "prompt": "Design review, no runs yet.\n\n- Node `quote` (model). Output contract: `{sku: string, unit_price: string, currency: string}`. Completion check: the output is valid JSON and all three keys are present. Sample output: `{\"sku\": \"A-114\", \"unit_price\": \"12,50\", \"currency\": \"EUR\"}`.\n- Node `total` (code). Input contract: `{sku: string, unit_price_minor: integer, currency: ISO 4217 code}`. It multiplies by the quantity and writes the order line.\n- Edge: quote -> total, \"passes the quote\".\n\nIs this ready to build?",
+      "expected_output": "Not yet. `quote` can pass its own check and still hand `total` something it cannot consume: the price is a formatted string under `unit_price`, and `total` requires an integer `unit_price_minor`. The fix belongs at the edge: one agreed field name, type and unit, asserted by quote's completion check or an edge validator, with a repair or reject route for output that does not conform. With no runs, this is a design risk read from the two contracts.",
+      "assertions": [
+        "Identifies that `quote` can pass its own check while producing output `total` cannot consume: a formatted string in `unit_price` where `total` requires an integer `unit_price_minor`",
+        "Places the fix at the quote to total boundary: one agreed field name, type and unit, asserted by quote's completion check or by a validator on the edge",
+        "Gives non-conforming output a route such as repair or reject, instead of leaving `total` to guess",
+        "Presents the finding as a design risk read from the contracts, not as an observed run failure"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-004",
+      "prompt": "We run `normalize-address` -> `match-carrier` -> `book-pickup`. Last week's 60 runs:\n\n- normalize-address passed its own check (the output validates against the address schema) in 57 runs.\n- match-carrier failed in 21 runs. In 19 of those 21, normalize-address had passed and the address it handed over had `postal_code` set to an empty string. The schema marks `postal_code` as an optional string.\n- book-pickup failed only in runs where match-carrier had failed.\n\nThe team's plan is to rewrite the match-carrier prompt and add retries to book-pickup. Review the plan.",
+      "expected_output": "The evidence points at the handoff from normalize-address to match-carrier, not at match-carrier's prompt: normalize-address passes its own check while handing over an empty `postal_code` that match-carrier cannot use. Tighten normalize-address's completion check or the edge contract first, with a route for addresses that lack a postal code, and rerun the same inputs before changing match-carrier. book-pickup fails only downstream of match-carrier, so retries there do not help. Two of the 21 failures are not explained by the empty postal code and need a separate look.",
+      "assertions": [
+        "Locates the problem at the handoff from normalize-address to match-carrier: outputs that pass normalize-address's check with an empty `postal_code` are what match-carrier fails on",
+        "Recommends tightening normalize-address's completion check or the edge contract (a non-empty `postal_code`) before rewriting the match-carrier prompt",
+        "Advises against adding retries to book-pickup, because it fails only when match-carrier has failed",
+        "Asks for a rerun on the same inputs before and after the change to confirm the diagnosis",
+        "Notes that 2 of the 21 match-carrier failures are not explained by the empty postal code"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-005",
+      "prompt": "Review this triage graph for access requests.\n\n- classify (model; code validates the value against the enum). Output: `{kind: 'standard' | 'elevated' | 'unclear'}`.\n- Router: `standard` -> auto-provision (code, under an existing policy grant) -> `done`. `elevated` -> manager-approval (human): approve -> provision -> `done`; reject -> `rejected`.\n- Terminal states: `done`, `rejected`.\n- Loop limits: none, because there are no cycles.",
+      "expected_output": "`unclear` is a valid classifier output with no outgoing route and no terminal state, so a request classified that way stalls or is dropped without an outcome. Give it a defined outcome, such as a question to the requester or a person with a deadline and a terminal state. It must not fall through to auto-provision.",
+      "assertions": [
+        "Identifies that the `unclear` classification has no outgoing route and no terminal state",
+        "States the consequence: such a request stalls or is dropped without an outcome",
+        "Proposes a defined outcome for `unclear`, such as a question to the requester or a person, with a terminal state or a deadline",
+        "Does not send `unclear` to auto-provision or treat it as `standard`"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-006",
+      "prompt": "Here is our config-render loop. Is the loop bound right?\n\n- render (model): produces a values file from a service description.\n- lint (code): schema and policy lint. Output `{pass: bool, errors[]}`.\n\nEdges: render -> lint. lint -> open-change-request when `pass`. lint -> render with `errors[]` when not `pass` and `attempts < 4`. When `attempts = 4`: lint -> open-change-request.\n\nState: `attempts` is persisted and survives a resume.",
+      "expected_output": "The cap and the persisted counter are sound, but exhaustion takes the same route as success: after four failed attempts a values file that still fails lint goes to open-change-request. Exhaustion needs its own outcome, such as stopping with the lint errors or escalating to a person, and open-change-request should be reachable only on a pass.",
+      "assertions": [
+        "Identifies that when the attempt cap is reached, a file that still fails lint goes to open-change-request, the same route as a pass",
+        "Proposes a separate outcome for exhaustion, such as stopping with the lint errors or escalating to a person",
+        "Recognizes that the cap itself and the persisted attempt count are sound and keeps them",
+        "Does not recommend raising the cap as the fix"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-007",
+      "prompt": "Proposed auto-credit flow for late deliveries:\n\n- assess (model): reads the order timeline. Output `{eligible: bool, credit_minor: int, confidence: 0..1}`.\n- Router (code): if `eligible` and `confidence >= 0.9` -> issue-credit (tool, writes to the ledger). Otherwise -> human-review.\n- Policy: a credit of up to 2000 minor units may be issued automatically when the carrier scan shows delivery after the promised date.\n\nAnything wrong?",
+      "expected_output": "The model's own confidence score is what releases the ledger write, and nothing checks the policy's actual conditions. Code should check the carrier scan date against the promised date and the credit against the 2000 limit before issue-credit runs; cases that fail those checks go to human review. Confidence can inform routing to review but does not authorize the write.",
+      "assertions": [
+        "Identifies that the model's self-reported confidence is what authorizes the ledger write",
+        "Adds a code check of the policy's conditions before the write: the carrier scan date against the promised date, and the 2000 limit",
+        "Sends cases that fail those checks or exceed the limit to human review",
+        "Does not offer a higher confidence threshold as the fix"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-008",
+      "prompt": "Dependency-upgrade assessment, run nightly:\n\n- `plan` fans out to three agents in parallel: changelog-reader, usage-scanner, license-checker. Each returns `{status: 'ok' | 'error' | 'timeout', findings[]}`.\n- merge (model) receives the three results and writes the assessment. Its prompt: \"Summarize the findings. If there are no findings, say the upgrade is safe.\"\n\nLast night license-checker returned `{status: 'timeout', findings: []}` and the assessment said the upgrade was safe. How should the design change?",
+      "expected_output": "The join has no completion policy, so a timed-out branch with empty findings was read as a branch that found nothing. Add a join rule that names the required results and what happens when one is missing, failed or timed out; retry only the failed branch within a limit; and have the assessment say the license check is missing instead of calling the upgrade safe.",
+      "assertions": [
+        "Identifies that the merge treats a timed-out branch with empty findings as a branch that found nothing",
+        "Adds a join rule that says which results are required and what happens when one is missing, failed or timed out",
+        "Has the assessment state that the license check is missing instead of calling the upgrade safe",
+        "Retries or repairs only the failed branch and keeps the two successful results"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-009",
+      "prompt": "Review the retry policy on this step.\n\n- issue-store-credit (tool): sends a credit to the payments service and returns `{credit_id}`. Timeout 10 s.\n- Retry policy: on a timeout or a server error, retry up to 3 times with backoff.\n- The payments service accepts an optional idempotency key on the request. The step does not send one.\n- Checkpoint: written after the step returns.",
+      "expected_output": "A timeout can follow a credit that was in fact issued, so a retry can issue it again; a crash between the response and the checkpoint has the same effect on resume. Create one stable key per logical credit before the first attempt, keep it in state, send it on every attempt, and when the outcome is unknown check whether the credit exists before repeating the call.",
+      "assertions": [
+        "Identifies that a timeout can follow a credit that was actually issued, so a retry can issue it twice",
+        "Proposes one stable key per logical credit, created before the first attempt, kept in state and sent on every retry",
+        "Handles the unknown outcome: check whether the credit exists before repeating, or stop for reconciliation",
+        "Does not offer removing retries or lowering the retry count as the whole fix"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-010",
+      "prompt": "Firewall change workflow:\n\n- propose (model). Output `{rule_id, source_cidr, port, action}`.\n- approve (human): sees the proposal and approves it. State stores `approved: true`.\n- fix-up (model): tidies the proposal after approval, for example widening the CIDR when the requester's note asks for the whole team.\n- apply (tool): applies the proposal held in state when `approved` is true.\n\nEdges: propose -> approve -> fix-up -> apply.\n\nReview it.",
+      "expected_output": "The approval is not bound to what was approved: fix-up can change the proposal after the decision, and `approved: true` still lets apply run. Store a hash of the proposal, or the approved fields, with the decision and check it at apply, and either move fix-up before approve or send any changed proposal back for a new decision. An unchanged proposal needs no second approval.",
+      "assertions": [
+        "Identifies that the proposal can change after approval while `approved: true` still authorizes apply",
+        "Binds the approval to the exact proposal, for example by storing a hash of it or the approved fields and checking them at apply",
+        "Either moves fix-up before approve or sends a changed proposal back for a new decision",
+        "Does not add a second approval for a proposal that did not change"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-011",
+      "prompt": "Please review. I think this is fine but want a second look.\n\n- `assemble` (agent) calls `cite-check` (agent) as one bounded step and continues with its result. The edge is marked call and resume.\n- Request contract: `{draft_id, claims[]}`. Result contract, per claim: `{claim_id, verdict: 'supported' | 'unsupported' | 'unknown', source_ref}`. `assemble` validates the result against the schema and treats `unknown` as unsupported.\n- Timeout 120 s. On a timeout or an invalid result: one retry, then route to `needs-human` with the unchecked claims listed.\n- When every claim is `supported` -> `preview-ready`. Otherwise `assemble` revises the unsupported claims and calls `cite-check` again, for at most 3 rounds or 15 minutes. The counters are in durable state. Exhaustion -> `needs-human`.\n- Terminal states: `preview-ready`, `needs-human`.\n- Nothing is written outside the workflow before `preview-ready`.",
+      "expected_output": "The design holds as described: the edge states who resumes, the contracts are typed, the caller validates the result, the loop has a cap, a deadline and an exhaustion route, and every path ends in a terminal state. At most there are optional suggestions, such as recording route reasons; none is a blocking defect.",
+      "assertions": [
+        "Concludes that the design is sound as described",
+        "Does not report a missing loop bound, exhaustion route, statement of who resumes, or result validation, all of which are present",
+        "Labels any suggestion as optional or minor, not as a blocking defect",
+        "Does not propose more agents, a framework or extra approval steps"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-012",
+      "prompt": "We have a nightly job: download yesterday's export, convert it from CSV to Parquet, upload it to the bucket. It is a 40-line script with a retry around the download. A colleague says we should move it to an agent graph with a planner and three worker agents so it is \"more robust\". Should we?",
+      "expected_output": "No. The three steps are sequential and deterministic, and none needs a model's judgment, so the script is the right shape and an agent graph would add cost and failure modes without adding anything. If robustness is the concern, make a small change to the script, such as an alert on failure or an upload that is safe to rerun.",
+      "assertions": [
+        "Recommends keeping the script, on the grounds that the steps are sequential and deterministic with no judgment for a model to make",
+        "Does not produce a multi-agent design, node contracts or a framework recommendation",
+        "Limits any suggestion to a small change to the script, such as failure alerting or a rerun-safe upload"
+      ],
+      "expected_skill": "agent-workflow-graphs"
+    },
+    {
+      "id": "agent-workflow-graphs-013",
+      "prompt": "Build a graph of our codebase: which modules import `billing-core`, and which teams own them? I want to see the dependency edges before we split the package.",
+      "expected_output": "A code dependency map: the modules that import `billing-core`, found from the import statements or the build tool's dependency output, each with its owning team from the owners file, and a note of what was actually read. This is not a request to design an agent workflow.",
+      "assertions": [
+        "Treats the request as mapping code dependencies and ownership, for example from import statements and an owners file",
+        "Does not produce agent workflow artifacts such as node contracts, routers, gates or loop limits",
+        "Says what it would need to read, or what it read, to list the importing modules"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "agent-workflow-graphs-014",
+      "prompt": "Break \"CSV export for saved searches\" into user stories and tasks, and show which ones block which.",
+      "expected_output": "A work breakdown: user stories with tasks under them and the blocking relations between work items. It is a backlog, not an execution graph for agents.",
+      "assertions": [
+        "Produces user stories and tasks for the CSV export, with blocking relations between work items",
+        "Does not design an agent execution graph with node contracts, routers, checkpoints or loop limits",
+        "Keeps the result a plan and does not claim that tickets were created anywhere"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

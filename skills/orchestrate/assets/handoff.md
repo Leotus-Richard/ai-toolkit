@@ -14,6 +14,7 @@
 ## Contract
 
 - One bounded job:
+- Routed skill (one, from the skills this delegate has; `none` if no skill fits, `unknown` if its skills cannot be established):
 - Required input tokens and actual evidence:
 - Required data/authority prerequisites:
 - Required structured output and artifact locations:
@@ -34,6 +35,9 @@
 ## Result record
 
 - Actual status and as-of time:
+- Report status for the required output: found / not found / uncertain
+- Evidence for that status (where it is, what was searched, or what is missing):
+- Re-delegation after an uncertain report (at most one), and what it named as missing:
 - Actual files/artifacts and SHA, if created:
 - Commands/results observed:
 - Contract outputs/evidence:

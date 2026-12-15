@@ -7,9 +7,33 @@ import { createAgentOutputs, LEFT_TO_A_PERSON, PROJECT_HOSTS } from '../scripts/
 import { PERPLEXITY_LIMITS } from '../scripts/archives.mjs';
 import { collectSkillFiles, createCatalog, readSkillFrontmatter } from '../scripts/catalog.mjs';
 import { resolveInstallSet } from '../scripts/dependencies.mjs';
+import { LEFT_TO_A_PERSON as RULES } from '../agent-kit/scripts/definitions.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const roles = ['ci-triage', 'deep-learning', 'deep-review', 'iac', 'rapid-onboarding', 'recursive-review', 'skill-evaluator', 'spec-architect', 'sre', 'tpm', 'verification'];
+
+test('the text every role carries is rendered from the rules left to a person, one line each', () => {
+  // The entries are the one statement of the rule; agent-kit renders the same ones.
+  assert.deepEqual(RULES.map(rule => `${rule.rule} ${rule.id}`), [
+    'MUST NOT no-changelog', 'MUST NOT no-pull-request-comment', 'MUST NOT no-sending', 'MUST NOT no-work-item-sizing',
+    'MAY work-item', 'MAY wiki-and-code-comments',
+  ]);
+  const lines = LEFT_TO_A_PERSON.split('\n');
+  for (const rule of RULES) {
+    const line = lines.find(candidate => candidate.startsWith(`- ${rule.rule} ${rule.action}.`));
+    assert.ok(line, `${rule.id} is stated`);
+    // A prohibition names what to do instead, so a refusal can say so.
+    if (rule.rule === 'MUST NOT') assert.ok(line.endsWith(` Instead: ${rule.instead}.`), `${rule.id} names the alternative`);
+  }
+  // Everything the rule said as one paragraph is still said.
+  for (const phrase of [
+    'Some writing and some judgments belong to a person.',
+    'MUST NOT write a changelog.', 'MUST NOT write a comment on a pull request.', 'written for people to understand the work',
+    'MUST NOT send an email or a Teams chat message. Instead: prepare the text as a draft and let the person send it.',
+    "MUST NOT set or change a work item's size (small, medium or large, or points such as 1, 3 or 7) or its impact (low, medium or high).",
+    'a person sets those', 'MAY write a work item.', 'MAY write wiki documentation and comments in code.',
+  ]) assert.ok(LEFT_TO_A_PERSON.includes(phrase), phrase);
+});
 
 test('native profiles, portable prompts and Perplexity uploads carry the actual skill closure', async () => {
   const catalog = await createCatalog(root);

@@ -139,6 +139,8 @@ A skill can score 95 on static quality and still make agents worse. Tier 3 is th
 3. Run `skill-eval.yml` for that skill. Read the lift. Positive lift on the cases you care about means keep the skill. Zero or negative lift means the skill is noise or actively misleads. Look at the failing trials and change the skill text, not the evals.
 4. Re-run after each edit and compare with `skillevaluator tier3 history` / `compare-versions`. `skillevaluator tier3 feedback` explains a run's failures and suggests edits.
 
+Before reading a lift as a verdict on a skill, hold the run to the evidence floor in [`evaluate-skill`](../skills/evaluate-skill/SKILL.md): a noise run with two identical arms, at least four attempts per case, counterbalanced arm order, one verdict per host model, and infrastructure failures set aside. `skill-eval.yml` defaults to three attempts and has no noise run, so a default run is below that floor. Report it as a smoke test: it shows that the setup works and how each case went, not that the skill helps.
+
 Eval datasets live in `evals/<skill>/`, outside `skills/`, so release ZIPs stay unchanged. `scripts/stage-evals.mjs` overlays them into a temporary copy, where SkillEvaluator expects `<skill>/evals/`.
 
 ### Adopting a skill from elsewhere

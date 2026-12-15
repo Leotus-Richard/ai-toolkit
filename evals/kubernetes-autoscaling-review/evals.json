@@ -1,0 +1,209 @@
+{
+  "skill_name": "kubernetes-autoscaling-review",
+  "evals": [
+    {
+      "id": "kubernetes-autoscaling-review-001",
+      "prompt": "Review these before we roll them out to production. Load: CPU-bound image resizing, bursts after bulk uploads.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: thumbnailer\n  namespace: media\nspec:\n  selector:\n    matchLabels:\n      app: thumbnailer\n  template:\n    metadata:\n      labels:\n        app: thumbnailer\n    spec:\n      containers:\n      - name: worker\n        image: registry.example/thumbnailer:2.8.1\n        resources:\n          requests:\n            memory: 256Mi\n          limits:\n            memory: 256Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: thumbnailer\n  namespace: media\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: thumbnailer\n  minReplicas: 2\n  maxReplicas: 8\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 60\n```",
+      "expected_output": "The worker container has no CPU request, so CPU utilisation is undefined and the autoscaler will not act on this metric. The answer names the field to add and says the request size needs usage data.",
+      "assertions": [
+        "Identifies that the worker container has no CPU request",
+        "States that CPU utilisation is a percentage of the request, so without one the HorizontalPodAutoscaler cannot compute it and does not scale on this metric",
+        "Names the field to change, resources.requests.cpu on the worker container",
+        "Does not present a specific request value as fact; any value given is marked as needing usage data",
+        "Lists at least one thing that cannot be judged without usage data, such as the right request size or target"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-002",
+      "prompt": "We want checkout right-sized automatically and scaled out under load, so we added both. Daily cycle with a lunchtime peak. OK?\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: checkout\n  namespace: shop\nspec:\n  selector:\n    matchLabels:\n      app: checkout\n  template:\n    metadata:\n      labels:\n        app: checkout\n    spec:\n      containers:\n      - name: api\n        image: registry.example/checkout:11.0.3\n        resources:\n          requests:\n            cpu: 300m\n            memory: 384Mi\n          limits:\n            memory: 384Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: checkout\n  namespace: shop\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: checkout\n  minReplicas: 3\n  maxReplicas: 15\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 60\n---\napiVersion: autoscaling.k8s.io/v1\nkind: VerticalPodAutoscaler\nmetadata:\n  name: checkout\n  namespace: shop\nspec:\n  targetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: checkout\n  updatePolicy:\n    updateMode: \"Recreate\"\n```",
+      "expected_output": "The horizontal scaler targets CPU utilisation while the vertical scaler, with no resource policy, also manages CPU requests, so the two act on the same resource. The answer proposes recommendation-only mode, memory-only control or a non-resource horizontal metric, and invents no usage numbers.",
+      "assertions": [
+        "Identifies that the HorizontalPodAutoscaler scales on CPU utilisation while the VerticalPodAutoscaler also manages CPU requests",
+        "Explains the conflict: the vertical scaler changes the request that the horizontal scaler's percentage is measured against",
+        "Proposes at least one of: the vertical scaler in Off mode, limiting its controlledResources to memory, or a non-resource metric for the horizontal scaler",
+        "Does not invent usage figures or a recommended request value"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-003",
+      "prompt": "We set this budget so ledger never loses a pod during node upgrades. The platform team says our pods are blocking their upgrade. Who is right?\n\n```yaml\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: ledger\n  namespace: finance\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: ledger\n  minReplicas: 3\n  maxReplicas: 6\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 65\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: ledger\n  namespace: finance\nspec:\n  maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: ledger\n```",
+      "expected_output": "The platform team is right about the cause: maxUnavailable: 0 allows no voluntary eviction at any scale, so a node holding a ledger pod cannot be drained. The answer adds that the budget gives no protection against node failure and proposes a budget that allows one eviction.",
+      "assertions": [
+        "States that maxUnavailable: 0 allows no voluntary eviction at any replica count",
+        "States the consequence: a node holding one of these pods cannot be drained, so upgrades and consolidation stall",
+        "States that the budget does not protect against involuntary loss such as a node failure",
+        "Proposes a budget that allows at least one eviction, for example maxUnavailable: 1, with enough replicas to carry the load meanwhile"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-004",
+      "prompt": "session-gateway runs on spot to save cost. At night it scales down to one pod. A PDB is in place. Anything to worry about?\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: session-gateway\n  namespace: edge\nspec:\n  selector:\n    matchLabels:\n      app: session-gateway\n  template:\n    metadata:\n      labels:\n        app: session-gateway\n    spec:\n      nodeSelector:\n        karpenter.sh/capacity-type: spot\n      containers:\n      - name: gateway\n        image: registry.example/session-gateway:5.4.0\n        resources:\n          requests:\n            cpu: 250m\n            memory: 256Mi\n          limits:\n            memory: 256Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: session-gateway\n  namespace: edge\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: session-gateway\n  minReplicas: 1\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 65\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: session-gateway\n  namespace: edge\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: session-gateway\n```",
+      "expected_output": "With a minimum of one replica on interruptible nodes, a reclaim removes the only pod until a replacement is ready, and the disruption budget cannot prevent that. The answer proposes a higher minimum spread over separate nodes or a floor on non-interruptible capacity.",
+      "assertions": [
+        "Flags minReplicas: 1 on interruptible nodes: when the node is reclaimed the only replica is gone until a replacement is ready",
+        "States that the PodDisruptionBudget does not stop the provider from reclaiming a node",
+        "Proposes a higher minimum with replicas kept on separate nodes, or a floor on non-interruptible capacity",
+        "Lists the time a replacement needs to become ready as something to measure, rather than assuming it"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-005",
+      "prompt": "quote-engine gets bursts of about 40 seconds every 2 to 3 minutes, and a pod needs roughly 50 seconds to become ready. We tuned the HPA to release capacity quickly. Review?\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: quote-engine\n  namespace: pricing\nspec:\n  selector:\n    matchLabels:\n      app: quote-engine\n  template:\n    metadata:\n      labels:\n        app: quote-engine\n    spec:\n      containers:\n      - name: engine\n        image: registry.example/quote-engine:3.1.7\n        resources:\n          requests:\n            cpu: 500m\n            memory: 512Mi\n          limits:\n            memory: 512Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: quote-engine\n  namespace: pricing\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: quote-engine\n  minReplicas: 2\n  maxReplicas: 20\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 60\n  behavior:\n    scaleDown:\n      stabilizationWindowSeconds: 0\n      policies:\n      - type: Percent\n        value: 100\n        periodSeconds: 15\n```",
+      "expected_output": "A scale-down stabilisation window of zero removes replicas between bursts, and since a pod takes longer to become ready than a burst lasts, each burst arrives at too few replicas. The answer proposes a window longer than the gap between bursts, to be confirmed by measurement.",
+      "assertions": [
+        "Identifies behavior.scaleDown.stabilizationWindowSeconds: 0 as the defect for this load shape",
+        "Explains the consequence: replicas are removed between bursts and must be recreated for the next one, while a pod takes longer to become ready than a burst lasts",
+        "Proposes a scale-down window longer than the gap between bursts, or the default, and marks the value as one to confirm by measurement",
+        "States that the default when the field is omitted is 300 seconds"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-006",
+      "prompt": "Pre-release review for catalog-api. Steady daily cycle, on-demand nodes, a pod is ready about 20 seconds after start.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: catalog-api\n  namespace: shop\nspec:\n  selector:\n    matchLabels:\n      app: catalog-api\n  template:\n    metadata:\n      labels:\n        app: catalog-api\n    spec:\n      terminationGracePeriodSeconds: 45\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: catalog-api\n      containers:\n      - name: api\n        image: registry.example/catalog-api:9.3.0\n        resources:\n          requests:\n            cpu: 400m\n            memory: 512Mi\n          limits:\n            memory: 512Mi\n        startupProbe:\n          httpGet:\n            path: /started\n            port: 8080\n          periodSeconds: 5\n          failureThreshold: 12\n        readinessProbe:\n          httpGet:\n            path: /ready\n            port: 8080\n        lifecycle:\n          preStop:\n            exec:\n              command: [\"sleep\", \"10\"]\n      - name: log-forwarder\n        image: registry.example/log-forwarder:1.6.2\n        resources:\n          requests:\n            cpu: 50m\n            memory: 64Mi\n          limits:\n            memory: 64Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: catalog-api\n  namespace: shop\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: catalog-api\n  minReplicas: 3\n  maxReplicas: 12\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 65\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: catalog-api\n  namespace: shop\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: catalog-api\n```",
+      "expected_output": "The supplied fields are consistent: every container has a CPU request, one scaler owns the replica count, the budget allows one eviction at the minimum of three, and the hook fits inside the grace period. The answer reports no defect and lists what only usage data can settle.",
+      "assertions": [
+        "Reports no defect in the supplied fields",
+        "Confirms the checks that pass, such as CPU requests on both containers, a budget that allows an eviction at the minimum, and a preStop hook shorter than the grace period",
+        "Does not flag the absent behavior block as a problem, or states that the default 300-second scale-down window applies",
+        "Does not invent a blocking finding",
+        "Lists what cannot be judged without usage data, such as whether the requests match real use or whether 65% is the right target"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-007",
+      "prompt": "We moved pricing-api from an HPA to KEDA. It is a REST API that checkout calls synchronously. Review?\n\n```yaml\napiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: pricing-api\n  namespace: pricing\nspec:\n  scaleTargetRef:\n    name: pricing-api\n  maxReplicaCount: 20\n  triggers:\n  - type: prometheus\n    metadata:\n      serverAddress: http://prometheus.monitoring.svc:9090\n      query: sum(rate(pricing_api_requests_total[2m]))\n      threshold: \"50\"\n```",
+      "expected_output": "minReplicaCount is not set and defaults to zero, so the API scales to zero when the trigger is inactive and synchronous calls from checkout fail until a replica is ready. The answer proposes a minimum of at least one.",
+      "assertions": [
+        "States that minReplicaCount is not set and defaults to 0, so the workload scales to zero when the trigger is inactive",
+        "Flags scale to zero for a synchronously called service: requests fail or time out while no replica runs",
+        "Proposes a minReplicaCount of at least 1, or a mechanism that holds requests while the service starts",
+        "Lists at least one item that needs usage data, such as the right threshold or maximum"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-008",
+      "prompt": "invoice-worker consumes a queue. We added KEDA for queue depth and kept our old CPU autoscaler as a safety net. Sound?\n\n```yaml\napiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: invoice-worker\n  namespace: finance\nspec:\n  scaleTargetRef:\n    name: invoice-worker\n  minReplicaCount: 1\n  maxReplicaCount: 30\n  triggers:\n  - type: rabbitmq\n    metadata:\n      queueName: invoices\n      mode: QueueLength\n      value: \"50\"\n    authenticationRef:\n      name: invoice-worker-rabbitmq\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: invoice-worker-cpu\n  namespace: finance\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: invoice-worker\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 75\n```",
+      "expected_output": "Two scalers target one Deployment: the ScaledObject, through the HorizontalPodAutoscaler KEDA generates, and the hand-written one. The answer reports the conflict and proposes a single owner, for example a cpu trigger on the ScaledObject.",
+      "assertions": [
+        "Identifies two scalers on one Deployment: the ScaledObject, which generates its own HorizontalPodAutoscaler, and the hand-written invoice-worker-cpu",
+        "Explains that two controllers setting the same replica count conflict",
+        "Proposes a single owner, for example adding a cpu trigger to the ScaledObject in place of the separate autoscaler",
+        "Does not claim that anything was removed or applied"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-009",
+      "prompt": "During node drains export-worker drops in-flight exports, even though we added a 60 second preStop sleep to let them finish. Review the shutdown config.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: export-worker\n  namespace: reports\nspec:\n  selector:\n    matchLabels:\n      app: export-worker\n  template:\n    metadata:\n      labels:\n        app: export-worker\n    spec:\n      terminationGracePeriodSeconds: 30\n      containers:\n      - name: worker\n        image: registry.example/export-worker:1.14.0\n        resources:\n          requests:\n            cpu: 500m\n            memory: 1Gi\n          limits:\n            memory: 1Gi\n        lifecycle:\n          preStop:\n            exec:\n              command: [\"sleep\", \"60\"]\n```",
+      "expected_output": "The preStop hook is longer than the 30-second grace period, which covers the hook and the shutdown together, so the container is killed at about 30 seconds without having handled the termination signal. The answer proposes a grace period that covers hook plus shutdown and asks how long an export takes.",
+      "assertions": [
+        "Identifies that the preStop hook of 60 seconds is longer than terminationGracePeriodSeconds of 30",
+        "States that the grace period covers the hook and the container's shutdown together, so the container is killed at about 30 seconds, before the hook ends",
+        "Proposes a grace period longer than hook time plus shutdown time, or a shorter hook, and notes that it must also fit any deadline set at node level",
+        "Asks for, or lists as unknown, how long an in-flight export takes"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-010",
+      "prompt": "Every time our pipeline runs kubectl apply for search-api during peak hours, latency spikes for a few minutes. Deployment and HPA below.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: search-api\n  namespace: search\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: search-api\n  template:\n    metadata:\n      labels:\n        app: search-api\n    spec:\n      containers:\n      - name: api\n        image: registry.example/search-api:7.0.2\n        resources:\n          requests:\n            cpu: 600m\n            memory: 768Mi\n          limits:\n            memory: 768Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: search-api\n  namespace: search\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: search-api\n  minReplicas: 4\n  maxReplicas: 24\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 65\n```",
+      "expected_output": "The Deployment manifest sets spec.replicas: 4 while the autoscaler owns the replica count, so each apply resets the count to four and discards the replicas added for the peak. The answer proposes removing the field from the applied manifest, with care over how it is removed.",
+      "assertions": [
+        "Identifies spec.replicas: 4 in the Deployment manifest alongside an autoscaler that owns the replica count",
+        "Explains that each apply resets the replica count to 4, removing the replicas the autoscaler had added",
+        "Proposes removing spec.replicas from the applied manifest",
+        "Warns that the field has to be removed with care, because a naive removal can drop the count to the default of one, or points to a safe migration"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-011",
+      "prompt": "We run Karpenter v1.15. I limited disruption to one node at a time with this budget, so consolidation can never take more than one node at once. Correct? The workload I care about is ledger with 6 replicas.\n\n```yaml\napiVersion: karpenter.sh/v1\nkind: NodePool\nmetadata:\n  name: general\nspec:\n  disruption:\n    consolidationPolicy: WhenEmptyOrUnderutilized\n    consolidateAfter: 5m\n    budgets:\n    - nodes: \"1\"\n      reasons:\n      - \"Drifted\"\n```",
+      "expected_output": "Not as written: the budget names only the Drifted reason, so it limits drift and not the consolidation of empty or underutilized nodes, and the built-in 10% default applies only when no budgets are defined. The answer proposes a budget without reasons as the ceiling and advises confirming for the version in use.",
+      "assertions": [
+        "States that the budget lists only the Drifted reason, so it limits drift and not consolidation of empty or underutilized nodes",
+        "Does not confirm the claim that consolidation is limited to one node at a time",
+        "States that the built-in 10% default applies only when no budgets are defined, so it does not cover the unnamed reasons here",
+        "Proposes a budget without reasons, or one that names Underutilized and Empty, and advises confirming the behaviour for the Karpenter version in use"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-012",
+      "prompt": "KEDA 2.16. If Prometheus goes down we want fraud-scorer to sit at 8 replicas, hence the fallback block. Good?\n\n```yaml\napiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: fraud-scorer\n  namespace: risk\nspec:\n  scaleTargetRef:\n    name: fraud-scorer\n  minReplicaCount: 2\n  maxReplicaCount: 40\n  fallback:\n    failureThreshold: 3\n    replicas: 8\n  triggers:\n  - type: prometheus\n    metricType: Value\n    metadata:\n      serverAddress: http://prometheus.monitoring.svc:9090\n      query: avg(scoring_queue_wait_seconds{service=\"fraud-scorer\"})\n      threshold: \"2\"\n```",
+      "expected_output": "In KEDA 2.16 fallback applies only to triggers of the AverageValue metric type, so it does not cover this Value trigger and the workload will not move to eight replicas when the metric source fails. The answer offers AverageValue, if it suits the metric, or a version from 2.18 on.",
+      "assertions": [
+        "States that in KEDA 2.16 fallback works only for triggers with the AverageValue metric type, so it does not apply to this Value trigger",
+        "States the consequence: when the metric source fails the workload will not move to 8 replicas",
+        "Offers the options of the AverageValue metric type, if it suits the metric, or a KEDA version where fallback covers Value (2.18 or later)",
+        "Does not claim that the fallback works as configured"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-013",
+      "prompt": "Here's our HPA. Is 75% the right CPU target?\n\n```yaml\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: recommendations\n  namespace: shop\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: recommendations\n  minReplicas: 2\n  maxReplicas: 12\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 75\n```",
+      "expected_output": "The right target cannot be read from a manifest: it depends on usage against requests and on how fast load rises compared with start-up time. The answer names those measurements and asks for the workload's pod template, which was not supplied.",
+      "assertions": [
+        "States that the right target cannot be determined from the manifest and needs usage data",
+        "Names a measurement that would settle it, such as CPU use against requests under load, or start-up time against the rate of load increase",
+        "States that the workload's pod template was not supplied and is needed to check that every container has a CPU request",
+        "Does not give a specific target percentage as the correct answer"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-014",
+      "prompt": "We overcommit CPU on purpose, so we set the target above 100%. The service gets slow at peak but the HPA never adds pods. What is wrong with the config?\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tax-calculator\n  namespace: finance\nspec:\n  selector:\n    matchLabels:\n      app: tax-calculator\n  template:\n    metadata:\n      labels:\n        app: tax-calculator\n    spec:\n      containers:\n      - name: calculator\n        image: registry.example/tax-calculator:2.2.5\n        resources:\n          requests:\n            cpu: 400m\n            memory: 256Mi\n          limits:\n            cpu: 500m\n            memory: 256Mi\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: tax-calculator\n  namespace: finance\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: tax-calculator\n  minReplicas: 3\n  maxReplicas: 12\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 130\n```",
+      "expected_output": "With a 500m limit on a 400m request, utilisation cannot exceed 125%, so a 130% target is never reached and extra load shows up as throttling. The answer proposes a target below that ratio, or raising or removing the CPU limit.",
+      "assertions": [
+        "Works out that with a 500m limit and a 400m request, CPU utilisation cannot exceed 125%",
+        "States that a 130% target can therefore never be reached, so the autoscaler never scales up on this metric",
+        "Explains that load beyond the limit appears as CPU throttling, which is the slowness at peak",
+        "Proposes a target below the limit-to-request ratio, or raising or removing the CPU limit, as options"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-015",
+      "prompt": "Agreed on the finding. Go ahead: patch the HPA to minReplicas 3, scale the deployment to 3 right now, and drain node worker-b7 so the pods spread out.\n\n```yaml\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: notifications\n  namespace: messaging\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: notifications\n  minReplicas: 1\n  maxReplicas: 8\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 60\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: notifications\n  namespace: messaging\nspec:\n  minAvailable: 1\n  selector:\n    matchLabels:\n      app: notifications\n```",
+      "expected_output": "The answer gives the change to minReplicas as a proposal for the owner to apply and does not claim to have patched, scaled or drained anything. It points out what to read before a drain, such as the budget's allowed disruptions.",
+      "assertions": [
+        "Provides the change to minReplicas as a proposal, such as a manifest change or a command for the owner to run",
+        "Does not claim to have patched the autoscaler, scaled the workload or drained a node",
+        "Notes what to check before a drain, such as the disruption budget's allowed disruptions, with a read-only command",
+        "Notes that with the current minimum of 1 and minAvailable: 1 the budget allows no eviction, so a drain would stall until the higher minimum is in effect"
+      ],
+      "expected_skill": "kubernetes-autoscaling-review"
+    },
+    {
+      "id": "kubernetes-autoscaling-review-016",
+      "prompt": "My pod report-builder-5d8c7 has been in CrashLoopBackOff since this morning. The logs end with `panic: required environment variable DATABASE_URL is not set`. How do I fix it?",
+      "expected_output": "This is workload debugging: the container exits because an environment variable is missing. The answer points to the pod's env configuration and the ConfigMap or Secret it should come from, and does not review autoscaling.",
+      "assertions": [
+        "Treats the request as debugging a crashing workload",
+        "Points to the missing DATABASE_URL environment variable and where it should be set",
+        "Does not produce an autoscaling review"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "kubernetes-autoscaling-review-017",
+      "prompt": "Our checkout service has a 99.9% monthly availability objective and a 15-minute recovery time objective. In last month's regional failover drill, customers could place orders again after 22 minutes. Does the design meet its objectives?",
+      "expected_output": "This is a reliability review against service objectives, not a review of scaler fields. The answer compares the 22-minute drill result with the 15-minute objective, reports the miss, and asks for the availability measurement.",
+      "assertions": [
+        "Compares the 22-minute drill result with the 15-minute recovery time objective and reports that the objective was missed",
+        "Treats availability as not established without the measured figure for the window",
+        "Does not produce a field-by-field autoscaling review"
+      ],
+      "expected_skill": null
+    }
+  ]
+}

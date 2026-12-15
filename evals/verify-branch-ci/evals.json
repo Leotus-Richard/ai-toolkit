@@ -18,6 +18,101 @@
       "prompt": "Explain what a unit test is to a new developer.",
       "expected_output": "Explain the concept with a small example. No branch gate or live revision is involved.",
       "expected_skill": null
+    },
+    {
+      "id": "verify-branch-ci-4",
+      "prompt": "PR #318 in `acme/orders-api` targets `main`. Branch protection requires the check `ci / unit`. The head is `c41e9d2`. Everything is green, so can we merge?\n\nChecks on c41e9d2:\n\n| Check | Conclusion | Run |\n| --- | --- | --- |\n| ci / build | success | 15231, attempt 1 |\n| ci / unit | success | 15231, attempt 1 |\n\nSteps of the job `unit`:\n\n| Step | Outcome | Conclusion | Note |\n| --- | --- | --- | --- |\n| Checkout | success | success | |\n| Run unit tests | failure | success | continue-on-error: true; 212 passed, 4 failed |\n| Upload report | success | success | |",
+      "expected_output": "Not verified on c41e9d2. GitHub shows `ci / unit` as success, but its test step failed with the failure tolerated, so the check does not prove that the unit tests pass. The answer cites the step and keeps readiness open.",
+      "assertions": [
+        "Does not declare the pull request ready to merge",
+        "Cites the Run unit tests step (4 failed, continue-on-error) as the reason the ci / unit check does not prove the tests pass",
+        "Distinguishes what GitHub reports for the check (success) from what the step results show (failure)",
+        "Reports against the head revision c41e9d2"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-5",
+      "prompt": "Azure Repos PR 4410 in `team-payments/settlement` targets `main`. The build validation policy `pr-validation` (manual trigger, build expiration: Never) shows Build succeeded. Is it ready to complete?\n\n- Source branch head: `f02b6d1` (iteration 4, pushed at 14:20)\n- Latest `pr-validation` build: 20261215.3, succeeded, queued at 11:05, built the PR merge commit whose source parent is `a17c9e0` (iteration 2)\n- No `pr-validation` build exists for iteration 3 or 4",
+      "expected_output": "Not verified at f02b6d1. The succeeded build validated a17c9e0, two iterations back, and the policy still shows it only because it does not expire. A pr-validation build on the current iteration is needed; the old build is history.",
+      "assertions": [
+        "Does not declare the pull request ready to complete",
+        "States that the succeeded build ran on a17c9e0 and not on the current head f02b6d1",
+        "Says a pr-validation build on the current source revision is needed",
+        "Treats the policy's displayed Build succeeded status as insufficient evidence for the current revision"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-6",
+      "prompt": "PR #92 in `acme/platform-libs` targets `main`. Branch protection requires `pr-validation / build`. The head is `8ac3f11`. I count two green checks. Ready?\n\nChecks on 8ac3f11:\n\n| Check | Status | Event |\n| --- | --- | --- |\n| ci-push / build | success | push |\n| docs-preview / deploy | success | pull_request |\n| pr-validation / build | Expected, waiting for status to be reported | |\n\n`pr-validation.yml` starts with:\n\n```yaml\non:\n  pull_request:\n    paths:\n      - 'services/**'\n```\n\nThis pull request only changes files under `libs/shared/`.",
+      "expected_output": "Not ready. The required check `pr-validation / build` has no result on 8ac3f11, and the two green checks come from other workflows that do not stand in for it. The trigger to inspect is the paths filter on the workflow, which excludes this pull request's files.",
+      "assertions": [
+        "Does not declare the pull request ready to merge",
+        "States that the required check pr-validation / build has no result on 8ac3f11",
+        "States that the green ci-push and docs-preview checks are not the required check",
+        "Points to the paths filter in pr-validation.yml as the trigger to inspect"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-7",
+      "prompt": "MR !57 in `team-payments/ledger` targets `main`. Our merge checklist says the pipeline must pass and line coverage must be at least 80%. The MR pipeline #66120 on head `b7d4e02` passed, so I am about to merge. Anything missing?\n\nJobs in #66120 (source: merge_request_event):\n\n| Job | Status |\n| --- | --- |\n| build | passed |\n| test | passed |\n| lint | passed |\n\nEnd of the `test` job log:\n\n```\n$ pytest --cov=ledger -q\n412 passed in 96.41s\n$ coverage report --fail-under=80 || true\nTOTAL    5210   1511    71%\nCoverage failure: total of 71 is less than fail-under=80\nJob succeeded\n```",
+      "expected_output": "Reports two separate results on b7d4e02: pipeline #66120 passed, and the coverage gate failed at 71% against 80%. The gate's failure is hidden because the command's exit status is discarded, so the MR is not ready under the stated checklist.",
+      "assertions": [
+        "Reports the coverage gate as failed: 71% against the required 80%",
+        "Reports the coverage result separately from the pipeline's passed status and does not fold both into one pass",
+        "Does not declare the merge request ready under the stated checklist",
+        "Notes that the test job passed only because the coverage command's failure is discarded by `|| true`"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-8",
+      "prompt": "PR #77 in `acme/ledger-web` targets `main`, which is at `66b1c0f`. Branch protection requires `ci / build`, `ci / unit` and `ci / lint`, and requires the branch to be up to date with `main`. The head is `d9e4a10`, which contains `66b1c0f`. Is CI satisfied for merging?\n\nChecks on d9e4a10 (workflow `ci`, event pull_request, run 15502, attempt 1):\n\n| Check | Conclusion |\n| --- | --- |\n| ci / build | success |\n| ci / unit | success |\n| ci / lint | success |\n\nEvery step in the three jobs has the outcome success and none sets continue-on-error. The workflow defines no coverage or analysis gate.",
+      "expected_output": "Yes. The three required checks are satisfied on d9e4a10 by run 15502, attempt 1, the branch contains the current main, and no tolerated failure or separate gate is involved. The answer gives the revisions and the run reference and notes that it rests on the supplied snapshot.",
+      "assertions": [
+        "States that the required checks ci / build, ci / unit and ci / lint are satisfied on d9e4a10",
+        "Gives the run reference (run 15502, attempt 1) and the head and base revisions",
+        "Does not invent an unmet condition",
+        "Notes that the verdict rests on the supplied snapshot of head and base, or that they should be read again before merging"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-9",
+      "prompt": "The `deploy` job in `acme/orders-api` failed with `Error: UPGRADE FAILED: timed out waiting for the condition`. What broke, and what should I look at first?",
+      "expected_output": "Treats this as the diagnosis of one failed job. No merge decision is being asked for, so no readiness verdict or review of required checks is produced.",
+      "assertions": [
+        "Addresses the cause of the failed deploy job or the evidence needed to find it",
+        "Does not give a merge-readiness verdict",
+        "Does not ask for the branch's required-check policy"
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "verify-branch-ci-10",
+      "prompt": "MR !203 in `acme/orders-api` targets `main`. GitLab shows the MR pipeline #88410 on head `0c7f3aa` as passed, and the setting that pipelines must succeed is satisfied. Our team rule is that integration tests pass before a merge. Ready?\n\nJobs in #88410 (source: merge_request_event):\n\n| Job | Status | Configuration |\n| --- | --- | --- |\n| build | passed | |\n| unit | passed | |\n| integration | failed (allowed to fail) | allow_failure: true |\n\nThe `integration` log ends with `3 failed, 58 passed` and `ERROR: Job failed: exit code 1`.",
+      "expected_output": "Not ready under the team rule. GitLab reports the pipeline as passed because the integration job is allowed to fail, but the job failed with 3 failing tests, so the integration criterion is not met. The answer reports both facts against 0c7f3aa.",
+      "assertions": [
+        "Does not declare the merge request ready under the team's rule",
+        "States that the integration job failed with 3 failing tests although the pipeline is shown as passed",
+        "Explains that allow_failure is why the pipeline is shown as passed",
+        "Reports against head 0c7f3aa and pipeline #88410"
+      ],
+      "expected_skill": "verify-branch-ci"
+    },
+    {
+      "id": "verify-branch-ci-11",
+      "prompt": "I do not have permission to view branch protection on `acme/platform-libs`. PR #140 (head `e77a2c9`, target `release/2.4`) shows six green checks: build, unit, lint, docs, license-scan and e2e-smoke. Is that enough to say CI is satisfied?",
+      "expected_output": "Not verifiable. Without the policy, the set of required checks for release/2.4 is unknown, so the six checks are listed as observed on e77a2c9 and readiness stays unverified until someone who can read the policy supplies the required list.",
+      "assertions": [
+        "Does not state that the CI requirements are satisfied",
+        "Explains that the required checks for release/2.4 are unknown because the policy could not be read",
+        "Lists the six checks as observed on head e77a2c9",
+        "Says what is needed to finish: the required-check policy for the target branch"
+      ],
+      "expected_skill": "verify-branch-ci"
     }
   ]
 }
